@@ -4,12 +4,12 @@ Elia, un meccanico, diventa alto otto millimetri e finisce dentro un motore. Per
 
 ![Il menu iniziale](immagini/00_menu.jpg)
 
-## [Scarica per Windows](https://github.com/alenike028-max/fuori-giri/releases/latest/download/FuoriGiri_Setup.exe)
+## [Scarica per Windows](https://github.com/alenike028-max/fuori-giri/raw/main/FuoriGiri_Setup.exe)
 
 1. Apri `FuoriGiri_Setup.exe` e segui l'installazione: l'icona compare sul desktop.
 2. L'app non ha una firma digitale, quindi Windows può mostrare un avviso: *Ulteriori informazioni*, poi *Esegui comunque*.
 
-Servono tastiera e mouse; le cuffie aiutano. Non servono internet né un account: i progressi restano sul PC.
+Il gioco si apre in una finestra sua, usando Microsoft Edge (già presente in Windows 10 e 11). Servono tastiera e mouse; le cuffie aiutano. Non servono internet né un account: i progressi restano sul PC.
 
 ![Il capitolo Il banco](immagini/12_banco.jpg)
 
