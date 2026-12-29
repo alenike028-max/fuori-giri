@@ -1,0 +1,11 @@
+Binaries/
+Intermediate/
+Saved/
+DerivedDataCache/
+.vs/
+*.sln
+compilazione.txt
+Build/
+__pycache__/
+Unreal/Content/Mappe/
+Unreal/Content/Motore/

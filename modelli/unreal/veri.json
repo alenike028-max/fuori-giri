@@ -1,0 +1,1486 @@
+{
+ "materiali": {
+  "auto_vernice": {
+   "base": [
+    0.01,
+    0.022,
+    0.05
+   ],
+   "ruvido": 0.3,
+   "metallo": 0.55,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_nero": {
+   "base": [
+    0.012,
+    0.012,
+    0.013
+   ],
+   "ruvido": 0.55,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_stop": {
+   "base": [
+    0.28,
+    0.008,
+    0.006
+   ],
+   "ruvido": 0.12,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_cromo": {
+   "base": [
+    0.72,
+    0.73,
+    0.75
+   ],
+   "ruvido": 0.12,
+   "metallo": 1.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_vetro": {
+   "base": [
+    0.012,
+    0.014,
+    0.016
+   ],
+   "ruvido": 0.04,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": true
+  },
+  "auto_interno": {
+   "base": [
+    0.022,
+    0.02,
+    0.019
+   ],
+   "ruvido": 0.72,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_vetro_faro": {
+   "base": [
+    0.5,
+    0.55,
+    0.6
+   ],
+   "ruvido": 0.03,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": true
+  },
+  "auto_anelli": {
+   "base": [
+    0.7,
+    0.75,
+    0.8
+   ],
+   "ruvido": 0.2,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_lampada": {
+   "base": [
+    0.8,
+    0.85,
+    0.9
+   ],
+   "ruvido": 0.1,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_cerchio": {
+   "base": [
+    0.3,
+    0.31,
+    0.33
+   ],
+   "ruvido": 0.28,
+   "metallo": 1.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_pinza": {
+   "base": [
+    0.2,
+    0.012,
+    0.01
+   ],
+   "ruvido": 0.4,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_freno": {
+   "base": [
+    0.25,
+    0.25,
+    0.26
+   ],
+   "ruvido": 0.35,
+   "metallo": 1.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_gomma": {
+   "base": [
+    0.016,
+    0.016,
+    0.017
+   ],
+   "ruvido": 0.82,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "adjustable_wrench": {
+   "colore": "tex/adjustable_wrench_colore.png",
+   "orm": "tex/adjustable_wrench_orm.png",
+   "normale": "tex/adjustable_wrench_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "pipe_wrench": {
+   "colore": "tex/pipe_wrench_colore.png",
+   "orm": "tex/pipe_wrench_orm.png",
+   "normale": "tex/pipe_wrench_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "combination_wrench": {
+   "colore": "tex/combination_wrench_colore.png",
+   "orm": "tex/combination_wrench_orm.png",
+   "normale": "tex/combination_wrench_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "ratchet_wrench": {
+   "colore": "tex/ratchet_wrench_colore.png",
+   "orm": "tex/ratchet_wrench_orm.png",
+   "normale": "tex/ratchet_wrench_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "pliers": {
+   "colore": "tex/pliers_colore.png",
+   "orm": "tex/pliers_orm.png",
+   "normale": "tex/pliers_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "tongue_groove_pliers": {
+   "colore": "tex/tongue_groove_pliers_colore.png",
+   "orm": "tex/tongue_groove_pliers_orm.png",
+   "normale": "tex/tongue_groove_pliers_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "cross_pein_hammer": {
+   "colore": "tex/cross_pein_hammer_colore.png",
+   "orm": "tex/cross_pein_hammer_orm.png",
+   "normale": "tex/cross_pein_hammer_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "flathead_screwdriver": {
+   "colore": "tex/flathead_screwdriver_colore.png",
+   "orm": "tex/flathead_screwdriver_orm.png",
+   "normale": "tex/flathead_screwdriver_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "screwdriver": {
+   "colore": "tex/screwdriver_colore.png",
+   "orm": "tex/screwdriver_orm.png",
+   "normale": "tex/screwdriver_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "rusted_hacksaw": {
+   "colore": "tex/rusted_hacksaw_colore.png",
+   "orm": "tex/rusted_hacksaw_orm.png",
+   "normale": "tex/rusted_hacksaw_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "bolt_cutters_01": {
+   "colore": "tex/bolt_cutters_01_colore.png",
+   "orm": "tex/bolt_cutters_01_orm.png",
+   "normale": "tex/bolt_cutters_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "crowbar_01": {
+   "colore": "tex/crowbar_01_colore.png",
+   "orm": "tex/crowbar_01_orm.png",
+   "normale": "tex/crowbar_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "Barrel_01": {
+   "colore": "tex/Barrel_01_colore.png",
+   "orm": "tex/Barrel_01_orm.png",
+   "normale": "tex/Barrel_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "bench_vice_01": {
+   "colore": "tex/bench_vice_01_colore.png",
+   "orm": "tex/bench_vice_01_orm.png",
+   "normale": "tex/bench_vice_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "cardboard_box_01": {
+   "colore": "tex/cardboard_box_01_colore.png",
+   "orm": "tex/cardboard_box_01_orm.png",
+   "normale": "tex/cardboard_box_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "classic_laptop": {
+   "colore": "tex/classic_laptop_colore.png",
+   "orm": "tex/classic_laptop_orm.png",
+   "normale": "tex/classic_laptop_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "classic_laptop_screen": {
+   "base": [
+    0.0188,
+    0.0188,
+    0.0188
+   ],
+   "ruvido": 0.6,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "desk_lamp_arm_01": {
+   "colore": "tex/desk_lamp_arm_01_colore.png",
+   "orm": "tex/desk_lamp_arm_01_orm.png",
+   "normale": "tex/desk_lamp_arm_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "desk_lamp_arm_01_light": {
+   "colore": "tex/desk_lamp_arm_01_light_colore.png",
+   "orm": "tex/desk_lamp_arm_01_light_orm.png",
+   "normale": "tex/desk_lamp_arm_01_light_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "drill_press_01": {
+   "colore": "tex/drill_press_01_colore.png",
+   "orm": "tex/drill_press_01_orm.png",
+   "normale": "tex/drill_press_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "garden_gloves_01": {
+   "colore": "tex/garden_gloves_01_colore.png",
+   "orm": "tex/garden_gloves_01_orm.png",
+   "normale": "tex/garden_gloves_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "industrial_storage_cart": {
+   "colore": "tex/industrial_storage_cart_colore.png",
+   "orm": "tex/industrial_storage_cart_orm.png",
+   "normale": "tex/industrial_storage_cart_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "korean_fire_extinguisher_01_body": {
+   "colore": "tex/korean_fire_extinguisher_01_body_colore.png",
+   "orm": "tex/korean_fire_extinguisher_01_body_orm.png",
+   "normale": "tex/korean_fire_extinguisher_01_body_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "korean_fire_extinguisher_01_glass": {
+   "colore": "tex/korean_fire_extinguisher_01_glass_colore.png",
+   "orm": "tex/korean_fire_extinguisher_01_glass_orm.png",
+   "normale": "tex/korean_fire_extinguisher_01_glass_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "korean_fire_extinguisher_01_paper": {
+   "colore": "tex/korean_fire_extinguisher_01_paper_colore.png",
+   "orm": "tex/korean_fire_extinguisher_01_paper_orm.png",
+   "normale": "tex/korean_fire_extinguisher_01_paper_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "lubricant_spray": {
+   "colore": "tex/lubricant_spray_colore.png",
+   "orm": "tex/lubricant_spray_orm.png",
+   "normale": "tex/lubricant_spray_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "measuring_tape_01": {
+   "colore": "tex/measuring_tape_01_colore.png",
+   "orm": "tex/measuring_tape_01_orm.png",
+   "normale": "tex/measuring_tape_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "metal_jerrycan_green": {
+   "colore": "tex/metal_jerrycan_green_colore.png",
+   "orm": "tex/metal_jerrycan_green_orm.png",
+   "normale": "tex/metal_jerrycan_green_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "metal_stool_01": {
+   "colore": "tex/metal_stool_01_colore.png",
+   "orm": "tex/metal_stool_01_orm.png",
+   "normale": "tex/metal_stool_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "metal_tool_chest": {
+   "colore": "tex/metal_tool_chest_colore.png",
+   "orm": "tex/metal_tool_chest_orm.png",
+   "normale": "tex/metal_tool_chest_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "metal_toolbox": {
+   "colore": "tex/metal_toolbox_colore.png",
+   "orm": "tex/metal_toolbox_orm.png",
+   "normale": "tex/metal_toolbox_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "metal_trash_can": {
+   "colore": "tex/metal_trash_can_colore.png",
+   "orm": "tex/metal_trash_can_orm.png",
+   "normale": "tex/metal_trash_can_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "metal_trash_can_rust": {
+   "colore": "tex/metal_trash_can_rust_colore.png",
+   "orm": "tex/metal_trash_can_rust_orm.png",
+   "normale": "tex/metal_trash_can_rust_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "oil_tin": {
+   "colore": "tex/oil_tin_colore.png",
+   "orm": "tex/oil_tin_orm.png",
+   "normale": "tex/oil_tin_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "old_military_compressor": {
+   "colore": "tex/old_military_compressor_colore.png",
+   "orm": "tex/old_military_compressor_orm.png",
+   "normale": "tex/old_military_compressor_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "old_military_compressor_glass": {
+   "colore": "tex/old_military_compressor_glass_colore.png",
+   "orm": "tex/old_military_compressor_glass_orm.png",
+   "normale": "tex/old_military_compressor_glass_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "old_tyre": {
+   "colore": "tex/old_tyre_colore.png",
+   "orm": "tex/old_tyre_orm.png",
+   "normale": "tex/old_tyre_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "plastic_broom": {
+   "colore": "tex/plastic_broom_colore.png",
+   "orm": "tex/plastic_broom_orm.png",
+   "normale": "tex/plastic_broom_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "plastic_broom_bristles": {
+   "colore": "tex/plastic_broom_bristles_colore.png",
+   "orm": "tex/plastic_broom_bristles_orm.png",
+   "normale": "tex/plastic_broom_bristles_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "portable_generator": {
+   "colore": "tex/portable_generator_colore.png",
+   "orm": "tex/portable_generator_orm.png",
+   "normale": "tex/portable_generator_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "portable_generator_glass": {
+   "colore": "tex/portable_generator_glass_colore.png",
+   "orm": "tex/portable_generator_glass_orm.png",
+   "normale": "tex/portable_generator_glass_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "power_box_01": {
+   "colore": "tex/power_box_01_colore.png",
+   "orm": "tex/power_box_01_orm.png",
+   "normale": "tex/power_box_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "propane_tank": {
+   "colore": "tex/propane_tank_colore.png",
+   "orm": "tex/propane_tank_orm.png",
+   "normale": "tex/propane_tank_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "retro_multimeter": {
+   "colore": "tex/retro_multimeter_colore.png",
+   "orm": "tex/retro_multimeter_orm.png",
+   "normale": "tex/retro_multimeter_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "retro_multimeter_glass": {
+   "colore": "tex/retro_multimeter_glass_colore.png",
+   "orm": "tex/retro_multimeter_glass_orm.png",
+   "normale": "tex/retro_multimeter_glass_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "rusted_wheel_rim_01": {
+   "colore": "tex/rusted_wheel_rim_01_colore.png",
+   "orm": "tex/rusted_wheel_rim_01_orm.png",
+   "normale": "tex/rusted_wheel_rim_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "small_oil_can_01": {
+   "colore": "tex/small_oil_can_01_colore.png",
+   "orm": "tex/small_oil_can_01_orm.png",
+   "normale": "tex/small_oil_can_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "spray_paint_bottles": {
+   "colore": "tex/spray_paint_bottles_colore.png",
+   "orm": "tex/spray_paint_bottles_orm.png",
+   "normale": "tex/spray_paint_bottles_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "spray_paint_bottles_dirty": {
+   "colore": "tex/spray_paint_bottles_dirty_colore.png",
+   "orm": "tex/spray_paint_bottles_dirty_orm.png",
+   "normale": "tex/spray_paint_bottles_dirty_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "steel_frame_shelves_01": {
+   "colore": "tex/steel_frame_shelves_01_colore.png",
+   "orm": "tex/steel_frame_shelves_01_orm.png",
+   "normale": "tex/steel_frame_shelves_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "tire_pump": {
+   "colore": "tex/tire_pump_colore.png",
+   "orm": "tex/tire_pump_orm.png",
+   "normale": "tex/tire_pump_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "tool_cart": {
+   "colore": "tex/tool_cart_colore.png",
+   "orm": "tex/tool_cart_orm.png",
+   "normale": "tex/tool_cart_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "vintage_radio_transceiver": {
+   "colore": "tex/vintage_radio_transceiver_colore.png",
+   "orm": "tex/vintage_radio_transceiver_orm.png",
+   "normale": "tex/vintage_radio_transceiver_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "vintage_radio_transceiver_accessories": {
+   "colore": "tex/vintage_radio_transceiver_accessories_colore.png",
+   "orm": "tex/vintage_radio_transceiver_accessories_orm.png",
+   "normale": "tex/vintage_radio_transceiver_accessories_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "WetFloorSign_01": {
+   "colore": "tex/WetFloorSign_01_colore.png",
+   "orm": "tex/WetFloorSign_01_orm.png",
+   "normale": "tex/WetFloorSign_01_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "wooden_ladder": {
+   "colore": "tex/wooden_ladder_colore.png",
+   "orm": "tex/wooden_ladder_orm.png",
+   "normale": "tex/wooden_ladder_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "bruno_pelle": {
+   "colore": "tex/bruno_pelle_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.52,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "bruno_vesti": {
+   "colore": "tex/bruno_vesti_colore.png",
+   "normale": "tex/bruno_vesti_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.88,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "bruno_scarpe": {
+   "colore": "tex/bruno_scarpe_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "bruno_capelli": {
+   "colore": "tex/bruno_capelli_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.55,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "bruno_ciglia": {
+   "colore": "tex/bruno_ciglia_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.8,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "bruno_ciglia2": {
+   "colore": "tex/bruno_ciglia2_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.8,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "bruno_occhi": {
+   "colore": "tex/bruno_occhi_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.12,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "sara_pelle": {
+   "colore": "tex/sara_pelle_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.52,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "sara_vesti": {
+   "colore": "tex/sara_vesti_colore.png",
+   "normale": "tex/sara_vesti_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.88,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "sara_scarpe": {
+   "colore": "tex/sara_scarpe_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "sara_capelli": {
+   "colore": "tex/sara_capelli_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.55,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "sara_ciglia": {
+   "colore": "tex/sara_ciglia_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.8,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "sara_ciglia2": {
+   "colore": "tex/sara_ciglia2_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.8,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "sara_occhi": {
+   "colore": "tex/sara_occhi_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.12,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "elia_pelle": {
+   "colore": "tex/elia_pelle_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.52,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "elia_vesti": {
+   "colore": "tex/elia_vesti_colore.png",
+   "normale": "tex/elia_vesti_normale.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.88,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "elia_scarpe": {
+   "colore": "tex/elia_scarpe_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.5,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "elia_capelli": {
+   "colore": "tex/elia_capelli_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.55,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "elia_ciglia": {
+   "colore": "tex/elia_ciglia_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.8,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "elia_ciglia2": {
+   "colore": "tex/elia_ciglia2_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.8,
+   "metallo": 0.0,
+   "ritaglio": true,
+   "vetro": false
+  },
+  "elia_occhi": {
+   "colore": "tex/elia_occhi_colore.png",
+   "base": [
+    0.8,
+    0.8,
+    0.8
+   ],
+   "ruvido": 0.12,
+   "metallo": 0.0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_vernice_coupe": {
+   "base": [
+    0.42,
+    0.43,
+    0.45
+   ],
+   "ruvido": 0.32,
+   "metallo": 0.5,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_vernice_berlina": {
+   "base": [
+    0.6,
+    0.62,
+    0.65
+   ],
+   "ruvido": 0.32,
+   "metallo": 0.5,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_vernice_cabrio": {
+   "base": [
+    0.03,
+    0.11,
+    0.08
+   ],
+   "ruvido": 0.32,
+   "metallo": 0.5,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "abeti": {
+   "colore": "tex/abeti_colore.png",
+   "base": [
+    1,
+    1,
+    1
+   ],
+   "ruvido": 1,
+   "metallo": 0,
+   "ritaglio": true,
+   "vetro": false
+  }
+ },
+ "dove": {
+  "a1": [
+   [
+    "vera_auto",
+    [
+     0,
+     0,
+     0.32
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_cofano",
+    [
+     -0.891,
+     0,
+     1.243
+    ],
+    0,
+    1,
+    58
+   ],
+   [
+    "veri_arredi",
+    [
+     0,
+     0,
+     0
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_coupe",
+    [
+     9.75,
+     0,
+     1.78
+    ],
+    0,
+    1,
+    0
+   ]
+  ],
+  "b1": [
+   [
+    "vera_auto",
+    [
+     0,
+     0,
+     0.32
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_cofano",
+    [
+     -0.891,
+     0,
+     1.243
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "veri_arredi",
+    [
+     0,
+     0,
+     0
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_bruno_fermo",
+    [
+     -3.6,
+     0.75,
+     0
+    ],
+    -20,
+    1,
+    0
+   ],
+   [
+    "vera_sara_fermo",
+    [
+     -3.0,
+     1.75,
+     0
+    ],
+    -55,
+    1,
+    0
+   ],
+   [
+    "vera_coupe",
+    [
+     9.75,
+     0,
+     1.78
+    ],
+    0,
+    1,
+    0
+   ]
+  ],
+  "a9": [
+   [
+    "vera_auto",
+    [
+     60,
+     0,
+     0
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_cofano",
+    [
+     59.109,
+     0,
+     0.923
+    ],
+    0,
+    1,
+    0
+   ]
+  ],
+  "c3": [
+   [
+    "vera_coupe",
+    [
+     -18,
+     0,
+     0
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_berlina",
+    [
+     12,
+     4.2,
+     0
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_cabrio",
+    [
+     30,
+     -4.2,
+     0
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_auto",
+    [
+     60,
+     0,
+     0
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_cofano",
+    [
+     59.109,
+     0,
+     0.923
+    ],
+    0,
+    1,
+    0
+   ]
+  ],
+  "b2": [
+   [
+    "vera_auto",
+    [
+     60,
+     0,
+     0
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "vera_cofano",
+    [
+     59.109,
+     0,
+     0.923
+    ],
+    0,
+    1,
+    0
+   ]
+  ],
+  "d4": [
+   [
+    "vera_elia_banco",
+    [
+     4,
+     37,
+     -53
+    ],
+    -90,
+    50,
+    0
+   ]
+  ],
+  "c4": [
+   [
+    "vera_bruno_guida",
+    [
+     -38.5,
+     17,
+     -48.5
+    ],
+    0,
+    41,
+    0
+   ],
+   [
+    "vera_sara_seduta",
+    [
+     -38.5,
+     -17,
+     -46.5
+    ],
+    0,
+    41,
+    0
+   ]
+  ]
+ }
+}
