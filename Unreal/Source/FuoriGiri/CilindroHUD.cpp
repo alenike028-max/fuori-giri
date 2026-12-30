@@ -96,11 +96,13 @@ void ACilindroHUD::Menu(const ACilindroController& Regia, float W, float H, floa
 	Y += 84.f * S;
 	Disegna(Filo, X - 60.f * S, Y, 420.f * S, FMath::Max(1.f, 1.5f * S), 0.8f, 0.f, Ambra);
 	Y += 18.f * S;
-	Scrivi(bInizio ? TEXT("Un'officina di notte. Un motore spento che bussa.") : TEXT("Il motore ti aspetta."), X, Y, 14.f * S, Con(Latte, 0.75f), TEXT("Light"));
+	Scrivi(bInizio && Regia.bContinua ? TEXT("Fin qui, per ora. Il resto della strada è in costruzione.") : bInizio ? TEXT("Un'officina di notte. Un motore spento che bussa.") : TEXT("Il motore ti aspetta."), X, Y, 14.f * S, Con(Latte, 0.75f), TEXT("Light"));
 	Y += 62.f * S;
 	const TCHAR* Righe[][2] = { { TEXT("W A S D"), TEXT("cammina") }, { TEXT("Spazio"), TEXT("salta, e salta ancora in volo") }, { TEXT("Maiusc"), TEXT("scatta") }, { TEXT("E"), TEXT("tieni premuto: tocca, apri, ripara") }, { TEXT("F"), TEXT("torcia") } };
 	for (const auto& R : Righe) { Comando(R[0], R[1], X, Y, S, 0.9f); Y += 36.f * S; }
-	Y += 26.f * S;
+	Y += 14.f * S;
+	Comando(TEXT("Frecce"), *FString::Printf(TEXT("capitolo %d di %d: %s"), Regia.Scelta + 1, Schizzo::Costruiti, Schizzo::Luoghi[Regia.Scelta].Nome), X, Y, S * 1.15f, 1.f);
+	Y += 50.f * S;
 	float Qui = Comando(TEXT("Invio"), bInizio ? TEXT("gioca") : TEXT("riprendi"), X, Y, S * 1.15f, 1.f) + 30.f * S;
 	if (!bInizio) { Qui = Comando(TEXT("R"), TEXT("ricomincia"), Qui, Y, S * 1.15f, 1.f) + 30.f * S; }
 	Qui = Comando(TEXT("T"), Regia.bSottotitoli ? TEXT("sottotitoli: sì") : TEXT("sottotitoli: no"), Qui, Y, S * 1.15f, 1.f) + 30.f * S;

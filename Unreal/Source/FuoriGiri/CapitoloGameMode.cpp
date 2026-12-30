@@ -103,6 +103,7 @@ void ACapitoloGameMode::Tick(float DeltaSeconds)
 	SchizzoAlfa = FMath::Min(1.f, SchizzoAlfa + 3.f * DeltaSeconds);
 	if (SchizzoTempo < DurataSchizzo) { return; }
 	bPartito = true;
+	if (Schizzo::Numero(Prossima) >= Schizzo::Costruiti) { UGameplayStatics::OpenLevel(this, TEXT("/Game/Mappe/a1_officina"), true, TEXT("continua")); return; }
 	UGameplayStatics::OpenLevel(this, *Prossima, true, FString::Printf(TEXT("subito?dalbuio?da=%s"), *FPaths::GetBaseFilename(SchizzoDa)));
 }
 

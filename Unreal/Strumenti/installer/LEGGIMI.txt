@@ -1,17 +1,25 @@
-A QUARTER TURN - Il cilindro (capitolo di prova 0.1.0)
+A QUARTER TURN - versione di prova 0.2.0, 17 capitoli
 
 COMANDI
 W A S D muoversi, mouse guardare, Spazio salto e doppio salto, Maiusc scatto,
-E tenuto premuto per riparare, F torcia, Esc pausa.
+CTRL passo piano, E tenuto premuto per riparare e passare, F torcia, Esc pausa.
+Nel menu: frecce sinistra e destra per scegliere il capitolo, Invio per giocare,
+T per i sottotitoli.
 Controller: levette, A salto, B scatto, X ripara, Y torcia, Start pausa.
 
 SERVE
 Windows 10 o 11 a 64 bit e una scheda video compatibile con DirectX 12.
 
 CREDITI
-Personaggio: basato su MakeHuman (CC0), modificato.
-Texture: Poly Haven (CC0). Sala, effetti e suoni: originali.
-Scheletro e animazioni: Epic Games, distribuiti come parte del gioco.
+"Generic Sport Coupe Car" di Marcio Meireles (Sketchfab), modificata, CC BY 4.0.
+"Car Concept" di Eric Chadwick, Darmstadt Graphics Group (Khronos), modificata, CC BY 4.0.
+Licenza CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Berlina "aiSimArcher" di aiMotive e cabrio "vehicle_example" di BMW AG e Persival GmbH,
+da ASAM OpenMATERIAL 3D, modificate, MPL 2.0. Le versioni modificate e la licenza sono in
+https://github.com/alenike028-max/fuori-giri (cartella "licenze").
+Personaggi: basati su MakeHuman (CC0), modificati. Texture: Poly Haven e ambientCG (CC0).
+Voci: sintetizzate con Qwen3-TTS (Apache 2.0). Ambienti, effetti e suoni: originali.
+Scheletro, mani e animazioni: Epic Games, distribuiti come parte del gioco.
 
 A Quarter Turn usa Unreal(R) Engine. Unreal(R) e un marchio o marchio registrato di
 Epic Games, Inc. negli Stati Uniti e altrove.

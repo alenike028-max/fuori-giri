@@ -19,6 +19,8 @@ public:
 	virtual void SetupInputComponent() override;
 
 	EMenu Menu = EMenu::Gioco;
+	int32 Scelta = 0;          // il capitolo scelto nel menu
+	bool bContinua = false;    // si arriva dall'ultimo capitolo costruito
 	bool bSottotitoli = false; // le battute si ascoltano; chi vuole leggerle le accende dal menu
 
 private:
@@ -28,17 +30,19 @@ private:
 	void Ricomincia();
 	void Esci();
 	void CambiaSottotitoli();
+	void Precedente() { Scorri(-1); }
+	void Seguente() { Scorri(1); }
+	void Scorri(int32 Quanto);
+	int32 Attuale() const;
 	bool SulTitolo() const;
 
-	// Con -autoprova=file il gioco si prova da solo, anche impacchettato, e scrive com'e andata.
+	// Con -autoprova=file il gioco visita da solo tutti i capitoli, anche impacchettato, e scrive com'e andata.
 	void AvviaProva(const FString& File);
 	bool Prova(float Delta);
-	void Tasto(const FKey& Quale, bool bGiu);
 
 	FTSTicker::FDelegateHandle Orologio;
 	FString FileProva;
-	FString Rapporto;
 	TArray<float> Fotogrammi;
 	float TempoProva = 0.f;
-	int32 Tappa = 0;
+	bool bFoto = false;
 };

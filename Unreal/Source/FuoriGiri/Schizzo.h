@@ -31,6 +31,15 @@ namespace Schizzo
 		{ TEXT("a8_il_bullone_e_lo_scarico"), TEXT("il bullone"), 0.262f, 0.236f },
 	};
 
+	// Fin dove il gioco e costruito: i luoghi dopo esistono solo sullo schizzo.
+	constexpr int32 Costruiti = 17;
+
+	inline int32 Numero(const FString& Mappa)
+	{
+		for (int32 k = 0; k < UE_ARRAY_COUNT(Luoghi); ++k) { if (Mappa.EndsWith(Luoghi[k].Mappa)) { return k; } }
+		return INDEX_NONE;
+	}
+
 	inline const FLuogo* Trova(const FString& Mappa)
 	{
 		for (const FLuogo& L : Luoghi) { if (Mappa.EndsWith(L.Mappa)) { return &L; } }

@@ -1,4 +1,4 @@
-// Installer di A Quarter Turn. Il gioco e uno zip accodato a questo programma: [programma][zip][lunghezza zip, 8 byte]["FGIRI001"].
+﻿// Installer di A Quarter Turn. Il gioco e uno zip accodato a questo programma: [programma][zip][lunghezza zip, 8 byte]["FGIRI001"].
 // Installa per il solo utente, senza permessi da amministratore. La disinstallazione toglie solo i file elencati in installati.txt.
 // Prove senza finestre: /silenzioso /cartella=C:\percorso   e   /disinstalla /silenzioso
 using System;
@@ -14,9 +14,9 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-[assembly: AssemblyTitle("A Quarter Turn - Il cilindro")]
+[assembly: AssemblyTitle("A Quarter Turn")]
 [assembly: AssemblyProduct("A Quarter Turn")]
-[assembly: AssemblyVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
 
 // Vista in sola lettura della parte finale del file.
 class Fetta : Stream
@@ -41,11 +41,11 @@ class Fetta : Stream
 
 static class Installer
 {
-    const string Nome = "A Quarter Turn - Il cilindro";
+    const string Nome = "A Quarter Turn";
     const string Eseguibile = "FuoriGiri.exe";
     const string Elenco = "installati.txt";
     const string Rimuovi = "Disinstalla.exe";
-    const string Chiave = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FuoriGiriCilindro";
+    const string Chiave = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AQuarterTurn";
     const string Firma = "FGIRI001";
     static string Io { get { return Assembly.GetExecutingAssembly().Location; } }
 
@@ -108,7 +108,7 @@ static class Installer
         if (icona) Collegamento(Scrivania, cartella);
         using (var k = Registry.CurrentUser.CreateSubKey(Chiave))
         {
-            k.SetValue("DisplayName", Nome); k.SetValue("DisplayVersion", "0.1.0"); k.SetValue("Publisher", "A Quarter Turn");
+            k.SetValue("DisplayName", Nome); k.SetValue("DisplayVersion", "0.2.0"); k.SetValue("Publisher", "A Quarter Turn");
             k.SetValue("InstallLocation", cartella); k.SetValue("DisplayIcon", Path.Combine(cartella, Eseguibile));
             k.SetValue("UninstallString", "\"" + Path.Combine(cartella, Rimuovi) + "\" /disinstalla");
             k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);
@@ -159,7 +159,7 @@ static class Installer
                 if (!zitto) MessageBox.Show(Nome + " \u00e8 stato tolto dal PC.", Nome);
                 return 0;
             }
-            string predefinita = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "A Quarter Turn - Il cilindro");
+            string predefinita = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "A Quarter Turn");
             if (zitto) { Installa(Valore(a, "/cartella=") ?? predefinita, !a.Contains("/senzaicona"), x => { }); return 0; }
             Application.Run(new Finestra(predefinita));
             return 0;
@@ -182,14 +182,14 @@ static class Installer
             Text = "Installa " + Nome; ClientSize = new Size(560, 300); FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
             BackColor = Color.FromArgb(28, 26, 26); ForeColor = Color.White; Font = new Font("Segoe UI", 10); Icon = Icon.ExtractAssociatedIcon(Io); AutoScaleMode = AutoScaleMode.Dpi;
             var titolo = new Label { Text = "A QUARTER TURN", Font = new Font("Segoe UI", 26, FontStyle.Bold), ForeColor = Color.FromArgb(255, 130, 45), AutoSize = true, Location = new Point(22, 16) };
-            var sotto = new Label { Text = "Il cilindro - capitolo di prova", AutoSize = true, Location = new Point(28, 70) };
+            var sotto = new Label { Text = "Versione di prova: 17 capitoli", AutoSize = true, Location = new Point(28, 70) };
             var et = new Label { Text = "Cartella", AutoSize = true, Location = new Point(28, 108) };
             dove.SetBounds(28, 132, 400, 26); dove.Text = cartella;
             sfoglia.SetBounds(438, 130, 94, 30); sfoglia.Text = "Cambia"; sfoglia.FlatStyle = FlatStyle.Flat;
             icona.SetBounds(28, 170, 400, 26); icona.Text = "Metti l'icona sul desktop"; icona.Checked = true;
             barra.SetBounds(28, 206, 504, 14); stato.SetBounds(28, 230, 350, 50); stato.Text = "Pronto. Non servono internet n\u00e9 permessi da amministratore.";
             vai.SetBounds(402, 240, 130, 40); vai.Text = "Installa"; vai.FlatStyle = FlatStyle.Flat; vai.BackColor = Color.FromArgb(215, 95, 20);
-            sfoglia.Click += delegate { using (var d = new FolderBrowserDialog()) if (d.ShowDialog() == DialogResult.OK) dove.Text = Path.Combine(d.SelectedPath, "A Quarter Turn - Il cilindro"); };
+            sfoglia.Click += delegate { using (var d = new FolderBrowserDialog()) if (d.ShowDialog() == DialogResult.OK) dove.Text = Path.Combine(d.SelectedPath, "A Quarter Turn"); };
             vai.Click += delegate { if (finito) { Process.Start(new ProcessStartInfo(Path.Combine(dove.Text, Eseguibile)) { WorkingDirectory = dove.Text }); Close(); } else Parti(); };
             FormClosing += (o, e) => { if (lavora) e.Cancel = true; };
             Controls.AddRange(new Control[] { titolo, sotto, et, dove, sfoglia, icona, barra, stato, vai }); AcceptButton = vai;
