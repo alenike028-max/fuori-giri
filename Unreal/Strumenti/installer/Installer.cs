@@ -16,6 +16,8 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("A Quarter Turn")]
 [assembly: AssemblyProduct("A Quarter Turn")]
+[assembly: AssemblyCompany("Alessandro Fina")]
+[assembly: AssemblyCopyright("\u00a9 2026 Alessandro Fina")]
 [assembly: AssemblyVersion("0.2.0.0")]
 
 // Vista in sola lettura della parte finale del file.
@@ -108,7 +110,7 @@ static class Installer
         if (icona) Collegamento(Scrivania, cartella);
         using (var k = Registry.CurrentUser.CreateSubKey(Chiave))
         {
-            k.SetValue("DisplayName", Nome); k.SetValue("DisplayVersion", "0.2.0"); k.SetValue("Publisher", "A Quarter Turn");
+            k.SetValue("DisplayName", Nome); k.SetValue("DisplayVersion", "0.2.0"); k.SetValue("Publisher", "Alessandro Fina");
             k.SetValue("InstallLocation", cartella); k.SetValue("DisplayIcon", Path.Combine(cartella, Eseguibile));
             k.SetValue("UninstallString", "\"" + Path.Combine(cartella, Rimuovi) + "\" /disinstalla");
             k.SetValue("NoModify", 1); k.SetValue("NoRepair", 1);

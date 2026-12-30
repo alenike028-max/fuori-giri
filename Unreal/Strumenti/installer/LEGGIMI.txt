@@ -1,4 +1,5 @@
 A QUARTER TURN - versione di prova 0.2.0, 17 capitoli
+un gioco di Alessandro Fina
 
 COMANDI
 W A S D muoversi, mouse guardare, Spazio salto e doppio salto, Maiusc scatto,
