@@ -1,0 +1,93 @@
+#pragma once
+
+#include "CapitoloGameMode.h"
+#include "CoreMinimal.h"
+#include "OfficinaGameMode.generated.h"
+
+class ASkeletalMeshActor;
+class AGigante;
+class ULightComponent;
+
+// L'officina di notte: il foglio, il ponte, il cofano, i tre colpi e il segno giallo.
+UCLASS()
+class FUORIGIRI_API AOfficinaGameMode : public ACapitoloGameMode
+{
+	GENERATED_BODY()
+
+public:
+	virtual void StartPlay() override;
+	virtual void Tick(float DeltaSeconds) override;
+
+protected:
+	virtual bool Attivo(int32 Quale) const override { return Quale == Passo && !bCerca; }
+	virtual void Riparato(int32 Quale) override;
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == Leva ? EGesto::Preme : Quale == Segno ? EGesto::Tocca : Super::GestoPer(Quale); }
+
+private:
+	// Nell'ordine in cui si fanno; i punti da toccare hanno gli stessi numeri.
+	enum EPasso { Foglio, Leva, Cofano, Candela, Bobina, Segno, Fatto };
+
+	// Una scena guidata: la vista passa da un'inquadratura all'altra senza stacchi.
+	enum class EScena { Nessuna, Foglio, Cofano, Motore };
+	struct FInquadratura { float Quando; FVector Dove; FVector Mira; float Gradi; float Fuoco; };
+
+	void Comincia(EScena Quale);
+	void AggiornaScena(float Delta);
+	void EntraNelMotore(float Prima);
+	void ArrivaBruno(float Prima);
+	void Neon(float Quanto);
+	void TrovaAuto();
+	void AggiornaAuto(float Delta);
+	void AggiornaColpi(float Delta);
+
+	UPROPERTY()
+	TArray<TObjectPtr<AStaticMeshActor>> Auto; // tutto quello che sale e scende con il ponte
+	UPROPERTY()
+	TObjectPtr<AStaticMeshActor> Sportello;    // il cofano
+	UPROPERTY()
+	TObjectPtr<APointLight> LuceColpi;
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> SuonoPonte;
+	TArray<FVector> Base;
+
+	UPROPERTY()
+	TObjectPtr<AStaticMeshActor> Carta;
+	UPROPERTY()
+	TObjectPtr<ASkeletalMeshActor> ManoCarta; // la destra di Elia, che la tiene
+	UPROPERTY()
+	TArray<TObjectPtr<AStaticMeshActor>> Molle; // le molle a gas del cofano: per lato, cilindro e stelo
+	UPROPERTY()
+	TObjectPtr<APointLight> LuceVano;
+	UPROPERTY()
+	TObjectPtr<AStaticMeshActor> Trave; // la chiave che cade accanto a Elia
+	UPROPERTY()
+	TArray<TObjectPtr<AStaticMeshActor>> Trucioli;
+	UPROPERTY()
+	TArray<TObjectPtr<ULightComponent>> Luci;
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> SuonoAria;
+	TArray<float> LuciBase;
+	TArray<FVector> TrucioliBase;
+	TArray<FInquadratura> Riprese;
+	FTransform CartaBase;
+	EScena Scena = EScena::Nessuna;
+	float TempoScena = 0.f;
+	UPROPERTY()
+	TObjectPtr<AGigante> Bruno;
+	UPROPERTY()
+	TObjectPtr<APointLight> LuceBruno;
+	float SaltoTenuto = 0.f;
+	float Tirati = 0.f; // quanto il respiro ha gia trascinato i trucioli
+
+	int32 Passo = Foglio;
+	bool bCerca = false; // si cerca da dove vengono i colpi
+	int32 Fonte = 0;
+	float TempoColpi = 0.f;
+	float Apertura = 0.f;
+	float TempoCofano = -1.f; // da quando si e tirata la leva
+	FVector PresaFoglio = FVector::ZeroVector; // dove le dita stringono, rispetto al corpo
+	FQuat GiroPresa = FQuat::Identity;
+	void PrendiFoglio(const FVector& Occhi, const FRotator& Verso, float Prima);
+	float VolumePonte = 0.f;
+	float AltezzaPrima = 0.f;
+};

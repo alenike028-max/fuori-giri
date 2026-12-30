@@ -1,4 +1,4 @@
-# FUORI GIRI: sceneggiatura completa (terza stesura)
+# A QUARTER TURN: sceneggiatura completa (terza stesura)
 
 **ELIA** meccanico · **BRUNO** titolare · **SARA** apprendista · **VERA** la donna alla guida, solo nei ricordi · **IL BATTITO** non parla: tre colpi.
 
@@ -61,7 +61,7 @@ Regola di scrittura: Bruno e Sara non sanno mai di Elia. Tutto ciò che dicono h
 **BRUNO:** Eccola! Gira come un orologio. Spegni, va'.
 *Silenzio. Il metallo ticchetta raffreddandosi.*
 **ELIA:** È finita.
-*TOC. TOC. TOC.* **Titolo: FUORI GIRI.**
+*TOC. TOC. TOC.* **Titolo: A QUARTER TURN.**
 
 **Ricordo: un litigio in auto.** **VERA:** «Lo senti anche tu, quel rumore?» **UOMO:** «L'ha appena sistemata. Smettila.»
 
@@ -222,7 +222,7 @@ Regola di scrittura: Bruno e Sara non sanno mai di Elia. Tutto ciò che dicono h
 *I fari crescono. Toc. Toc. Toc.*
 **VERA:** Non frena.
 *Clacson, freni, luce bianca. Nero prima dell'impatto.*
-**FUORI GIRI.** *Un quarto di giro. Un rumore da niente.*
+**A QUARTER TURN.** *Un quarto di giro. Un rumore da niente.*
 
 ### Finale B: ripari
 *Il giocatore tiene premuto. Il giro è lentissimo. La cinghia lo sfiora.*

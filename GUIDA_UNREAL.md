@@ -1,4 +1,4 @@
-# Aprire Fuori Giri in Unreal
+# Aprire A Quarter Turn in Unreal
 
 Il progetto non è ancora mai stato aperto né compilato: qualche errore alla prima apertura è normale.
 

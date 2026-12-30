@@ -1,0 +1,18 @@
+A QUARTER TURN - Il cilindro (capitolo di prova 0.1.0)
+
+COMANDI
+W A S D muoversi, mouse guardare, Spazio salto e doppio salto, Maiusc scatto,
+E tenuto premuto per riparare, F torcia, Esc pausa.
+Controller: levette, A salto, B scatto, X ripara, Y torcia, Start pausa.
+
+SERVE
+Windows 10 o 11 a 64 bit e una scheda video compatibile con DirectX 12.
+
+CREDITI
+Personaggio: basato su MakeHuman (CC0), modificato.
+Texture: Poly Haven (CC0). Sala, effetti e suoni: originali.
+Scheletro e animazioni: Epic Games, distribuiti come parte del gioco.
+
+A Quarter Turn usa Unreal(R) Engine. Unreal(R) e un marchio o marchio registrato di
+Epic Games, Inc. negli Stati Uniti e altrove.
+Unreal(R) Engine, Copyright 1998 - 2026, Epic Games, Inc. Tutti i diritti riservati.

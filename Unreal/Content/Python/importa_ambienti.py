@@ -1,5 +1,6 @@
 """Importa texture, materiali e modelli, poi crea una mappa illuminata per ogni ambiente.
-In Unreal: Strumenti > Esegui script Python. Si puo rilanciare: sostituisce cio che ha creato."""
+In Unreal: Strumenti > Esegui script Python. Si puo rilanciare: rifa materiali e mappe,
+e reimporta solo i file cambiati (tutti, se la variabile d'ambiente FUORIGIRI_REIMPORTA vale 1)."""
 import json, math, os
 import unreal
 
@@ -17,16 +18,32 @@ def ue(p):
     return unreal.Vector(p[0] * 100, -p[1] * 100, p[2] * 100)
 
 
+def pulito(nome):
+    """Unreal non accetta punti nei nomi: d1_alberi.001 diventa d1_alberi_001."""
+    return nome.replace(".", "_")
+
+
+def gia_importato(file, cartella, nome):
+    salvato = os.path.join(RADICE, "Unreal", "Content", cartella[len("/Game/"):], nome + ".uasset")
+    return os.environ.get("FUORIGIRI_REIMPORTA") != "1" and os.path.exists(salvato) and os.path.getmtime(salvato) >= os.path.getmtime(file)
+
+
 def importa(file, cartella, nome, opzioni=None):
+    nome = pulito(nome)
+    if not os.path.exists(file):
+        raise FileNotFoundError(file)
+    if gia_importato(file, cartella, nome):
+        return unreal.load_asset(f"{cartella}/{nome}")
     t = unreal.AssetImportTask()
     for k, v in dict(filename=file, destination_path=cartella, destination_name=nome, automated=True, replace_existing=True, save=True).items():
         t.set_editor_property(k, v)
-    if not os.path.exists(file):
-        raise FileNotFoundError(file)
     if opzioni:
         t.set_editor_property("options", opzioni)
     AT.import_asset_tasks([t])
-    return unreal.load_asset(f"{cartella}/{nome}")
+    risorsa = unreal.load_asset(f"{cartella}/{nome}")
+    if not risorsa:
+        raise RuntimeError(f"Importazione non riuscita: {file}")
+    return risorsa
 
 
 def nuovo_materiale(nome):
@@ -114,9 +131,15 @@ def importa_modello(nome, materiali):
     o.set_editor_property("import_textures", False)
     o.static_mesh_import_data.set_editor_property("combine_meshes", True)
     o.static_mesh_import_data.set_editor_property("auto_generate_collision", False)
+    if nome == "a1_dyn_motore":  # nei colori dei vertici ci sono usura e sporco
+        o.static_mesh_import_data.set_editor_property("vertex_color_import_option", unreal.VertexColorImportOption.REPLACE)
     m = importa(os.path.join(MODELLI, "unreal", nome + ".fbx"), "/Game/Motore", nome, o)
     for i, s in enumerate(m.get_editor_property("static_materials")):
-        mat = materiali.get(str(s.get_editor_property("imported_material_slot_name")))
+        slot = str(s.get_editor_property("imported_material_slot_name"))
+        mat = materiali.get(slot)
+        fine = f"/Game/Motore/Sala/MI_{slot}_fine"
+        if nome == "a1_dyn_motore" and EAL.does_asset_exist(fine):  # il motore dell'officina ha i metalli di importa_sala.py
+            mat = unreal.load_asset(fine)
         if mat:
             m.set_material(i, mat)
         else:
@@ -133,6 +156,43 @@ def imposta(o, **valori):
             o.set_editor_property(k, v)
         except Exception as e:
             unreal.log_warning(f"Proprieta {k} saltata: {e}")
+
+
+def superficie(nome):
+    """Le immagini di una superficie, con le impostazioni giuste per rilievo e maschere."""
+    fatte = []
+    for tipo, uso in (("rilievo", unreal.TextureCompressionSettings.TC_NORMALMAP), ("maschere", unreal.TextureCompressionSettings.TC_MASKS)):
+        file = nome if nome == "sporco" else f"{nome}_{tipo}"
+        t = importa(os.path.join(MODELLI, "superfici", file + ".jpg"), "/Game/Motore/Texture", "T_sup_" + file)
+        uso = unreal.TextureCompressionSettings.TC_MASKS if nome == "sporco" else uso
+        if t.get_editor_property("compression_settings") != uso or t.get_editor_property("srgb"):
+            imposta(t, srgb=False, compression_settings=uso)
+            EAL.save_loaded_asset(t)
+        fatte.append(t)
+    return fatte
+
+
+def formula(m, y, codice, uscita, proprieta, **ingressi):
+    """Un pezzetto di calcolo grafico collegato a una proprieta del materiale."""
+    e = MEL.create_material_expression(m, unreal.MaterialExpressionCustom, -400, y)
+    voci = []
+    for k in ingressi:
+        v = unreal.CustomInput()
+        v.set_editor_property("input_name", k)
+        voci.append(v)
+    imposta(e, code=codice, output_type=uscita, inputs=voci)
+    for k, (da, canale) in ingressi.items():
+        MEL.connect_material_expressions(da, canale, e, k)
+    MEL.connect_material_property(e, "", proprieta)
+
+
+# Sulla carrozzeria le coordinate UV sono la posizione nell'auto in metri: p.x lunghezza, p.y larghezza, p.z altezza.
+POSTO = """float3 p = float3(A.x, 1.0 - A.y, B.x);
+float polvere = saturate((0.42 - p.z) * 1.7) * 0.4;
+"""
+FIOCCHI = """float2 g = float2(p.x + p.z * 0.7, p.y + p.z) * 700.0; float vicino = saturate(1.2 - max(fwidth(g.x), fwidth(g.y)));
+float3 c = C * (1.0 + vicino * 0.35 * (frac(sin(dot(floor(g), float2(12.9898, 78.233))) * 43758.5453) - 0.4));
+return lerp(c, float3(0.075, 0.062, 0.05), polvere);"""
 
 
 def materiali_veri(elenco):
@@ -163,9 +223,37 @@ def materiali_veri(elenco):
             else:
                 e.set_editor_property("sampler_type", unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
                 MEL.connect_material_property(e, "RGB", P.MP_NORMAL)
+        F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
+        if "vernice" in d:  # sotto uno strato di vernice trasparente
+            imposta(m, shading_model=unreal.MaterialShadingModel.MSM_CLEAR_COAT)
+            costante(m, 1.0, P.MP_CUSTOM_DATA0, 600)
+            costante(m, .05, P.MP_CUSTOM_DATA1, 700)
+            uno, due = [MEL.create_material_expression(m, unreal.MaterialExpressionTextureCoordinate, -900, 200 * k) for k in (0, 1)]
+            due.set_editor_property("coordinate_index", 1)
+            base = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -900, 400)
+            base.set_editor_property("constant", unreal.LinearColor(*d["base"], 1))
+            costante(m, d["metallo"], P.MP_METALLIC, 400)
+            formula(m, 0, POSTO + FIOCCHI, F3, P.MP_BASE_COLOR, A=(uno, ""), B=(due, ""), C=(base, ""))
+            formula(m, 300, POSTO + f"return lerp({d['ruvido']}, 0.75, polvere * 1.6);", F1, P.MP_ROUGHNESS, A=(uno, ""), B=(due, ""))
+            fatti[nome] = finisci(m)
+            continue
+        if "superficie" in d:
+            uv = MEL.create_material_expression(m, unreal.MaterialExpressionTextureCoordinate, -900, 0)
+            imposta(uv, u_tiling=1 / d["passo"], v_tiling=1 / d["passo"])
+            for t, tipo, y in zip(superficie(d["superficie"]), ("NORMAL", "MASKS"), (0, 280)):
+                e = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSample, -650, y)
+                e.set_editor_property("texture", t)
+                e.set_editor_property("sampler_type", getattr(unreal.MaterialSamplerType, "SAMPLERTYPE_" + tipo))
+                MEL.connect_material_expressions(uv, "", e, "UVs")
+                if tipo == "NORMAL":
+                    MEL.connect_material_property(e, "RGB", P.MP_NORMAL)
+                else:
+                    formula(m, 300, f"return saturate({d['ruvido']} + (K.g - 0.5) * 0.3);", F1, P.MP_ROUGHNESS, K=(e, "RGB"))
         if "colore" not in d:
             costante(m, tuple(d["base"]), P.MP_BASE_COLOR, 0)
-        if "orm" not in d:
+        if "superficie" in d:
+            costante(m, d["metallo"], P.MP_METALLIC, 400)
+        elif "orm" not in d:
             costante(m, d["ruvido"], P.MP_ROUGHNESS, 300)
             costante(m, d["metallo"], P.MP_METALLIC, 400)
         if d["vetro"]:
@@ -188,10 +276,17 @@ def metti(modello, etichetta, pos, giro=0, scala=1, cofano=0):
 
 
 def crea_mappa(codice, d, pezzi, modelli, veri):
-    LIVELLI.new_level(f"/Game/Mappe/{codice}_{''.join(c if c.isalnum() and c.isascii() else '_' for c in d['nome'].lower())}")
+    percorso = f"/Game/Mappe/{codice}_{''.join(c if c.isalnum() and c.isascii() else '_' for c in d['nome'].lower())}"
+    if EAL.does_asset_exist(percorso):  # new_level non sovrascrive: riapro la mappa e la svuoto
+        pronta = LIVELLI.load_level(percorso)
+        ATTORI.destroy_actors(ATTORI.get_all_level_actors())
+    else:
+        pronta = LIVELLI.new_level(percorso)
+    if not pronta:
+        raise RuntimeError(f"Mappa non creata: {percorso}")
     mondo = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     dose = d.get("dose", 1)
-    if codice != "a3":  # nel cilindro stanza e luci le crea il codice del gioco
+    if codice not in ("a2", "a3"):  # aspirazione e cilindro: stanza e luci le crea il codice del gioco
         for p in pezzi:
             if codice == "b1" and "motore" in p["nome"]:
                 continue  # qui il cofano e chiuso
@@ -200,7 +295,9 @@ def crea_mappa(codice, d, pezzi, modelli, veri):
             if "_dyn_" in p["nome"]:
                 a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
         for nome, pos, giro, scala, cofano in veri.get(codice, []):
-            metti(modelli[nome], nome, pos, giro, scala, cofano)
+            a = metti(modelli[nome], nome, pos, giro, scala, cofano)
+            if nome in ("auto_scura", "auto_cofano", "auto_dentro", "scheda", "mano_scheda"):  # li muove il gioco
+                a.static_mesh_component.set_mobility(unreal.ComponentMobility.MOVABLE)
         for x, y, h, k in d.get("alberi", []):
             metti(modelli[f"vero_abete{k}"], "abete", (x, y, -.3), x * 40, h)
         for l in d["luci"]:
@@ -217,7 +314,8 @@ def crea_mappa(codice, d, pezzi, modelli, veri):
             if faro:
                 c.set_outer_cone_angle(min(l["cono"] / 2, 80))
                 c.set_inner_cone_angle(min(l["cono"] / 2, 80) * .5)
-        mondo.get_world_settings().set_editor_property("default_game_mode", unreal.load_class(None, "/Script/FuoriGiri.EsplorazioneGameMode"))
+    modo = {"a1": "Officina", "a2": "Aspirazione", "a3": "Cilindro"}.get(codice, "Esplorazione")
+    mondo.get_world_settings().set_editor_property("default_game_mode", unreal.load_class(None, f"/Script/FuoriGiri.{modo}GameMode"))
     x, y, z, gradi = d["inizio"]
     ATTORI.spawn_actor_from_class(unreal.PlayerStart, ue((x, y, z + 1)), unreal.Rotator(roll=0, pitch=0, yaw=-gradi))
     # Nebbia: un velo ovunque e uno strato basso, piu denso, vicino al suolo o al liquido
@@ -231,7 +329,7 @@ def crea_mappa(codice, d, pezzi, modelli, veri):
     v = ATTORI.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector())
     v.set_editor_property("unbound", True)
     s = v.get_editor_property("settings")
-    for k, val in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_bias=9.0, bloom_intensity=.3, vignette_intensity=.4, film_grain_intensity=.08, color_contrast=unreal.Vector4(1.06, 1.06, 1.06, 1), color_saturation=unreal.Vector4(.94, .94, .94, 1), scene_color_tint=unreal.LinearColor(*[.88 + .12 * t for t in tinta], 1)).items():
+    for k, val in dict(auto_exposure_method=unreal.AutoExposureMethod.AEM_MANUAL, auto_exposure_bias=12.0, bloom_intensity=.3, vignette_intensity=.4, film_grain_intensity=.08, color_contrast=unreal.Vector4(1.06, 1.06, 1.06, 1), color_saturation=unreal.Vector4(.94, .94, .94, 1), scene_color_tint=unreal.LinearColor(*[.88 + .12 * t for t in tinta], 1)).items():
         imposta(s, **{"override_" + k: True, k: val})
     v.set_editor_property("settings", s)
     LIVELLI.save_current_level()
@@ -251,6 +349,12 @@ def tutto():
         unreal.log_warning("Manca vera_auto.fbx: uso la coupe al suo posto")
         for c, L in veri["dove"].items():
             veri["dove"][c] = [["vera_coupe"] + v[1:] if v[0] == "vera_auto" else v for v in L if v[0] != "vera_cofano"]
+    # FUORIGIRI_MAPPE="a1 a2" rifa solo quelle mappe e i loro modelli
+    solo = os.environ.get("FUORIGIRI_MAPPE", "").split()
+    if solo:
+        livelli = {c: d for c, d in livelli.items() if c in solo}
+        pezzi = {c: L for c, L in pezzi.items() if c in solo}
+        veri["dove"] = {c: L for c, L in veri["dove"].items() if c in solo}
     mat = crea_materiali()
     mat.update(materiali_veri(veri["materiali"]))
     mat["condotto"] = mat["alluminio"]

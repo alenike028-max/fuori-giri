@@ -9,3 +9,7 @@ Build/
 __pycache__/
 Unreal/Content/Mappe/
 Unreal/Content/Motore/
+Unreal/Content/Characters/
+
+# Voci provvisorie lette da Windows: restano sul PC.
+modelli/suoni/voce_*.wav

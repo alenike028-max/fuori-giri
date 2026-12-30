@@ -1,0 +1,327 @@
+#include "CapitoloGameMode.h"
+
+#include "CilindroController.h"
+#include "CilindroHUD.h"
+#include "Components/InstancedStaticMeshComponent.h"
+#include "Components/AudioComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Components/StaticMeshComponent.h"
+#include "EffettiSala.h"
+#include "EliaCharacter.h"
+#include "Engine/PointLight.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Gigante.h"
+#include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Schizzo.h"
+#include "Suoni.h"
+
+namespace
+{
+	constexpr float DurataVarco = 1.7f;
+	constexpr float DurataArrivo = 1.9f;
+	constexpr float DurataSchizzo = 3.f; // da quando lo schermo e nero
+}
+
+ACapitoloGameMode::ACapitoloGameMode()
+{
+	PrimaryActorTick.bCanEverTick = true;
+	DefaultPawnClass = AEliaCharacter::StaticClass();
+	HUDClass = ACilindroHUD::StaticClass();
+	PlayerControllerClass = ACilindroController::StaticClass();
+}
+
+void ACapitoloGameMode::StartPlay()
+{
+	Effetti = GetWorld()->SpawnActor<AEffettiSala>();
+	bDalBuio = UGameplayStatics::HasOption(OptionsString, TEXT("dalbuio"));
+	Buio = bDalBuio ? 1.f : 0.f;
+	SchizzoDa = UGameplayStatics::ParseOption(OptionsString, TEXT("da"));
+	if (bDalBuio && !SchizzoDa.IsEmpty())
+	{
+		// Durante il caricamento e rimasto fermo sullo schermo: qui riparte gia finito e svanisce.
+		SchizzoA = GetWorld()->GetMapName();
+		SchizzoTempo = DurataSchizzo;
+		SchizzoAlfa = 1.f;
+	}
+	Super::StartPlay();
+}
+
+void ACapitoloGameMode::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	TempoTesto -= DeltaSeconds;
+	if (TempoTesto <= 0.f) { Sottotitolo.Empty(); }
+
+	if (!InUscita())
+	{
+		// I primi istanti di una mappa sono a scatti: si resta al buio finche non e tutto pronto.
+		if (GetWorld()->GetTimeSeconds() > 0.6f)
+		{
+			// Chi arriva dal capitolo prima riapre gli occhi da terra.
+			SchizzoAlfa = FMath::Max(0.f, SchizzoAlfa - 2.2f * DeltaSeconds);
+			if (bDalBuio && Elia() && SchizzoAlfa <= 0.f)
+			{
+				bDalBuio = false;
+				if (ArrivaSvenuto()) { Elia()->Risveglia(true); }
+				else { TempoArrivo = 0.f; }
+			}
+			if (!bDalBuio) { Buio = FMath::Max(0.f, Buio - (TempoArrivo >= 0.f ? 1.1f : 4.f) * DeltaSeconds); }
+		}
+		AggiornaVarco(DeltaSeconds);
+		AggiornaArrivo(DeltaSeconds);
+		return;
+	}
+	AggiornaVarco(DeltaSeconds);
+	Buio = FMath::Min(1.f, Buio + DeltaSeconds / DurataBuio);
+	if (Buio < 1.f || bPartito) { return; }
+	if (SchizzoTempo <= 0.f)
+	{
+		SchizzoDa = GetWorld()->GetMapName();
+		SchizzoA = Prossima;
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("penna"), Elia() ? Elia()->Occhi() : FVector::ZeroVector, 0.6f); }
+	}
+	SchizzoTempo += DeltaSeconds;
+	SchizzoAlfa = FMath::Min(1.f, SchizzoAlfa + 3.f * DeltaSeconds);
+	if (SchizzoTempo < DurataSchizzo) { return; }
+	bPartito = true;
+	UGameplayStatics::OpenLevel(this, *Prossima, true, FString::Printf(TEXT("subito?dalbuio?da=%s"), *FPaths::GetBaseFilename(SchizzoDa)));
+}
+
+void ACapitoloGameMode::Varco(const FVector& Bordo, const FVector& Avanti, const TCHAR* Mappa, const TCHAR* Invito)
+{
+	if (PuntoVarco >= 0) { return; }
+	PuntoVarco = Punto(Bordo, -Avanti, 0.8f, Invito, false);
+	MappaVarco = Mappa;
+	VarcoAvanti = Avanti.GetSafeNormal();
+}
+
+// Le mani tirano, la testa passa sotto il bordo, il buio e quello di un posto stretto.
+void ACapitoloGameMode::AggiornaVarco(float Delta)
+{
+	AEliaCharacter* Lui = Elia();
+	if (TempoVarco < 0.f || !Lui) { return; }
+	TempoVarco += Delta;
+	const float T = FMath::Min(1.f, TempoVarco / DurataVarco);
+	const FVector Bordo = Punti[PuntoVarco];
+	const FVector Soglia = Bordo - VarcoAvanti * 34.f + FVector(0.f, 0.f, 24.f), Dentro = Bordo + VarcoAvanti * 130.f + FVector(0.f, 0.f, 12.f);
+	const float Primo = FMath::SmoothStep(0.f, 0.5f, T), Secondo = FMath::SmoothStep(0.4f, 1.f, T);
+	FVector Dove = FMath::Lerp(FMath::Lerp(VarcoDa, Soglia, Primo), Dentro, Secondo);
+	Dove.Z += 5.f * FMath::Sin(T * 2.f * PI); // si tira su, poi si abbassa
+	const FRotator Verso = FMath::Lerp(VarcoVerso, FRotator(-9.f * FMath::Sin(T * PI), VarcoAvanti.Rotation().Yaw, 0.f), Primo);
+	Lui->Regia(Dove, Verso, 95.f, 0.f);
+	Lui->ManiInScena(TEXT("Aggrappa"), 1.f, 1.f - FMath::SmoothStep(0.45f, 0.8f, T));
+	if (T > 0.45f && !InUscita()) { VaiA(MappaVarco, DurataVarco * 0.5f); }
+}
+
+// Dall'altra parte: si sbuca dal buio e ci si rimette in piedi.
+void ACapitoloGameMode::AggiornaArrivo(float Delta)
+{
+	AEliaCharacter* Lui = Elia();
+	if (TempoArrivo < 0.f || !Lui) { return; }
+	TempoArrivo += Delta;
+	const float T = FMath::Min(1.f, TempoArrivo / DurataArrivo);
+	const FRotator Verso(0.f, Lui->GetControlRotation().Yaw, 0.f);
+	const float Va = FMath::SmoothStep(0.f, 1.f, T);
+	const FVector Da = Lui->Occhi() + Verso.RotateVector(Sbuca());
+	const FVector Dove = FMath::Lerp(Da, Lui->Occhi(), Va) - FVector(0.f, 0.f, 6.f * FMath::Sin(T * PI));
+	Lui->Regia(Dove, Verso + FRotator(-16.f * FMath::Sin(T * PI), 0.f, 0.f), 95.f, 0.f);
+	Lui->ManiInScena(TEXT("Aggrappa"), 1.f - T, 1.f - FMath::SmoothStep(0.25f, 0.6f, T));
+	if (T < 1.f) { return; }
+	TempoArrivo = -1.f;
+	Lui->FineRegia();
+}
+
+void ACapitoloGameMode::VaiA(const FString& Mappa, float Durata)
+{
+	if (InUscita()) { return; }
+	Prossima = Mappa;
+	DurataBuio = Durata;
+}
+
+AEliaCharacter* ACapitoloGameMode::Elia() const { return Cast<AEliaCharacter>(UGameplayStatics::GetPlayerPawn(this, 0)); }
+
+AStaticMeshActor* ACapitoloGameMode::Forma(const TCHAR* Mesh, const FVector& Centro, const FVector& Misure, const FLinearColor& Colore, float Yaw)
+{
+	AStaticMeshActor* Attore = GetWorld()->SpawnActor<AStaticMeshActor>(Centro, FRotator(0.f, Yaw, 0.f));
+	UStaticMeshComponent* Componente = Attore->GetStaticMeshComponent();
+	Componente->SetMobility(EComponentMobility::Movable);
+	Componente->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, Mesh));
+	UMaterialInterface* Graffiato = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Motore/Sala/MI_mondo.MI_mondo"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UMaterialInstanceDynamic* Tinta = UMaterialInstanceDynamic::Create(Graffiato ? Graffiato : LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial")), this);
+	Tinta->SetVectorParameterValue(TEXT("Color"), Colore); // solo nel materiale di riserva
+	Tinta->SetVectorParameterValue(TEXT("Tinta"), Colore);
+	Tinta->SetVectorParameterValue(TEXT("TintaBassa"), Colore);
+	Tinta->SetScalarParameterValue(TEXT("Metallo"), 0.35f);
+	Tinta->SetScalarParameterValue(TEXT("Ruvido"), 0.5f);
+	Componente->SetMaterial(0, Tinta);
+	Attore->SetActorScale3D(Misure / 100.f);
+	return Attore;
+}
+
+bool ACapitoloGameMode::Schiera(const TCHAR* Nome, const FTransform& Dove)
+{
+	TObjectPtr<UInstancedStaticMeshComponent>& Fila = Schiere.FindOrAdd(Nome);
+	if (!Fila)
+	{
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Motore/Sala/%s.%s"), Nome, Nome), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (!Mesh) { return false; }
+		AActor* Portatore = GetWorld()->SpawnActor<AActor>();
+		Fila = NewObject<UInstancedStaticMeshComponent>(Portatore);
+		Fila->SetStaticMesh(Mesh);
+		Fila->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Portatore->SetRootComponent(Fila);
+		Fila->RegisterComponent();
+	}
+	Fila->AddInstance(Dove, true);
+	return true;
+}
+
+AStaticMeshActor* ACapitoloGameMode::Pezzo(const TCHAR* Nome, const FVector& Dove, float Yaw)
+{
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Motore/Sala/%s.%s"), Nome, Nome), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	if (!Mesh) { return nullptr; }
+	AStaticMeshActor* Attore = GetWorld()->SpawnActor<AStaticMeshActor>(Dove, FRotator(0.f, Yaw, 0.f));
+	Attore->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+	Attore->GetStaticMeshComponent()->SetStaticMesh(Mesh);
+	Attore->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	return Attore;
+}
+
+APointLight* ACapitoloGameMode::Luce(const FVector& Posizione, const FLinearColor& Colore, float Intensita)
+{
+	APointLight* Attore = GetWorld()->SpawnActor<APointLight>(Posizione, FRotator::ZeroRotator);
+	Attore->PointLightComponent->SetMobility(EComponentMobility::Movable);
+	Attore->PointLightComponent->SetLightColor(Colore);
+	Attore->PointLightComponent->SetIntensityUnits(ELightUnits::Candelas);
+	Attore->PointLightComponent->SetIntensity(Intensita);
+	Attore->PointLightComponent->SetSourceRadius(12.f);
+	Attore->PointLightComponent->SetVolumetricScatteringIntensity(0.3f);
+	Attore->PointLightComponent->SetAttenuationRadius(2500.f);
+	return Attore;
+}
+
+void ACapitoloGameMode::Di(const FString& Testo, float Durata)
+{
+	Sottotitolo = Testo.Replace(TEXT(" (davanti):"), TEXT(":"));
+	float Voce = 0.f;
+	if (USuoni* S = USuoni::Di(this))
+	{
+		const AEliaCharacter* Lui = Elia();
+		if (!Lui || Testo.StartsWith(TEXT("ELIA"))) { Voce = S->Parla(Sottotitolo); }
+		else
+		{
+			// Se il gigante si vede, la voce esce dalla sua bocca; se no da sopra, oltre il metallo.
+			FVector Verso(0.6f, 0.35f, 1.f);
+			for (TActorIterator<AGigante> G(GetWorld()); G; ++G) { if (!G->IsHidden()) { Verso = G->Viso - Lui->Occhi(); } }
+			Voce = S->Parla(Sottotitolo, &Verso);
+		}
+	}
+	TempoTesto = FMath::Max(Durata, Voce);
+}
+
+int32 ACapitoloGameMode::Punto(const FVector& Dove, const FVector& Uscita, float Durata, const FString& Invito, bool bGuasto)
+{
+	// La luce sta davanti al tubo, cosi non resta chiusa nel metallo.
+	Guasti.Add(bGuasto ? Luce(Dove + Uscita * 25.f + FVector(0.f, 0.f, 45.f), FLinearColor(1.f, 0.06f, 0.02f), 8.f) : nullptr);
+	Uscite.Add(Uscita);
+	Durate.Add(Durata);
+	Inviti.Add(Invito);
+	Progresso.Add(0.f);
+	return Punti.Add(Dove);
+}
+
+void ACapitoloGameMode::AggiornaRiparazioni(float Delta)
+{
+	Suggerimento.Empty();
+	InvitoAttivo = -1;
+	AvanzamentoRiparazione = 0.f;
+	InRiparazione = -1;
+	AEliaCharacter* Lui = Elia();
+	if (!Lui) { return; }
+
+	for (int32 i = 0; i < Punti.Num(); ++i)
+	{
+		const bool bVicino = FVector::Dist(Lui->GetActorLocation(), Punti[i]) < DistanzaRiparazione;
+		if (Progresso[i] >= 1.f || !bVicino || !(i == PuntoVarco || Attivo(i))) { continue; }
+
+		if (Lui->StaRiparando())
+		{
+			Progresso[i] += Delta / Durate[i];
+			InRiparazione = i;
+		}
+		AvanzamentoRiparazione = Progresso[i];
+		InvitoAttivo = i;
+		Suggerimento = Inviti[i];
+		if (Progresso[i] >= 1.f)
+		{
+			InRiparazione = -1;
+			if (Guasti[i])
+			{
+				++Riparati;
+				Guasti[i]->PointLightComponent->SetLightColor(FLinearColor(0.2f, 1.f, 0.4f));
+				// Piu in alto: dov'era, a un palmo dal viso, tingeva Elia di verde.
+				Guasti[i]->SetActorLocation(Punti[i] + Uscite[i] * 10.f + FVector(0.f, 0.f, 110.f));
+				Guasti[i]->PointLightComponent->SetIntensity(0.4f);
+				Effetti->Scintille(Punti[i], Uscite[i], 50);
+				Lui->Lampo(0.3f);
+				Lui->Scossa(0.35f);
+				if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("riparato"), Punti[i], 0.7f, 0.f, 1.f + 0.06f * Riparati); }
+				if (SuoniVapore.IsValidIndex(i) && SuoniVapore[i]) { SuoniVapore[i]->FadeOut(0.5f, 0.f); }
+				Effetti->Sbuffo(Punti[i] - Uscite[i] * 5.f, FVector(0.f, 0.f, 90.f), 45.f, 1.2f, 0.5f); // in alto, non negli occhi
+			}
+			if (i == PuntoVarco)
+			{
+				TempoVarco = 0.f;
+				VarcoDa = Lui->Occhi();
+				VarcoVerso = Lui->GetControlRotation();
+				VarcoVerso.Yaw = VarcoAvanti.Rotation().Yaw + FRotator::NormalizeAxis(VarcoVerso.Yaw - VarcoAvanti.Rotation().Yaw);
+				VarcoVerso.Pitch = FRotator::NormalizeAxis(VarcoVerso.Pitch);
+				continue;
+			}
+			Riparato(i);
+		}
+	}
+	const EGesto Come = InRiparazione < 0 ? EGesto::Niente : InRiparazione == PuntoVarco ? EGesto::Aggrappa : GestoPer(InRiparazione);
+	Lui->LavoraSu(Come != EGesto::Niente ? &Punti[InRiparazione] : nullptr, Come);
+}
+
+void ACapitoloGameMode::EffettiRiparazioni(float Delta, bool bVapore)
+{
+	auto Scocca = [Delta](float& Attesa, float Ogni)
+	{
+		Attesa -= Delta;
+		if (Attesa > 0.f) { return false; }
+		Attesa = Ogni;
+		return true;
+	};
+	const bool bSbuffa = bVapore && Scocca(AttesaVapore, 0.16f);
+	for (int32 i = 0; i < Punti.Num(); ++i)
+	{
+		if (!Guasti[i] || Progresso[i] >= 1.f) { continue; }
+		// Da lontano chiama, da vicino si abbassa: a un palmo dagli occhi coprirebbe tutto di rosso.
+		const float Lontano = Elia() ? FVector::Dist(Elia()->Occhi(), Punti[i]) / 450.f : 1.f;
+		Guasti[i]->PointLightComponent->SetIntensity(FMath::Clamp(Lontano * Lontano, 0.05f, 1.f) * (11.f + 7.f * FMath::Sin(4.f * GetWorld()->GetTimeSeconds())));
+		// Vapore dai guasti ancora aperti; non da quello che si sta stringendo, che coprirebbe la vista.
+		if (bSbuffa && i != InRiparazione) { Effetti->Sbuffo(Punti[i] + FVector(0.f, 0.f, 15.f), Uscite[i] * 70.f + FVector(0.f, 0.f, 90.f), 42.f, 1.3f, 0.6f); }
+	}
+	if (InRiparazione >= 0 && Guasti[InRiparazione] && Scocca(AttesaScintille, 0.07f)) { Effetti->Scintille(Punti[InRiparazione], Uscite[InRiparazione], 4); }
+}
+
+void ACapitoloGameMode::SuoniRiparazioni(float Delta)
+{
+	const USuoni* S = USuoni::Di(this);
+	if (!S) { return; }
+	AttesaChiave -= Delta;
+	if (InRiparazione < 0 || !Guasti[InRiparazione]) { AttesaChiave = FMath::Min(AttesaChiave, 0.1f); }
+	else if (AttesaChiave <= 0.f)
+	{
+		AttesaChiave = 1.f; // come il gesto di Elia
+		S->Suona(*FString::Printf(TEXT("chiave_%d"), FMath::RandRange(1, 3)), Punti[InRiparazione], 0.7f, 0.05f);
+		S->Suona(TEXT("scintille"), Punti[InRiparazione], 0.6f, 0.1f);
+		if (AEliaCharacter* Lui = Elia()) { Lui->Scossa(0.12f); }
+	}
+}

@@ -1,11 +1,33 @@
 {
-  "FileVersion": 3,
-  "EngineAssociation": "",
-  "Category": "Games",
-  "Description": "Fuori Giri - prototipo del cilindro",
-  "Modules": [{ "Name": "FuoriGiri", "Type": "Runtime", "LoadingPhase": "Default" }],
-  "Plugins": [
-    { "Name": "PythonScriptPlugin", "Enabled": true, "TargetAllowList": ["Editor"] },
-    { "Name": "EditorScriptingUtilities", "Enabled": true, "TargetAllowList": ["Editor"] }
-  ]
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "Games",
+	"Description": "A Quarter Turn - prototipo del cilindro",
+	"Modules": [
+		{
+			"Name": "FuoriGiri",
+			"Type": "Runtime",
+			"LoadingPhase": "Default"
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "PythonScriptPlugin",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true,
+			"TargetAllowList": [
+				"Editor"
+			]
+		},
+		{
+			"Name": "AndroidFileServer",
+			"Enabled": false
+		}
+	]
 }

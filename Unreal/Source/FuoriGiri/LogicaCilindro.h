@@ -11,11 +11,14 @@ namespace Cilindro
 	constexpr float Raggio = 1000.f;
 	constexpr float Corsa = 1000.f;
 	constexpr float AltezzaTestata = 1150.f;
+	constexpr float SpessoreTestata = 50.f;
+	constexpr float RaggioForo = 200.f;         // al centro del soffitto, porta alla candela
+	constexpr float AltezzaNicchiaAlta = 450.f; // fuori portata del doppio salto: serve il pistone
 	constexpr float DurataAvviso = 8.f;
 	constexpr float DurataEffetto = 12.f;
-	constexpr float DurataCalma = 22.f;
+	constexpr float DurataCalma = 16.f;
 	constexpr float PrimaCalma = 14.f;
-	constexpr int GiriPerAvviamento = 4;
+	constexpr int GiriPerAvviamento = 2;
 	constexpr int RiparazioniTotali = 3;
 
 	// Parte da fermo, accelera e torna sempre al punto piu basso alla fine.
@@ -26,10 +29,11 @@ namespace Cilindro
 		return Corsa * 0.5f * (1.f - std::cos(6.2831853f * Giri));
 	}
 
-	// La nicchia sta oltre il raggio: li il pistone non arriva.
-	inline bool Schiacciato(float DistanzaDalCentro, float AltezzaPiano, float AltezzaPersona)
+	// Salvi nelle nicchie (oltre il raggio), sotto il foro e nella camera della candela, sopra la testata.
+	inline bool Schiacciato(float DistanzaDalCentro, float AltezzaPiano, float AltezzaPersona, float Piedi)
 	{
-		return DistanzaDalCentro < Raggio && AltezzaPiano + AltezzaPersona > AltezzaTestata;
+		return DistanzaDalCentro < Raggio && DistanzaDalCentro > RaggioForo && Piedi < AltezzaTestata
+			&& AltezzaPiano + AltezzaPersona > AltezzaTestata;
 	}
 
 	struct Orologio

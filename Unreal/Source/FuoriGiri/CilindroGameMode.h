@@ -1,40 +1,37 @@
 #pragma once
 
+#include "CapitoloGameMode.h"
 #include "CoreMinimal.h"
-#include "GameFramework/GameModeBase.h"
 #include "LogicaCilindro.h"
 #include "CilindroGameMode.generated.h"
 
+class AGigante;
 class APointLight;
+class ASpotLight;
 class AStaticMeshActor;
+class UAudioComponent;
 
 // Costruisce la stanza da codice e dirige la scena: basta premere Play in una mappa vuota.
 UCLASS()
-class FUORIGIRI_API ACilindroGameMode : public AGameModeBase
+class FUORIGIRI_API ACilindroGameMode : public ACapitoloGameMode
 {
 	GENERATED_BODY()
 
 public:
-	ACilindroGameMode();
 	virtual void StartPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
 	virtual void RestartPlayer(AController* NewPlayer) override;
 
-	FString Sottotitolo;
-	FString Obiettivo;
-	FString Suggerimento;
-	float AvanzamentoRiparazione = 0.f;
-	bool bTitolo = false;
-
 private:
-	AStaticMeshActor* Forma(const TCHAR* Mesh, const FVector& Centro, const FVector& Misure, float Yaw = 0.f);
-	bool Modello(const TCHAR* Nome, const FVector& Posizione, AActor* Genitore = nullptr);
-	APointLight* Luce(const FVector& Posizione, const FLinearColor& Colore, float Intensita);
+	void Anello(float Interno, float Esterno, float Da, float A, const FLinearColor& Colore);
+	void CostruisciNicchia(float Gradi, float Base, const FLinearColor& Colore);
 	void CostruisciStanza();
-	void Di(const FString& Testo, float Durata);
 	void CambioFase();
-	void AggiornaRiparazioni(float Delta);
+	void AggiornaEffetti(float Delta);
+	void AvviaSuoni();
+	void AggiornaSuoni(float Delta);
 	void Finale(float Delta);
+	void GuardaBruno(float Prima);
 
 	Cilindro::Orologio Orologio;
 
@@ -42,10 +39,29 @@ private:
 	TObjectPtr<AStaticMeshActor> Pistone;
 
 	UPROPERTY()
-	TArray<TObjectPtr<APointLight>> Guasti;
+	TArray<TObjectPtr<APointLight>> Lampade;
 
-	TArray<float> Progresso;
-	int32 Riparati = 0;
-	float TempoTesto = 0.f;
+	float AttesaPolvere = 0.f;
+
+	// Suoni continui: il volume segue quello che succede nella sala.
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> SuonoFondo;
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> SuonoMotore;
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> SuonoAria;
+	float ForzaMotore = 0.f;
+	float ForzaFondo = 1.f;
+	float AltezzaPrima = 0.f;
+	float VelocitaPrima = 0.f;
 	float TempoFinale = 0.f;
+
+	UPROPERTY()
+	TObjectPtr<AStaticMeshActor> Coperchio;
+	UPROPERTY()
+	TObjectPtr<AGigante> Bruno;
+	UPROPERTY()
+	TObjectPtr<ASpotLight> Torcia;
+	UPROPERTY()
+	TObjectPtr<APointLight> LuceBruno;
 };

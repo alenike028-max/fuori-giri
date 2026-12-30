@@ -1,4 +1,6 @@
-# Fuori Giri
+# A Quarter Turn
+
+*Un quarto di giro. Prima si chiamava "Fuori Giri": l'installer qui sotto porta ancora il vecchio nome.*
 
 Elia, un meccanico, diventa alto otto millimetri e finisce dentro un motore. Per uscirne deve ripararlo, mentre qualcuno, da fuori, continua ad accenderlo.
 
@@ -21,9 +23,12 @@ Il gioco si apre in una finestra sua, usando Microsoft Edge (già presente in Wi
 |---|---|---|
 | Auto principale | Scena dimostrativa BMW27 di Mike Pan, distribuita da Blender | In corso di verifica |
 | Coupé | "Car Concept" di Eric Chadwick, Darmstadt Graphics Group (Khronos), modificata | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Auto scura (officina) | ["Generic Sport Coupé Car"](https://sketchfab.com/3d-models/generic-sport-coupe-car-820a13c4831c41959ce75e6c2014e882) di [Márcio Meireles](https://sketchfab.com/marciomeireles), modificata con `Unreal/Strumenti/crea_auto_scura.py` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Coupé grigia dietro (officina) | La stessa "Car Concept" qui sopra | CC BY 4.0 |
 | Berlina | "aiSimArcher" di aiMotive, da [ASAM OpenMATERIAL 3D](https://github.com/asam-ev/OpenMATERIAL-3D), modificata | MPL 2.0 |
 | Cabrio | "vehicle_example" di BMW AG e Persival GmbH, stessa raccolta, modificata | MPL 2.0 |
-| Personaggi | MakeHuman | CC0 |
+| Sala del cilindro e suoni (`Unreal/Strumenti/crea_sala.py`, `crea_suoni.py`) | Originali del progetto | - |
+| Personaggi (ritoccati con `Unreal/Strumenti/crea_elia.py` e `crea_giganti.py`) | MakeHuman | CC0 |
 | Attrezzi, arredi, materiali | Poly Haven | CC0 |
 
 Le versioni modificate di berlina e cabrio, con lo script che le prepara e il testo della licenza, sono in [`licenze/`](licenze).

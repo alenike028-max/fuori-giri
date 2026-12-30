@@ -90,12 +90,12 @@
   },
   "auto_lampada": {
    "base": [
-    0.8,
-    0.85,
-    0.9
+    0.32,
+    0.33,
+    0.35
    ],
-   "ruvido": 0.1,
-   "metallo": 0.0,
+   "ruvido": 0.18,
+   "metallo": 0.9,
    "ritaglio": false,
    "vetro": false
   },
@@ -1192,11 +1192,11 @@
   },
   "auto_vernice_berlina": {
    "base": [
-    0.6,
-    0.62,
-    0.65
+    0.018,
+    0.028,
+    0.045
    ],
-   "ruvido": 0.32,
+   "ruvido": 0.28,
    "metallo": 0.5,
    "ritaglio": false,
    "vetro": false
@@ -1223,12 +1223,236 @@
    "metallo": 0,
    "ritaglio": true,
    "vetro": false
+  },
+  "auto_abitacolo": {
+   "base": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "ruvido": 0.7,
+   "metallo": 0,
+   "ritaglio": false,
+   "vetro": false,
+   "colore": "auto_interni_colore.jpg",
+   "orm": "auto_interni_orm.jpg",
+   "normale": "auto_interni_normale.jpg"
+  },
+  "auto_meccanica": {
+   "base": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "ruvido": 0.7,
+   "metallo": 0,
+   "ritaglio": false,
+   "vetro": false,
+   "colore": "auto_meccanica_colore.jpg",
+   "orm": "auto_meccanica_orm.jpg",
+   "normale": "auto_meccanica_normale.jpg"
+  },
+  "auto_schermo": {
+   "base": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "ruvido": 0.18,
+   "metallo": 0,
+   "ritaglio": false,
+   "vetro": false,
+   "colore": "auto_schermo_colore.jpg"
+  },
+  "auto_griglia": {
+   "base": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "ruvido": 0.7,
+   "metallo": 0,
+   "ritaglio": true,
+   "vetro": false,
+   "colore": "auto_griglia_colore.png"
+  },
+  "auto_vernice_scura": {
+   "base": [
+    0.01,
+    0.022,
+    0.055
+   ],
+   "ruvido": 0.3,
+   "metallo": 0.65,
+   "ritaglio": false,
+   "vetro": false,
+   "vernice": true
+  },
+  "auto_plastica": {
+   "base": [
+    0.022,
+    0.022,
+    0.024
+   ],
+   "ruvido": 0.55,
+   "metallo": 0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "auto_ruota": {
+   "base": [
+    0.05,
+    0.05,
+    0.05
+   ],
+   "ruvido": 0.4,
+   "metallo": 0.8,
+   "ritaglio": false,
+   "vetro": false,
+   "colore": "auto_ruota_colore.jpg",
+   "orm": "auto_ruota_orm.jpg"
+  },
+  "auto_gomma_vera": {
+   "base": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "ruvido": 0.85,
+   "metallo": 0,
+   "ritaglio": false,
+   "vetro": false,
+   "colore": "auto_gomma_colore.jpg",
+   "orm": "auto_gomma_orm.jpg"
+  },
+  "scheda": {
+   "base": [
+    0.8,
+    0.75,
+    0.62
+   ],
+   "ruvido": 0.8,
+   "metallo": 0,
+   "colore": "scheda_colore.jpg",
+   "orm": "scheda_orm.jpg",
+   "normale": "scheda_normale.jpg",
+   "ritaglio": false,
+   "vetro": false
+  },
+  "scheda_retro": {
+   "base": [
+    0.52,
+    0.45,
+    0.32
+   ],
+   "ruvido": 0.85,
+   "metallo": 0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "det_manica": {
+   "base": [
+    0.022,
+    0.034,
+    0.062
+   ],
+   "ruvido": 0.88,
+   "metallo": 0,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "det_guscio": {
+   "base": [
+    0.33,
+    0.345,
+    0.35
+   ],
+   "ruvido": 0.5,
+   "metallo": 0,
+   "superficie": "stampata",
+   "passo": 0.35,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "det_nero": {
+   "base": [
+    0.018,
+    0.018,
+    0.019
+   ],
+   "ruvido": 0.48,
+   "metallo": 0,
+   "superficie": "stampata",
+   "passo": 0.35,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "det_rosso": {
+   "base": [
+    0.42,
+    0.012,
+    0.008
+   ],
+   "ruvido": 0.3,
+   "metallo": 0,
+   "superficie": "stampata",
+   "passo": 0.35,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "det_giallo": {
+   "base": [
+    0.72,
+    0.42,
+    0.012
+   ],
+   "ruvido": 0.42,
+   "metallo": 0,
+   "superficie": "stampata",
+   "passo": 0.35,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "det_bianco": {
+   "base": [
+    0.62,
+    0.61,
+    0.57
+   ],
+   "ruvido": 0.38,
+   "metallo": 0,
+   "superficie": "stampata",
+   "passo": 0.35,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "det_vite": {
+   "base": [
+    0.62,
+    0.62,
+    0.63
+   ],
+   "ruvido": 0.28,
+   "metallo": 1,
+   "ritaglio": false,
+   "vetro": false
+  },
+  "det_targa": {
+   "base": [
+    0.62,
+    0.62,
+    0.6
+   ],
+   "ruvido": 0.36,
+   "metallo": 0.6,
+   "ritaglio": false,
+   "vetro": false
   }
  },
  "dove": {
   "a1": [
    [
-    "vera_auto",
+    "auto_scura",
     [
      0,
      0,
@@ -1239,15 +1463,26 @@
     0
    ],
    [
-    "vera_cofano",
+    "auto_cofano",
     [
-     -0.891,
+     -0.73,
      0,
-     1.243
+     1.27
     ],
     0,
     1,
-    58
+    0
+   ],
+   [
+    "auto_dentro",
+    [
+     0,
+     0,
+     0.32
+    ],
+    0,
+    1,
+    0
    ],
    [
     "veri_arredi",
@@ -1266,6 +1501,39 @@
      9.75,
      0,
      1.78
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "scheda",
+    [
+     -3.55,
+     -4.4,
+     0.932
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "mano_scheda",
+    [
+     -3.55,
+     -4.4,
+     -3
+    ],
+    0,
+    1,
+    0
+   ],
+   [
+    "pulsantiera",
+    [
+     0,
+     0,
+     0
     ],
     0,
     1,

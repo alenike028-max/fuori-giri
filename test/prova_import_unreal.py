@@ -17,5 +17,6 @@ def carica(p):
         corpo = MagicMock(); m.get_editor_property.side_effect = lambda k: L if k == "static_materials" else corpo; m.slot = len(L)
     return m
 u.load_asset.side_effect = carica; sys.modules["unreal"] = u
+os.environ["FUORIGIRI_REIMPORTA"] = "1"; u.EditorAssetLibrary.does_asset_exist.return_value = False
 import runpy; runpy.run_path(os.path.join(Q, "Unreal/Content/Python/importa_ambienti.py"), run_name="__main__")
 print("file importati", len(importati), "| mappe", sum("Mappa" in m for m in mappe), "| avvisi", len(avvisi)); [print("  ", a) for a in avvisi[:12]]; print("  slot auto:", sorted(slot(next(f for f in importati if f.endswith("vera_coupe.fbx")))))

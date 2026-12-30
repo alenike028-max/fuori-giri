@@ -1,4 +1,4 @@
-# FUORI GIRI (titolo provvisorio)
+# A QUARTER TURN (prima "Fuori Giri")
 
 *Un meccanico rimpicciolito deve sopravvivere dentro un motore infestato, mentre fuori qualcuno continua ad accenderlo.*
 
@@ -17,7 +17,7 @@ Le parti segnate con **[proposta]** sono scelte di Claude, da confermare o cambi
 
 **Protagonista [proposta]:** Elia, meccanico esperto, preciso, orgoglioso. Lavora di notte.
 
-**Voci esterne [proposta]:** Bruno, titolare impaziente che vuole riconsegnare l'auto; Sara, apprendista che nota che qualcosa non va. Non si vedono mai da vicino: solo voci, ombre, mani enormi.
+**Voci esterne [proposta]:** Bruno Serra, titolare impaziente del Serra Garage che vuole riconsegnare l'auto; Sara, apprendista che nota che qualcosa non va. Non si vedono mai da vicino: solo voci, ombre, mani enormi.
 
 **La presenza [proposta]:** il Battito. In meccanica il "battito in testa" è un colpo anomalo del motore: qui è una creatura. Si annuncia con tre colpi sul metallo. È attirata dai rumori e teme la luce.
 
@@ -74,6 +74,12 @@ Regola: l'avviso arriva sempre in tempo per salvarsi, ed è anche sottotitolato.
 
 ### Terza stesura: sedici capitoli
 Ordine attuale: Officina, Aspirazione, Cilindri, **Testata**, Coppa dell'olio, **Serbatoio**, Raffreddamento, **Ventola**, Impianto elettrico, **La notte**, **Il banco**, **Abitacolo**, **Cambio**, **Freni**, Distribuzione, Il bullone. Ogni capitolo nuovo ha una regola sua: piattaforme mobili, Battito che ascolta, tempo che scorre solo se ti muovi, mano gigante, correnti d'aria, un doppio che ripete i tuoi passi, ingranaggi con bracci da saltare, disco che diventa rovente.
+
+### Luoghi da curare (richiesta del proprietario, 30/12/2026)
+Ogni luogo dell'auto va fatto completo: materiali da motore vero, un fondo e uno sfondo dove si guarda e dove si cade, un gigante che ti nota, azione continua senza blocchi.
+- **La radio (nuova, dettagli da approvare):** dentro l'autoradio, dopo l'Impianto elettrico. Proposta: le piste del circuito sono strade, i condensatori torri, il cono dell'altoparlante un trampolino che lancia a ogni colpo di basso; cambiando stazione cambiano il ritmo e le voci dei ricordi. Bruno gira la manopola e il mondo ruota.
+- **Raffreddamento:** il liquido e il cuore del capitolo. Proposta: correnti che trasportano, bolle d'aria per respirare, il termostato che si apre e trascina tutto verso il radiatore.
+- **Altri luoghi** gia previsti (testata, olio, serbatoio, ventola, impianto elettrico, abitacolo, cambio, freni, distribuzione): stessa cura, uno alla volta.
 
 - **Riparazioni:** tacca a tempo, coppia da mantenere, sequenza di tasti. Nelle opzioni c'è la versione semplice.
 - **Ricordi:** 45 foglietti nascosti. Con 32 e il bullone stretto si apre il terzo finale.

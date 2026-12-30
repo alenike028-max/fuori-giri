@@ -1,0 +1,390 @@
+"""Importa i pezzi di cilindro e condotto (Strumenti/crea_sala.py e crea_condotto.py), e i loro materiali."""
+import glob
+import os
+import unreal
+import importa_ambienti as ia
+
+MEL, P = unreal.MaterialEditingLibrary, unreal.MaterialProperty
+CARTELLA = "/Game/Motore/Sala"
+FUNZ = "/Engine/Functions/Engine_MaterialFunctions01/Texturing/"
+RIFAI = os.environ.get("FUORIGIRI_REIMPORTA") == "1"
+# Superficie (Strumenti/crea_superfici.py), tinta, ruvido minimo e massimo, metallo, sporco, usura degli spigoli, centimetri per ripetizione.
+MOTORE = {
+    "canna": ("levigata", (.62, .49, .40), .18, .42, 1.0, .16, .5, 260),
+    "pistone": ("fusa", (.56, .55, .54), .28, .55, 1.0, .40, .8, 90),
+    "metallo": ("spazzolata", (.58, .59, .62), .20, .48, 1.0, .35, .7, 170),
+    "acciaio": ("spazzolata", (.50, .51, .53), .22, .52, 1.0, .45, .8, 170),
+    "alluminio": ("fusa", (.62, .63, .65), .33, .46, 1.0, .14, .35, 75),
+    "ghisa": ("fusa", (.17, .165, .16), .45, .80, .85, .45, .9, 260),
+    "ottone": ("spazzolata", (.80, .56, .27), .18, .42, 1.0, .22, .7, 170),
+    "rame": ("spazzolata", (.80, .43, .30), .18, .46, 1.0, .4, .7, 170),
+    "scuro": ("stampata", (.030, .031, .034), .35, .65, .0, .3, .3, 130),
+    "plastica": ("stampata", (.026, .027, .030), .34, .62, .0, .45, .35, 130),
+    "nylon": ("stampata", (.040, .041, .045), .25, .50, .0, .30, .4, 130),
+    "gomma": ("gommosa", (.030, .030, .032), .55, .88, .0, .50, .15, 150),
+    "carta": ("fibrosa", (.74, .56, .33), .75, .98, .0, .55, .0, 130),
+    "bianco": ("stampata", (.82, .80, .74), .10, .28, .0, .25, .0, 200),
+    "azzurro": ("gommosa", (.020, .13, .36), .28, .55, .0, .20, .1, 150),
+    "rosso": ("gommosa", (.36, .028, .020), .35, .60, .0, .35, .1, 300),
+    "tela": ("fibrosa", (.50, .45, .36), .8, .98, .0, .3, .0, 60),
+    "acqua": ("stampata", (.012, .014, .015), .015, .05, .0, .0, .0, 900),
+    "pietra": ("fusa", (.30, .25, .20), .75, .98, .0, .4, .0, 90),
+    "foglia": ("fibrosa", (.33, .16, .055), .55, .85, .0, .5, .0, 120),
+}
+# Quello che si guarda a mezzo metro vuole una grana piu fine.
+for k in ("metallo", "ottone", "rame", "alluminio", "acciaio", "ghisa", "gomma", "plastica"):
+    MOTORE[k + "_fine"] = MOTORE[k][:-1] + (38,)
+SPECIALI = {("sala_parete", "metallo"): "canna", ("sala_pistone", "metallo"): "pistone"}
+SPECIALI.update({(pezzo, k): k + "_fine" for pezzo in ("sala_chiave", "sala_guasto", "sala_candela", "sala_tubo") for k in ("metallo", "ottone", "rame")})
+
+
+def nodo(m, classe, x, y, **v):
+    e = MEL.create_material_expression(m, classe, x, y)
+    for k, w in v.items():
+        e.set_editor_property(k, w)
+    return e
+
+
+def lega(a, uscita, b, ingresso):
+    if not MEL.connect_material_expressions(a, uscita, b, ingresso):
+        raise RuntimeError(f"Collegamento non riuscito: {a.get_name()}.{uscita} -> {b.get_name()}.{ingresso}")
+
+
+def esce(a, uscita, dove):
+    if not MEL.connect_material_property(a, uscita, dove):
+        raise RuntimeError(f"Uscita non riuscita: {a.get_name()}.{uscita} -> {dove}")
+
+
+def numero(m, nome, valore, y):
+    return nodo(m, unreal.MaterialExpressionScalarParameter, -1300, y, parameter_name=nome, default_value=valore)
+
+
+def colore(m, nome, valore, y):
+    return nodo(m, unreal.MaterialExpressionVectorParameter, -1300, y, parameter_name=nome, default_value=unreal.LinearColor(*valore, 1))
+
+
+def metallo(nome, mondo):
+    """Metallo graffiato e colorabile. mondo=True proietta i graffi nello spazio, per i blocchi stirati."""
+    m = ia.nuovo_materiale(nome)
+    m.set_editor_property("two_sided", False)
+    grana, rilievo = (unreal.load_asset(f"/Game/Motore/Texture/T_acciaio_{t}") for t in ("colore", "normale"))
+    passo = numero(m, "Passo", 400, 0)
+    if mondo:
+        misura = nodo(m, unreal.MaterialExpressionAppendVector, -1100, 0); lega(passo, "", misura, "A"); lega(passo, "", misura, "B")
+        misura3 = nodo(m, unreal.MaterialExpressionAppendVector, -1000, 0); lega(misura, "", misura3, "A"); lega(passo, "", misura3, "B")
+        o = nodo(m, unreal.MaterialExpressionTextureObject, -1100, 150, texture=grana)
+        g = nodo(m, unreal.MaterialExpressionMaterialFunctionCall, -800, 0, material_function=unreal.load_asset(FUNZ + "WorldAlignedTexture"))
+        lega(o, "", g, "TextureObject"); lega(misura3, "", g, "TextureSize")
+        graffi = (g, "XYZ Texture")
+    else:
+        uv = nodo(m, unreal.MaterialExpressionTextureCoordinate, -1300, 100)
+        # Le UV di Blender ripetono ogni 4 metri.
+        q = nodo(m, unreal.MaterialExpressionConstant, -1300, 50, r=400.0); rap = nodo(m, unreal.MaterialExpressionDivide, -1150, 50); lega(q, "", rap, "A"); lega(passo, "", rap, "B")
+        k = nodo(m, unreal.MaterialExpressionMultiply, -1000, 80); lega(uv, "", k, "A"); lega(rap, "", k, "B")
+        t = nodo(m, unreal.MaterialExpressionTextureSample, -800, 0, texture=grana); lega(k, "", t, "UVs")
+        n = nodo(m, unreal.MaterialExpressionTextureSample, -800, 600, texture=rilievo, sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL); lega(k, "", n, "UVs")
+        esce(n, "RGB", P.MP_NORMAL)
+        graffi = (t, "RGB")
+    grigio = nodo(m, unreal.MaterialExpressionDesaturation, -600, 0); lega(*graffi, grigio, "")
+    r = nodo(m, unreal.MaterialExpressionComponentMask, -500, 0, r=True, g=False, b=False, a=False); lega(grigio, "", r, "")
+    doppio = nodo(m, unreal.MaterialExpressionMultiply, -400, 0, const_b=2.4); lega(r, "", doppio, "A")
+    sporco = nodo(m, unreal.MaterialExpressionLinearInterpolate, -250, 0, const_a=1.0); lega(doppio, "", sporco, "B"); lega(numero(m, "Graffi", .5, 250), "", sporco, "Alpha")
+    # Dal colore basso al colore alto secondo l'altezza nella sala.
+    pos = nodo(m, unreal.MaterialExpressionWorldPosition, -1300, 800)
+    z = nodo(m, unreal.MaterialExpressionComponentMask, -1150, 800, r=False, g=False, b=True, a=False); lega(pos, "", z, "")
+    quota = nodo(m, unreal.MaterialExpressionDivide, -1000, 800, const_b=1150.0); lega(z, "", quota, "A")
+    sat = nodo(m, unreal.MaterialExpressionSaturate, -900, 800); lega(quota, "", sat, "")
+    tinta = nodo(m, unreal.MaterialExpressionLinearInterpolate, -400, 400)
+    lega(colore(m, "TintaBassa", (.5, .5, .5), 350), "", tinta, "A"); lega(colore(m, "Tinta", (.5, .5, .5), 550), "", tinta, "B"); lega(sat, "", tinta, "Alpha")
+    base = nodo(m, unreal.MaterialExpressionMultiply, -100, 200); lega(sporco, "", base, "A"); lega(tinta, "", base, "B")
+    esce(base, "", P.MP_BASE_COLOR)
+    esce(numero(m, "Ruvido", .4, 1000), "", P.MP_ROUGHNESS)
+    esce(numero(m, "Metallo", .8, 1100), "", P.MP_METALLIC)
+    return ia.finisci(m)
+
+
+BASE = """
+float nuv = Sporco.r, cola = Sporco.g;
+float s = saturate((nuv * 0.65 + cola * 0.35 + Usura.g * 0.6 + (1.0 - Masc.r) * 0.8 - 0.42) * 1.9) * QuantoSporco;
+float u = saturate((Usura.r * 1.5 + nuv - 0.85) * 3.0) * QuantaUsura * saturate(Usura.r * 6.0);
+float3 c = Tinta * lerp(0.72, 1.18, Masc.b) * lerp(0.55, 1.0, Masc.r);
+c = lerp(c, c * float3(0.34, 0.27, 0.20) + float3(0.010, 0.007, 0.004), s);
+float metallo = Metallo * (1.0 - 0.75 * s);
+c = lerp(c, Metallo > 0.5 ? saturate(Tinta * 1.35 + 0.05) : saturate(Tinta * 2.2 + 0.03), u);
+float r = lerp(RuvidoMin, RuvidoMax, Masc.g);
+r = lerp(r, 0.86, s * 0.85); r = lerp(r, RuvidoMin * 0.9, u);
+"""
+
+
+def misto(m, x, y, codice, uscita, ingressi):
+    e = nodo(m, unreal.MaterialExpressionCustom, x, y, code=BASE + codice, output_type=uscita, description="Motore")
+    voci = []
+    for k in ingressi:
+        v = unreal.CustomInput(); v.set_editor_property("input_name", k); voci.append(v)
+    e.set_editor_property("inputs", voci)
+    for k, (da, u) in ingressi.items():
+        lega(da, u, e, k)
+    return e
+
+
+def motore(nome):
+    """Metalli, gomma, carta e plastica di un motore vero: rilievo a due scale, sporco nelle pieghe, spigoli consumati."""
+    rilievo, maschere = ia.superficie("spazzolata"); sporco = ia.superficie("sporco")[0]
+    m = ia.nuovo_materiale(nome)
+    ia.imposta(m, used_with_instanced_static_meshes=True)
+    uv = nodo(m, unreal.MaterialExpressionTextureCoordinate, -1900, 0)
+    q = nodo(m, unreal.MaterialExpressionConstant, -1900, 100, r=400.0)  # le UV di Blender ripetono ogni 4 metri
+    rap = nodo(m, unreal.MaterialExpressionDivide, -1750, 50); lega(q, "", rap, "A"); lega(numero(m, "Passo", 170, 1400), "", rap, "B")
+    k = nodo(m, unreal.MaterialExpressionMultiply, -1600, 0); lega(uv, "", k, "A"); lega(rap, "", k, "B")
+    k2 = nodo(m, unreal.MaterialExpressionMultiply, -1600, 200, const_b=4.3); lega(k, "", k2, "A")
+    k3 = nodo(m, unreal.MaterialExpressionMultiply, -1600, 400, const_b=.37); lega(uv, "", k3, "A")
+    TS, ST = unreal.MaterialExpressionTextureSampleParameter2D, unreal.MaterialSamplerType
+    n1 = nodo(m, TS, -1300, -600, parameter_name="Rilievo", texture=rilievo, sampler_type=ST.SAMPLERTYPE_NORMAL); lega(k, "", n1, "UVs")
+    n2 = nodo(m, TS, -1300, -350, parameter_name="Rilievo", texture=rilievo, sampler_type=ST.SAMPLERTYPE_NORMAL); lega(k2, "", n2, "UVs")
+    ma = nodo(m, TS, -1300, -100, parameter_name="Maschere", texture=maschere, sampler_type=ST.SAMPLERTYPE_MASKS); lega(k, "", ma, "UVs")
+    sp = nodo(m, TS, -1300, 150, parameter_name="Macchie", texture=sporco, sampler_type=ST.SAMPLERTYPE_MASKS); lega(k3, "", sp, "UVs")
+    vc = nodo(m, unreal.MaterialExpressionVertexColor, -1300, 400)
+    ing = {"Masc": (ma, "RGB"), "Sporco": (sp, "RGB"), "Usura": (vc, ""), "Tinta": (colore(m, "Tinta", (.5, .5, .5), 600), "")}
+    for i, (nome_, v) in enumerate((("RuvidoMin", .3), ("RuvidoMax", .6), ("Metallo", 1.0), ("QuantoSporco", .4), ("QuantaUsura", .5))):
+        ing[nome_] = (numero(m, nome_, v, 750 + 110 * i), "")
+    F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    esce(misto(m, -500, 0, "return c;", F3, ing), "", P.MP_BASE_COLOR)
+    esce(misto(m, -500, 250, "return r;", F1, ing), "", P.MP_ROUGHNESS)
+    esce(misto(m, -500, 500, "return metallo;", F1, ing), "", P.MP_METALLIC)
+    esce(ma, "R", P.MP_AMBIENT_OCCLUSION)
+    e = nodo(m, unreal.MaterialExpressionCustom, -500, -450, code="return normalize(float3(0.6 * A.xy + 0.4 * B.xy, 1.0));", output_type=F3, description="Rilievo")
+    voci = []
+    for k_ in "AB":
+        v = unreal.CustomInput(); v.set_editor_property("input_name", k_); voci.append(v)
+    e.set_editor_property("inputs", voci); lega(n1, "RGB", e, "A"); lega(n2, "RGB", e, "B")
+    esce(e, "", P.MP_NORMAL)
+    return ia.finisci(m)
+
+
+def luminoso(nome, istanze):
+    m = ia.nuovo_materiale(nome)
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
+    c = colore(m, "Colore", (1.0, .42, .10), 0)
+    f = numero(m, "Forza", 14.0, 200)
+    x = nodo(m, unreal.MaterialExpressionMultiply, -600, 0); lega(c, "", x, "A"); lega(f, "", x, "B")
+    if istanze:
+        m.set_editor_property("used_with_instanced_static_meshes", True)
+        d = nodo(m, unreal.MaterialExpressionPerInstanceCustomData, -600, 300, data_index=0, const_default_value=1.0)
+        # Nasce quasi bianca, poi si raffredda: gialla, arancio, rosso cupo.
+        y = nodo(m, unreal.MaterialExpressionCustom, -300, 0, code="return C * D * lerp(float3(0.55, 0.16, 0.05), float3(1.25, 1.9, 3.2), D * D);", output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3)
+        voci = []
+        for k in ("C", "D"):
+            v = unreal.CustomInput(); v.set_editor_property("input_name", k); voci.append(v)
+        y.set_editor_property("inputs", voci)
+        lega(x, "", y, "C"); lega(d, "", y, "D"); x = y
+    esce(x, "", P.MP_EMISSIVE_COLOR)
+    return ia.finisci(m)
+
+
+FUMO = """// Fili e volute: rumore a piu scale che si consuma mentre lo sbuffo si apre.
+struct R {
+    float h(float2 p) { return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+    float n(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(h(i), h(i + float2(1, 0)), f.x), lerp(h(i + float2(0, 1)), h(i + 1), f.x), f.y); }
+    float f(float2 p) { return n(p) * 0.5 + n(p * 2.1 + 7.3) * 0.28 + n(p * 4.3 + 3.1) * 0.15 + n(p * 8.9) * 0.07; }
+} r;
+float2 q = UV * 3.2 + frac(Caso * 13.7) * 60.0; q += 1.4 * (float2(r.f(q + Tempo * 0.25), r.f(q + 9.0 - Tempo * 0.2)) - 0.5);
+float d = saturate(1.0 - length(UV - 0.5) * 2.0);
+return saturate(smoothstep(0.0, 0.75, d + (r.f(q) - 0.5) * 1.1) * smoothstep(0.0, 0.35, d) * 1.5 * D);
+"""
+
+
+def nuvola(nome, fumo=True):
+    """Sbuffo morbido, rivolto alla visuale dal codice: opacita diversa per ogni sbuffo."""
+    m = ia.nuovo_materiale(nome)
+    ia.imposta(m, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT, used_with_instanced_static_meshes=True,
+               translucency_lighting_mode=unreal.TranslucencyLightingMode.TLM_VOLUMETRIC_NON_DIRECTIONAL)
+    esce(colore(m, "Tinta", (.85, .85, .85), 0), "", P.MP_BASE_COLOR)
+    esce(colore(m, "Chiarore", (.10, .10, .11), 150), "", P.MP_EMISSIVE_COLOR)  # si legge anche in ombra
+    uv = nodo(m, unreal.MaterialExpressionTextureCoordinate, -1000, 300)
+    c = nodo(m, unreal.MaterialExpressionConstant2Vector, -1000, 400, r=.5, g=.5)
+    s = nodo(m, unreal.MaterialExpressionSphereMask, -800, 300, attenuation_radius=.48, hardness_percent=0.0); lega(uv, "", s, "A"); lega(c, "", s, "B")
+    d = nodo(m, unreal.MaterialExpressionPerInstanceCustomData, -800, 500, data_index=0, const_default_value=.3)
+    if fumo:
+        x = nodo(m, unreal.MaterialExpressionCustom, -600, 300, code=FUMO, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT1)
+        ingressi = {"UV": uv, "D": d, "Caso": nodo(m, unreal.MaterialExpressionPerInstanceRandom, -800, 600), "Tempo": nodo(m, unreal.MaterialExpressionTime, -800, 700)}
+        voci = []
+        for k in ingressi:
+            v = unreal.CustomInput(); v.set_editor_property("input_name", k); voci.append(v)
+        x.set_editor_property("inputs", voci)
+        for k, e in ingressi.items():
+            lega(e, "", x, k)
+    else:
+        x = nodo(m, unreal.MaterialExpressionMultiply, -600, 300); lega(s, "", x, "A"); lega(d, "", x, "B")
+    f = nodo(m, unreal.MaterialExpressionDepthFade, -400, 300, fade_distance_default=12.0); lega(x, "", f, "Opacity")
+    esce(f, "", P.MP_OPACITY)
+    return ia.finisci(m)
+
+
+VISIONE = """
+float2 c = UV - 0.5;
+float r = length(c * float2(1.6, 1.0));
+float spinta = Risucchio * 0.6 + Vento * 0.09 * smoothstep(0.2, 0.85, r);
+float separa = Colpo * 0.02 + Risucchio * 0.03 + Vento * 0.004 * r;
+// L'aria che corre piega appena quello che si vede ai lati: si sente, non si disegna.
+if (Vento > 0.01)
+{
+    float2 d = c / max(r, 0.001); float a = atan2(c.y, c.x), corre = r * 9.0 - Tempo * 5.0;
+    float onda = sin(a * 7.0 + corre) * 0.5 + sin(a * 13.0 - corre * 1.7 + 2.0) * 0.3 + sin(a * 23.0 + corre * 2.6) * 0.2;
+    c += d * onda * Vento * 0.0028 * smoothstep(0.25, 0.9, r);
+}
+float2 QUI = 0.5 + c;
+float3 s = SceneTextureLookup(ViewportUVToSceneTextureUV(saturate(QUI), 14), 14, true).rgb;
+if (spinta + separa > 0.0005)
+{
+    // Lo schermo si avvita e corre verso il centro.
+    float g = Risucchio * Risucchio * 2.6 * saturate(1.0 - r);
+    float2 q = float2(c.x * cos(g) - c.y * sin(g), c.x * sin(g) + c.y * cos(g));
+    float grana = frac(52.9829189 * frac(dot(Parameters.SvPosition.xy, float2(0.06711056, 0.00583715))));
+    s = 0;
+    for (int i = 0; i < 12; ++i)
+    {
+        float k = 1.0 - spinta * (i + grana) / 12.0;
+        s.r += SceneTextureLookup(ViewportUVToSceneTextureUV(saturate(0.5 + q * k * (1.0 - separa * r)), 14), 14, true).r;
+        s.g += SceneTextureLookup(ViewportUVToSceneTextureUV(saturate(0.5 + q * k), 14), 14, true).g;
+        s.b += SceneTextureLookup(ViewportUVToSceneTextureUV(saturate(0.5 + q * k * (1.0 + separa * r) ), 14), 14, true).b;
+    }
+    s /= 12.0;
+}
+s *= 1.0 - saturate(Risucchio * 1.2 + Vento * 0.35) * smoothstep(0.25, 1.0, r);
+s = lerp(s, float3(1.0, 0.88, 0.65), Lampo);
+if (Palpebre > 0.001)
+{
+    float luce = (1.0 - Palpebre) * 0.75;
+    float bordo = abs(c.y) + 0.35 * c.x * c.x;
+    s *= smoothstep(luce, luce - 0.14, bordo);
+}
+return s;
+"""
+
+
+def visione(nome):
+    """Quello che succede agli occhi di Elia: risucchio, vento, colpi, lampi e palpebre. A riposo il codice la spegne."""
+    m = ia.nuovo_materiale(nome)
+    ia.imposta(m, material_domain=unreal.MaterialDomain.MD_POST_PROCESS, blendable_location=unreal.BlendableLocation.BL_SCENE_COLOR_AFTER_TONEMAPPING)
+    scena = nodo(m, unreal.MaterialExpressionSceneTexture, -900, -300, scene_texture_id=unreal.SceneTextureId.PPI_POST_PROCESS_INPUT0)
+    uv = nodo(m, unreal.MaterialExpressionScreenPosition, -900, 0)
+    ingressi = [("Scena", scena, "Color"), ("UV", uv, "ViewportUV"), ("Tempo", nodo(m, unreal.MaterialExpressionTime, -900, 150), "")]
+    ingressi += [(k, numero(m, k, 0.0, 300 + 100 * i), "") for i, k in enumerate(("Risucchio", "Vento", "Colpo", "Lampo", "Palpebre"))]
+    x = nodo(m, unreal.MaterialExpressionCustom, -400, 0, code=VISIONE, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT3, description="Visione")
+    voci = []
+    for k, _, _ in ingressi:
+        v = unreal.CustomInput()
+        v.set_editor_property("input_name", k)
+        voci.append(v)
+    x.set_editor_property("inputs", voci)
+    for k, e, uscita in ingressi:
+        lega(e, uscita, x, k)
+    esce(x, "", P.MP_EMISSIVE_COLOR)
+    return ia.finisci(m)
+
+
+QUADRANTE = """
+// Tutto cio che si disegna sullo schermo. Modo 0: contagiri, 1: velo scuro sfumato, 2: tasto, 3: punto, 4: filo.
+float2 p = (UV - 0.5) * 2.0; float px = max(fwidth(p.x), 0.0001); float3 c = Colore; float a = 0.0;
+if (Modo < 0.5)
+{
+    float r = length(p), giro = atan2(p.x, -p.y) / 3.14159265; // -1..1, zero in alto
+    float t = giro / 0.75 * 0.5 + 0.5; float quante = 40.0; float dentro = step(0.0, t) * step(t, 1.0);
+    float n = floor(t * quante), via = abs(frac(t * quante) - 0.5) / quante * 0.75 * 6.2831853 * r;
+    float grossa = step(abs(fmod(n, 5.0) - 2.0), 0.1);
+    float tacca = (1.0 - smoothstep(0.012, 0.012 + px * 1.5, via)) * smoothstep(px, 0.0, abs(r - lerp(0.855, 0.835, grossa)) - lerp(0.045, 0.065, grossa)) * dentro;
+    float acceso = smoothstep(-0.5, 0.5, Riempi * (quante + 1.0) - n - 0.5) * step(0.001, Riempi); float rossa = smoothstep(0.80, 0.86, t);
+    float3 calda = lerp(float3(1.0, 0.66, 0.30), float3(1.0, 0.13, 0.05), rossa);
+    float vetro = smoothstep(1.0, 0.55, r) * 0.55; c = 0; a = vetro;
+    float bordo = smoothstep(px * 1.5, 0.0, abs(r - 0.955) - 0.004) * dentro * 0.35 * lerp(1.0, 1.0 + rossa, 1.0);
+    float3 spenta = lerp(float3(0.85, 0.86, 0.88), float3(0.95, 0.25, 0.18), rossa);
+    float luce = tacca * lerp(0.38, 1.0, acceso); c = lerp(c, lerp(spenta, calda, acceso), saturate(luce / max(luce + a * (1.0 - luce), 0.001))); a = luce + a * (1.0 - luce);
+    c = lerp(c, spenta, bordo / max(bordo + a, 0.001)); a = max(a, bordo);
+    float alone = exp(-pow((r - 0.85) / 0.10, 2.0)) * acceso * dentro * 0.35 + exp(-pow((t - Riempi) * 26.0, 2.0) - pow((r - 0.85) / 0.09, 2.0)) * 0.6 * step(0.001, Riempi) * step(Riempi, 0.999);
+    c += calda * alone * 0.8; a = saturate(a + alone * 0.6);
+}
+else if (Modo < 1.5) { a = pow(saturate(1.0 - p.x * p.x), 1.5) * pow(saturate(1.0 - p.y * p.y), 1.5); }
+else if (Modo < 2.5)
+{
+    float2 lato = float2(Riempi, 1.0), q = abs(p * lato) - (lato - 0.40); float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.30; float w = fwidth(d);
+    float pieno = smoothstep(w, -w, d), filo = smoothstep(w, -w, abs(d + 0.03) - 0.025);
+    c = lerp(float3(0.03, 0.032, 0.036) + 0.05 * saturate(-p.y), Colore, filo); a = max(pieno * 0.72, filo * 0.85);
+}
+else if (Modo < 3.5) { float r = length(p); a = smoothstep(0.42 + px, 0.42 - px, r) + 0.35 * exp(-r * r * 7.0); }
+else { a = smoothstep(0.0, 0.25, UV.x) * smoothstep(1.0, 0.75, UV.x); }
+return float4(c, saturate(a) * Alfa);
+"""
+
+
+def quadrante(nome):
+    """Interfaccia: un solo materiale per il contagiri, i tasti e i veli, nitido a ogni grandezza."""
+    m = ia.nuovo_materiale(nome)
+    ia.imposta(m, material_domain=unreal.MaterialDomain.MD_UI, blend_mode=unreal.BlendMode.BLEND_TRANSLUCENT)
+    ingressi = {"UV": nodo(m, unreal.MaterialExpressionTextureCoordinate, -900, 0), "Modo": numero(m, "Modo", 0.0, 100), "Riempi": numero(m, "Riempi", 0.0, 200), "Alfa": numero(m, "Alfa", 1.0, 300), "Colore": colore(m, "Colore", (1, 1, 1), 400)}
+    x = nodo(m, unreal.MaterialExpressionCustom, -500, 0, code=QUADRANTE, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT4, description="Quadrante"); voci = []
+    for k in ingressi:
+        v = unreal.CustomInput(); v.set_editor_property("input_name", k); voci.append(v)
+    x.set_editor_property("inputs", voci)
+    for k, e in ingressi.items():
+        lega(e, "", x, k)
+    for i, (canali, dove) in enumerate((("rgb", P.MP_EMISSIVE_COLOR), ("a", P.MP_OPACITY))):
+        f = nodo(m, unreal.MaterialExpressionComponentMask, -200, 200 * i, r="r" in canali, g="g" in canali, b="b" in canali, a="a" in canali); lega(x, "", f, ""); esce(f, "", dove)
+    return ia.finisci(m)
+
+
+def pronto(percorso):
+    return not RIFAI and ia.EAL.does_asset_exist(percorso)
+
+
+def materiali():
+    base = "/Game/Motore/Materiali/"
+    for nome, crea in (("sala_motore", lambda: motore("sala_motore")), ("sala_mondo", lambda: metallo("sala_mondo", True)),
+                       ("sala_luce", lambda: luminoso("sala_luce", False)), ("sala_scintilla", lambda: luminoso("sala_scintilla", True)), ("sala_nuvola", lambda: nuvola("sala_nuvola")), ("sala_polvere", lambda: nuvola("sala_polvere", False)), ("sala_visione", lambda: visione("sala_visione")), ("sala_quadrante", lambda: quadrante("sala_quadrante"))):
+        # FUORIGIRI_MATERIALI="nuvola visione" rifa solo quei materiali.
+        if not pronto(base + "M_" + nome) or nome[5:] in os.environ.get("FUORIGIRI_MATERIALI", "").split():
+            crea()
+    fatti = {"luce": unreal.load_asset(base + "M_sala_luce")}
+    for nome, (sup, tinta, r0, r1, met, sporco, usura, passo) in MOTORE.items():
+        p = f"{CARTELLA}/MI_{nome}"
+        i = unreal.load_asset(p) if ia.EAL.does_asset_exist(p) else ia.AT.create_asset(f"MI_{nome}", CARTELLA, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(i, unreal.load_asset(base + "M_sala_motore"))
+        rilievo, maschere = ia.superficie(sup)
+        MEL.set_material_instance_texture_parameter_value(i, "Rilievo", rilievo)
+        MEL.set_material_instance_texture_parameter_value(i, "Maschere", maschere)
+        MEL.set_material_instance_vector_parameter_value(i, "Tinta", unreal.LinearColor(*tinta, 1))
+        for k, v in {"RuvidoMin": r0, "RuvidoMax": r1, "Metallo": met, "QuantoSporco": sporco, "QuantaUsura": usura, "Passo": passo}.items():
+            MEL.set_material_instance_scalar_parameter_value(i, k, v)
+        ia.EAL.save_loaded_asset(i)
+        fatti[nome] = i
+    # Quelli chiamati per nome dal gioco stanno con i pezzi: la cartella Sala entra intera nel gioco impacchettato.
+    for nome in ("mondo", "scintilla", "nuvola", "polvere", "visione", "quadrante"):
+        p = f"{CARTELLA}/MI_{nome}"
+        i = unreal.load_asset(p) if ia.EAL.does_asset_exist(p) else ia.AT.create_asset(f"MI_{nome}", CARTELLA, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(i, unreal.load_asset(f"{base}M_sala_{nome}"))
+        if nome == "polvere":  # solo la luce la fa vedere
+            MEL.set_material_instance_vector_parameter_value(i, "Chiarore", unreal.LinearColor(.004, .004, .004, 1))
+        ia.EAL.save_loaded_asset(i)
+    return fatti
+
+
+def modelli(mat):
+    for file in sorted(glob.glob(os.path.join(ia.MODELLI, "unreal", "sala_*.fbx")) + glob.glob(os.path.join(ia.MODELLI, "unreal", "varco_*.fbx")) + glob.glob(os.path.join(ia.MODELLI, "unreal", "condotto_*.fbx"))):
+        nome = os.path.basename(file)[:-4]
+        o = unreal.FbxImportUI()
+        for k, v in dict(import_mesh=True, import_as_skeletal=False, import_materials=False, import_textures=False).items():
+            o.set_editor_property(k, v)
+        o.static_mesh_import_data.set_editor_property("combine_meshes", True)
+        o.static_mesh_import_data.set_editor_property("vertex_color_import_option", unreal.VertexColorImportOption.REPLACE)
+        o.static_mesh_import_data.set_editor_property("auto_generate_collision", False)
+        m = ia.importa(file, CARTELLA, nome, o)
+        for i, s in enumerate(m.get_editor_property("static_materials")):
+            slot = str(s.get_editor_property("imported_material_slot_name")).split(".")[0]
+            m.set_material(i, mat[SPECIALI.get((nome, slot), slot)])
+        ia.EAL.save_loaded_asset(m)
+        b = m.get_bounding_box()
+        unreal.log(f"SALA {nome} da {[round(x) for x in b.min.to_tuple()]} a {[round(x) for x in b.max.to_tuple()]}")
+
+
+modelli(materiali())
+import importa_suoni  # noqa: E402,F401  i suoni seguono la sala
+unreal.log("SALA pronta")
