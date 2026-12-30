@@ -9,7 +9,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scena = bpy.context.scene
 COLORI = {"metallo": (.55, .57, .6), "ottone": (.75, .5, .2), "scuro": (.12, .12, .14), "rame": (.7, .32, .16), "bianco": (.9, .88, .82), "luce": (1, .9, .7),
           "gomma": (.05, .05, .055), "carta": (.8, .62, .36), "alluminio": (.62, .64, .67), "plastica": (.03, .03, .035), "azzurro": (.05, .22, .5), "ghisa": (.2, .2, .21), "tela": (.45, .42, .36), "rosso": (.5, .05, .03),
-          "acciaio": (.6, .61, .63), "nylon": (.04, .04, .045), "acqua": (.05, .07, .08), "pietra": (.3, .26, .22), "foglia": (.35, .17, .05)}
+          "acciaio": (.6, .61, .63), "nylon": (.04, .04, .045), "acqua": (.05, .07, .08), "pietra": (.3, .26, .22), "foglia": (.35, .17, .05), "olio": (.55, .28, .04), "ghiaccio": (.6, .8, .95), "brina": (.85, .9, .95)}
 
 def mat(nome):
     m = bpy.data.materials.get(nome) or bpy.data.materials.new(nome)
@@ -82,3 +82,23 @@ def arco(p, r1, r2, z1, z2, da, a, m, passi=16, smusso=.03):
     for A, B in zip(file, file[1:]):
         for j in range(6): bm.faces.new((A[j], B[j], B[(j + 1) % 6], A[(j + 1) % 6]))
     bm.faces.new(file[0]); bm.faces.new(file[-1][::-1]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); p.unisci(bm, m)
+
+def taglia(p, misure=None, dove=Matrix.Identity(4), raggio=None, alto=1):
+    """Toglie da quello che c'e gia un blocco o un cilindro."""
+    a = bpy.data.meshes.new("a"); p.bm.to_mesh(a); oa = bpy.data.objects.new("a", a); b = bpy.data.meshes.new("b"); bm = bmesh.new()
+    if raggio: bmesh.ops.create_cone(bm, segments=64, cap_ends=True, radius1=raggio, radius2=raggio, depth=alto, matrix=dove)
+    else: bmesh.ops.create_cube(bm, size=1, matrix=dove @ Matrix.Diagonal((*misure, 1)))
+    bm.to_mesh(b); bm.free(); ob = bpy.data.objects.new("b", b)
+    for o in (oa, ob): scena.collection.objects.link(o)
+    for m in p.mats: a.materials.append(mat(m))
+    k = oa.modifiers.new("k", 'BOOLEAN'); k.operation, k.object, k.solver, k.use_self = 'DIFFERENCE', ob, 'EXACT', True
+    v = oa.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); p.bm.free(); p.bm = bmesh.new(); p.bm.from_mesh(v)
+    for o in (oa, ob): bpy.data.objects.remove(o)
+
+
+def lungo_x(p, profilo, m, x0, x1, chiuso=True, dove=Matrix.Identity(4)):
+    """Un profilo (y, z) tirato lungo X."""
+    bm = bmesh.new(); A, B = ([bm.verts.new((x, y, z)) for y, z in profilo] for x in (x0, x1)); n = len(profilo)
+    for i in range(n if chiuso else n - 1): j = (i + 1) % n; bm.faces.new((A[i], A[j], B[j], B[i]))
+    if chiuso: bm.faces.new(A); bm.faces.new(B[::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); p.unisci(bm, m, dove)

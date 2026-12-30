@@ -1,5 +1,7 @@
 #include "CapitoloGameMode.h"
 
+#include "Engine/SpotLight.h"
+#include "Components/SpotLightComponent.h"
 #include "CilindroController.h"
 #include "CilindroHUD.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -55,6 +57,17 @@ void ACapitoloGameMode::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	TempoTesto -= DeltaSeconds;
 	if (TempoTesto <= 0.f) { Sottotitolo.Empty(); }
+	if (Copione.Num() && TempoTesto <= 0.f)
+	{
+		Attesa += DeltaSeconds;
+		if (Attesa >= Copione[0].Pausa)
+		{
+			const FString Testo = Copione[0].Testo;
+			Copione.RemoveAt(0);
+			Attesa = 0.f;
+			Di(Testo, 2.f);
+		}
+	}
 
 	if (!InUscita())
 	{
@@ -140,6 +153,62 @@ void ACapitoloGameMode::VaiA(const FString& Mappa, float Durata)
 	if (InUscita()) { return; }
 	Prossima = Mappa;
 	DurataBuio = Durata;
+}
+
+void ACapitoloGameMode::Recita(const TArray<FBattuta>& Battute)
+{
+	if (!Copione.Num()) { Attesa = 0.f; }
+	Copione.Append(Battute);
+}
+
+AStaticMeshActor* ACapitoloGameMode::Solido(const FVector& Centro, const FVector& Misure, float Yaw, const TCHAR* Mesh)
+{
+	AStaticMeshActor* Attore = Forma(Mesh, Centro, Misure, FLinearColor::Black, Yaw);
+	Attore->SetActorHiddenInGame(true);
+	return Attore;
+}
+
+APointLight* ACapitoloGameMode::Chiarore(const FVector& Posizione, const FLinearColor& Colore, float Intensita, float Raggio)
+{
+	APointLight* L = Luce(Posizione, Colore, Intensita);
+	L->PointLightComponent->SetCastShadows(false);
+	L->PointLightComponent->SetAttenuationRadius(Raggio);
+	return L;
+}
+
+void ACapitoloGameMode::Scalda(AStaticMeshActor* Chi, float Quanto)
+{
+	UStaticMeshComponent* C = Chi ? Chi->GetStaticMeshComponent() : nullptr;
+	for (int32 i = 0; C && i < C->GetNumMaterials(); ++i)
+	{
+		UMaterialInstanceDynamic* M = Cast<UMaterialInstanceDynamic>(C->GetMaterial(i));
+		if (!M) { M = C->CreateDynamicMaterialInstance(i); }
+		if (M) { M->SetScalarParameterValue(TEXT("Calore"), Quanto); }
+	}
+}
+
+ASpotLight* ACapitoloGameMode::Faro(const FVector& Da, const FVector& A, const FLinearColor& Colore, float Intensita, float Apertura, float Raggio, float Nebbia)
+{
+	ASpotLight* Attore = GetWorld()->SpawnActor<ASpotLight>(Da, (A - Da).Rotation());
+	Attore->SetMobility(EComponentMobility::Movable);
+	USpotLightComponent* L = Attore->SpotLightComponent;
+	L->SetIntensityUnits(ELightUnits::Candelas);
+	L->SetIntensity(Intensita);
+	L->SetAttenuationRadius(Raggio);
+	L->SetInnerConeAngle(Apertura * 0.5f);
+	L->SetOuterConeAngle(Apertura);
+	L->SetLightColor(Colore);
+	L->SetVolumetricScatteringIntensity(Nebbia);
+	return Attore;
+}
+
+void ACapitoloGameMode::Riporta(const FVector& Dove, const FVector& Via, const FVector& Osserva, float Durata, const TCHAR* Suono)
+{
+	AEliaCharacter* Lui = Elia();
+	if (!Lui || Lui->InTrasporto()) { return; }
+	if (const USuoni* S = USuoni::Di(this)) { S->Suona(Suono, Lui->GetActorLocation(), 1.f, 0.05f, 0.5f); }
+	Lui->Trasporta(Dove, Via, Durata, Osserva);
+	Lui->Scossa(0.6f);
 }
 
 AEliaCharacter* ACapitoloGameMode::Elia() const { return Cast<AEliaCharacter>(UGameplayStatics::GetPlayerPawn(this, 0)); }

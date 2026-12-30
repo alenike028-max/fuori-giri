@@ -188,7 +188,7 @@ void ACilindroGameMode::CambioFase()
 	}
 	else if (Orologio.Corrente == Cilindro::Fase::Calma && Orologio.Avviamenti == 1)
 	{
-		Di(TEXT("SARA: Hai sentito? Come una voce."), 5.f);
+		Di(TEXT("BRUNO: Strano. Sembrava una voce."), 5.f);
 	}
 }
 

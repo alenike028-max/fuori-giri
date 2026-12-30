@@ -275,6 +275,10 @@ def metti(modello, etichetta, pos, giro=0, scala=1, cofano=0):
     return a
 
 
+# I capitoli costruiti dal gioco: codice della mappa e nome della classe.
+DAL_CODICE = {"a2": "Aspirazione", "a3": "Cilindro", "c1": "Testata", "e1": "Turbina"}
+
+
 def crea_mappa(codice, d, pezzi, modelli, veri):
     percorso = f"/Game/Mappe/{codice}_{''.join(c if c.isalnum() and c.isascii() else '_' for c in d['nome'].lower())}"
     if EAL.does_asset_exist(percorso):  # new_level non sovrascrive: riapro la mappa e la svuoto
@@ -286,7 +290,7 @@ def crea_mappa(codice, d, pezzi, modelli, veri):
         raise RuntimeError(f"Mappa non creata: {percorso}")
     mondo = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     dose = d.get("dose", 1)
-    if codice not in ("a2", "a3"):  # aspirazione e cilindro: stanza e luci le crea il codice del gioco
+    if codice not in DAL_CODICE:  # qui stanza e luci le crea il codice del gioco
         for p in pezzi:
             if codice == "b1" and "motore" in p["nome"]:
                 continue  # qui il cofano e chiuso
@@ -314,7 +318,7 @@ def crea_mappa(codice, d, pezzi, modelli, veri):
             if faro:
                 c.set_outer_cone_angle(min(l["cono"] / 2, 80))
                 c.set_inner_cone_angle(min(l["cono"] / 2, 80) * .5)
-    modo = {"a1": "Officina", "a2": "Aspirazione", "a3": "Cilindro"}.get(codice, "Esplorazione")
+    modo = DAL_CODICE.get(codice, "Officina" if codice == "a1" else "Esplorazione")
     mondo.get_world_settings().set_editor_property("default_game_mode", unreal.load_class(None, f"/Script/FuoriGiri.{modo}GameMode"))
     x, y, z, gradi = d["inizio"]
     ATTORI.spawn_actor_from_class(unreal.PlayerStart, ue((x, y, z + 1)), unreal.Rotator(roll=0, pitch=0, yaw=-gradi))

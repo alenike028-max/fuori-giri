@@ -124,3 +124,27 @@ for k, a in ((.8, .5), (1.3, .2), (2.42, .8)): e = modi(.4, ((92, .08, 1), (173,
 salva("molle", stanza(x, .6, .18), .6)
 x = allunga(modi(.12, ((1250, .008, 1), (2600, .005, .7), (420, .02, .6))), .3); k = int(.07 * F); y = .5 * modi(.1, ((980, .008, 1), (2100, .005, .6))); x[k:k + len(y)] += y
 salva("pulsante", stanza(x, .3, .15), .6)
+
+# Testata: punterie, molle, olio. ---------------------------------------
+caso = np.random.default_rng(33)
+x = modi(.35, ((1480, .012, .8), (2350, .008, .6), (3900, .005, .4), (620, .03, .7), (190, .05, .9))) + .3 * rumore(.35, banda(3200, .8)) * urto(.35, .0005, .003)
+salva("punteria", stanza(x, .9, .22, 3200), .55)
+# La molla che si distende: un suono che sale, con le spire che risuonano.
+s = 1.3; t = tempo(s); f = 70 + 150 * np.minimum(1, t / .18) + 14 * np.sin(2 * np.pi * 9 * t) * np.exp(-t / .5); fase = 2 * np.pi * np.cumsum(f) / F
+x = (np.sin(fase) + .5 * np.sin(2.02 * fase + .4) + .28 * np.sin(3.97 * fase)) * urto(s, .006, .32) + .5 * modi(s, ((412, .3, .5), (677, .22, .4), (1130, .14, .3))) + .5 * rumore(s, banda(900, 1.2)) * urto(s, .002, .05)
+salva("molla", stanza(x, 1.2, .3, 2200), .85)
+# Un tuffo nell'olio: denso, niente schizzi acuti.
+s = 1.6; t = tempo(s); x = 1.3 * np.sin(2 * np.pi * np.cumsum(58 + 60 * np.exp(-t / .07)) / F) * urto(s, .004, .16) + .8 * rumore(s, banda(420, .9)) * urto(s, .01, .22)
+for k in range(9):
+    da = .22 + .11 * k + caso.uniform(0, .05); n = int(.12 * F); u = tempo(.12)[:n]; b0 = caso.uniform(130, 330); e = np.sin(2 * np.pi * (b0 * u + b0 * 3 * u ** 2)) * np.sin(np.pi * u / .12) ** 2; i = int(da * F); x[i:i + n] += .5 * caso.uniform(.3, 1) * e[:max(0, len(x) - i)]
+salva("tuffo", stanza(x, 1.1, .25, 1400), .8)
+# Il tappo di plastica che gira sul filetto, enorme.
+s = 1.1; t = tempo(s); g = np.sin(np.pi * np.clip(t / .8, 0, 1)); x = rumore(s, banda(520, .7)) * g ** 2 * (.55 + .45 * np.sign(np.sin(2 * np.pi * (24 * t + 6 * t ** 2)))) * .5 + rumore(s, banda(130, .5)) * g * .6
+e = modi(.4, ((96, .1, 1), (210, .06, .6), (900, .015, .3))); i = int(.76 * F); x[i:i + len(e)] += e[:len(x) - i]
+salva("svita", stanza(x, 1.3, .35, 1800), .8)
+# L'olio che cade: un fruscio grave e continuo, con le bolle.
+S = 6; t = tempo(S); giro = lambda hz: 2 * np.pi * round(hz * S) / S * t
+x = rumore(S, banda(310, 1.0)) * (1 + .25 * np.sin(giro(1.17)) + .15 * np.sin(giro(3.3))) + .5 * rumore(S, banda(95, .6)) + .16 * rumore(S, banda(1500, .8)) * (1 + .4 * np.sin(giro(2.2)))
+for k in range(70):
+    b0, n = caso.uniform(110, 360), int(caso.uniform(.05, .13) * F); u = np.arange(n) / F; e = np.sin(2 * np.pi * (b0 * u + b0 * 2.4 * u ** 2)) * np.sin(np.pi * np.arange(n) / n) ** 2 * caso.uniform(.3, 1.1); i = caso.integers(0, len(x)); idx = (i + np.arange(n)) % len(x); x[idx] += e
+salva("ciclo_olio", x, .7)

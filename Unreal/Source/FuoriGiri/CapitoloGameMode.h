@@ -62,6 +62,21 @@ protected:
 	void Di(const FString& Testo, float Durata);
 	AEliaCharacter* Elia() const;
 
+	// Un dialogo: ogni battuta aspetta che la precedente sia finita, piu la sua pausa in secondi.
+	struct FBattuta { float Pausa; FString Testo; };
+	void Recita(const TArray<FBattuta>& Battute);
+	bool StaRecitando() const { return Copione.Num() > 0 || TempoTesto > 0.f; }
+	// Un blocco che si tocca e non si vede: la forma vera e un pezzo modellato.
+	AStaticMeshActor* Solido(const FVector& Centro, const FVector& Misure, float Yaw = 0.f, const TCHAR* Mesh = Forme::Cubo);
+	// Chi cade torna su in volo, senza che il gioco si fermi.
+	void Riporta(const FVector& Dove, const FVector& Via, const FVector& Osserva, float Durata = 1.8f, const TCHAR* Suono = TEXT("scatto"));
+	// Il metallo si arroventa: da 0 (spento) a 1 (arancio). Vale per i pezzi con i materiali del motore.
+	void Scalda(AStaticMeshActor* Chi, float Quanto);
+	// Un faro che guarda un punto, per torce e lampade di chi sta fuori.
+	class ASpotLight* Faro(const FVector& Da, const FVector& A, const FLinearColor& Colore, float Intensita, float Apertura, float Raggio, float Nebbia = 3.f);
+	// Sparge un punto di luce senza ombre: costa poco, serve a riempire.
+	APointLight* Chiarore(const FVector& Posizione, const FLinearColor& Colore, float Intensita, float Raggio);
+
 	// Un punto su cui tenere premuto E. Guasto: luce rossa che diventa verde, gesto con la chiave, scintille.
 	int32 Punto(const FVector& Dove, const FVector& Uscita, float Durata, const FString& Invito, bool bGuasto);
 	virtual bool Attivo(int32 Quale) const { return true; }
@@ -114,6 +129,8 @@ private:
 	bool bDalBuio = false;
 	bool bPartito = false;
 	float TempoTesto = 0.f;
+	TArray<FBattuta> Copione;
+	float Attesa = 0.f;
 	float AttesaVapore = 0.f;
 	float AttesaScintille = 0.f;
 	float AttesaChiave = 0.f;

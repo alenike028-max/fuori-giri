@@ -27,13 +27,17 @@ MOTORE = {
     "azzurro": ("gommosa", (.020, .13, .36), .28, .55, .0, .20, .1, 150),
     "rosso": ("gommosa", (.36, .028, .020), .35, .60, .0, .35, .1, 300),
     "tela": ("fibrosa", (.50, .45, .36), .8, .98, .0, .3, .0, 60),
+    "olio": ("stampata", (.42, .17, .018), .02, .07, .25, .0, .0, 1200),
     "acqua": ("stampata", (.012, .014, .015), .015, .05, .0, .0, .0, 900),
+    "ghiaccio": ("stampata", (.42, .62, .74), .04, .30, .0, .0, .0, 420),
+    "brina": ("fibrosa", (.74, .82, .88), .60, .92, .0, .05, .0, 80),
     "pietra": ("fusa", (.30, .25, .20), .75, .98, .0, .4, .0, 90),
     "foglia": ("fibrosa", (.33, .16, .055), .55, .85, .0, .5, .0, 120),
 }
 # Quello che si guarda a mezzo metro vuole una grana piu fine.
 for k in ("metallo", "ottone", "rame", "alluminio", "acciaio", "ghisa", "gomma", "plastica"):
     MOTORE[k + "_fine"] = MOTORE[k][:-1] + (38,)
+FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina")
 SPECIALI = {("sala_parete", "metallo"): "canna", ("sala_pistone", "metallo"): "pistone"}
 SPECIALI.update({(pezzo, k): k + "_fine" for pezzo in ("sala_chiave", "sala_guasto", "sala_candela", "sala_tubo") for k in ("metallo", "ottone", "rame")})
 
@@ -151,6 +155,9 @@ def motore(nome):
     esce(misto(m, -500, 0, "return c;", F3, ing), "", P.MP_BASE_COLOR)
     esce(misto(m, -500, 250, "return r;", F1, ing), "", P.MP_ROUGHNESS)
     esce(misto(m, -500, 500, "return metallo;", F1, ing), "", P.MP_METALLIC)
+    # Calore, da 0 a 1: il metallo si accende, rosso cupo e poi arancio. Lo muove il gioco (turbina, freni, scarico).
+    caldo = {**ing, "Calore": (numero(m, "Calore", 0.0, 1500), "")}
+    esce(misto(m, -500, 750, "float k = saturate(Calore) * lerp(0.6, 1.1, Masc.b) * lerp(1.0, 0.7, s); return float3(1.0, 0.05, 0.004) * k * k * 9.0 + float3(1.0, 0.42, 0.08) * pow(k, 5.0) * 20.0;", F3, caldo), "", P.MP_EMISSIVE_COLOR)
     esce(ma, "R", P.MP_AMBIENT_OCCLUSION)
     e = nodo(m, unreal.MaterialExpressionCustom, -500, -450, code="return normalize(float3(0.6 * A.xy + 0.4 * B.xy, 1.0));", output_type=F3, description="Rilievo")
     voci = []
@@ -368,7 +375,9 @@ def materiali():
 
 
 def modelli(mat):
-    for file in sorted(glob.glob(os.path.join(ia.MODELLI, "unreal", "sala_*.fbx")) + glob.glob(os.path.join(ia.MODELLI, "unreal", "varco_*.fbx")) + glob.glob(os.path.join(ia.MODELLI, "unreal", "condotto_*.fbx"))):
+    # FUORIGIRI_PEZZI="testata varco" importa solo quelle famiglie.
+    famiglie = os.environ.get("FUORIGIRI_PEZZI", "").split() or FAMIGLIE
+    for file in sorted(f for k in famiglie for f in glob.glob(os.path.join(ia.MODELLI, "unreal", k + "_*.fbx"))):
         nome = os.path.basename(file)[:-4]
         o = unreal.FbxImportUI()
         for k, v in dict(import_mesh=True, import_as_skeletal=False, import_materials=False, import_textures=False).items():
