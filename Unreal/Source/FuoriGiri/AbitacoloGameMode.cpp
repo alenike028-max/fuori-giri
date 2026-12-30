@@ -1,0 +1,281 @@
+#include "AbitacoloGameMode.h"
+
+#include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
+#include "EffettiSala.h"
+#include "EliaCharacter.h"
+#include "Engine/PointLight.h"
+#include "Engine/SpotLight.h"
+#include "Engine/StaticMeshActor.h"
+#include "Engine/World.h"
+#include "Gigante.h"
+#include "Suoni.h"
+
+namespace
+{
+	using namespace Forme;
+	constexpr float Lungo = 6400.f;
+	constexpr float LargoLuce = 300.f; // il cerchio della torcia, sul cruscotto
+	const FVector VisoBruno(1500.f, 2750.f, 1350.f);
+	const FVector VisoSara(4800.f, 2700.f, 1250.f);
+	const FVector Radio(3300.f, -200.f, 0.f);
+	const FVector Console(3300.f, 1420.f, -600.f);
+	const FVector Uscita(3300.f, 1112.f, -493.f);
+	const FLinearColor Torcia(0.92f, 0.96f, 1.f);
+	const FLinearColor Quadro(1.f, 0.62f, 0.30f);
+	const FLinearColor Mattino(0.55f, 0.70f, 1.f);
+	const FLinearColor Freccia(1.f, 0.45f, 0.08f);
+}
+
+void AAbitacoloGameMode::RestartPlayer(AController* NewPlayer)
+{
+	RestartPlayerAtTransform(NewPlayer, FTransform(FRotator::ZeroRotator, FVector(200.f, -200.f, 100.f)));
+}
+
+void AAbitacoloGameMode::StartPlay()
+{
+	Costruisci();
+	Super::StartPlay();
+	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_fondo"), 0.25f); }
+	Obiettivo = TEXT("Fatti sentire: la radio");
+	Consiglia(TEXT("Resta fuori dalla luce: dietro le cose non ti vedono"), 10.f);
+	Recita({ { 1.8f, TEXT("ELIA: Bruno! Sara! Sono qui!") }, { 1.2f, TEXT("BRUNO (davanti): C'è un moscerino sul cruscotto.") } });
+}
+
+void AAbitacoloGameMode::Riparo(const TCHAR* Nome, const FVector& Dove, float Yaw, const FVector& Centro, const FVector& Misure)
+{
+	Pezzo(Nome, Dove, Yaw);
+	Solido(Dove + Centro, Misure);
+	Ripari.Add(FBox(Dove + Centro - Misure / 2.f, Dove + Centro + Misure / 2.f));
+}
+
+void AAbitacoloGameMode::Costruisci()
+{
+	for (int32 k = 0; k < 8; ++k)
+	{
+		const float X = 400.f + 800.f * k;
+		Schiera(*FString::Printf(TEXT("abit_piano_%d"), k % 2), FTransform(FVector(X, 0.f, 0.f)));
+		Schiera(TEXT("abit_sbrina"), FTransform(FVector(X, -720.f, 0.f)));
+		Schiera(TEXT("abit_vetro"), FTransform(FVector(X, -860.f, 0.f)));
+	}
+	Solido(FVector(Lungo / 2.f, -100.f, -50.f), FVector(Lungo + 200.f, 1500.f, 100.f));
+	Solido(FVector(Lungo / 2.f, -800.f, 700.f), FVector(Lungo + 200.f, 60.f, 1600.f));
+	Solido(FVector(1500.f, 660.f, 700.f), FVector(3080.f, 60.f, 1600.f));
+	Solido(FVector(5000.f, 660.f, 700.f), FVector(2880.f, 60.f, 1600.f));
+	Sponda = Solido(FVector(3300.f, 660.f, 700.f), FVector(560.f, 60.f, 1600.f));
+	for (const float X : { -20.f, Lungo + 20.f }) { Solido(FVector(X, 0.f, 700.f), FVector(60.f, 1700.f, 1600.f)); Forma(Cubo, FVector(X + (X < 0.f ? -60.f : 60.f), 0.f, 500.f), FVector(80.f, 2200.f, 1900.f), FLinearColor(0.02f, 0.02f, 0.022f)); }
+
+	Riparo(TEXT("abit_strumenti"), FVector(1400.f, 400.f, 0.f), 0.f, FVector(0.f, -30.f, 175.f), FVector(1530.f, 400.f, 350.f));
+	Volante = Pezzo(TEXT("abit_volante"), FVector(1400.f, 1120.f, -180.f));
+	if (Volante) { Volante->SetActorRotation(FQuat(FVector::ForwardVector, FMath::DegreesToRadians(22.f))); }
+	Riparo(TEXT("abit_bocchetta"), FVector(2560.f, 330.f, 0.f), 0.f, FVector(0.f, 0.f, 118.f), FVector(650.f, 250.f, 236.f));
+	Riparo(TEXT("abit_radio"), Radio, 0.f, FVector(0.f, 0.f, 130.f), FVector(900.f, 240.f, 260.f));
+	Riparo(TEXT("abit_occhiali"), FVector(4180.f, 260.f, 0.f), 180.f, FVector(0.f, 0.f, 135.f), FVector(760.f, 60.f, 270.f));
+	Riparo(TEXT("abit_fazzoletti"), FVector(4760.f, -120.f, 0.f), 0.f, FVector(0.f, 0.f, 100.f), FVector(470.f, 250.f, 200.f));
+	Riparo(TEXT("abit_bocchetta"), FVector(5700.f, 60.f, 0.f), 0.f, FVector(0.f, 0.f, 118.f), FVector(650.f, 250.f, 236.f));
+	Pezzo(TEXT("abit_disco"), FVector(2150.f, -430.f, 6.f), 20.f);
+	Pezzo(TEXT("abit_moneta"), FVector(3700.f, 380.f, 16.f));
+	Pezzo(TEXT("abit_moneta"), FVector(560.f, 330.f, 16.f));
+	Pezzo(TEXT("abit_specchio"), FVector(3200.f, -420.f, 1320.f));
+	Pezzo(TEXT("abit_console"), Console);
+	Solido(Console + FVector(0.f, -60.f, -50.f), FVector(900.f, 1020.f, 100.f));
+	for (const float L : { -1.f, 1.f }) { Solido(Console + FVector(L * 470.f, 0.f, 500.f), FVector(60.f, 1100.f, 1400.f)); }
+	Solido(Console + FVector(0.f, 140.f, 300.f), FVector(620.f, 620.f, 700.f), 0.f, Tondo);
+
+	Manopola = Pezzo(TEXT("abit_manopola"), Radio + FVector(-310.f, 120.f, 130.f));
+	if (Manopola) { Manopola->SetActorRotation(FRotationMatrix::MakeFromZX(FVector::RightVector, FVector::ForwardVector).Rotator()); }
+	Punto(Radio + FVector(-310.f, 214.f, 128.f), FVector::RightVector, 2.6f, TEXT("gira la manopola"), true);
+	// Le quattro frecce: il tasto sta su un fianco del cruscotto, davanti a Elia.
+	if (AStaticMeshActor* T = Pezzo(TEXT("abit_frecce"), FVector(4180.f, -300.f, 118.f))) { T->SetActorRotation(FRotationMatrix::MakeFromZX(-FVector::ForwardVector, FVector::RightVector).Rotator()); }
+	Riparo(TEXT("abit_moneta"), FVector(4230.f, -300.f, -40.f), 0.f, FVector(10.f, 0.f, 150.f), FVector(60.f, 240.f, 230.f));
+	Forma(Cubo, FVector(4245.f, -300.f, 110.f), FVector(80.f, 260.f, 240.f), FLinearColor(0.015f, 0.015f, 0.017f));
+	Punto(FVector(4140.f, -300.f, 122.f), -FVector::ForwardVector, 1.6f, TEXT("premi le quattro frecce"), true);
+	Punto(FVector(5450.f, -712.f, 132.f), FVector::RightVector, 7.f, TEXT("scrivi sul vetro"), true);
+	const TCHAR* Quali[] = { TEXT("b"), TEXT("u"), TEXT("l"), TEXT("l"), TEXT("o"), TEXT("n"), TEXT("e") };
+	for (int32 k = 0; k < UE_ARRAY_COUNT(Quali); ++k)
+	{
+		AStaticMeshActor* L = Pezzo(*FString::Printf(TEXT("abit_l_%s"), Quali[k]), FVector(4820.f + 210.f * k, -860.f - 262.f + 10.f, 176.f));
+		if (L) { L->SetActorRotation(FQuat(FVector::ForwardVector, FMath::DegreesToRadians(58.f))); L->SetActorHiddenInGame(true); }
+		Lettere.Add(L);
+	}
+
+	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
+	Sara = AGigante::Nasci(GetWorld(), TEXT("sara"), 45.f);
+	Torce.Add(Faro(VisoBruno + FVector(500.f, -900.f, -100.f), Punta[0], Torcia, 9000.f, 9.f, 5200.f, 4.f));
+	Torce.Add(Faro(VisoSara + FVector(-300.f, -900.f, -50.f), Punta[1], Torcia, 9000.f, 9.f, 5200.f, 4.f));
+	// La luce del mattino dal vetro, i quadranti accesi, il riflesso sui loro visi.
+	for (const float X : { 900.f, 2500.f, 4100.f, 5700.f }) { Faro(FVector(X, -1500.f, 1500.f), FVector(X, 0.f, 0.f), Mattino, 1500.f, 44.f, 3400.f, 1.f); }
+	Chiarore(FVector(1400.f, 720.f, 260.f), Quadro, 40.f, 900.f);
+	Chiarore(Radio + FVector(80.f, 260.f, 200.f), Quadro, 18.f, 620.f);
+	Faro(FVector(1700.f, 300.f, 500.f), VisoBruno, Quadro, 3200.f, 30.f, 4600.f, 1.f);
+	Faro(FVector(4500.f, 100.f, 700.f), VisoSara, FLinearColor(0.85f, 0.88f, 1.f), 3200.f, 30.f, 4600.f, 1.f);
+	Chiarore(Console + FVector(0.f, -330.f, 330.f), Quadro, 14.f, 800.f);
+	for (const float X : { 300.f, 6100.f }) { Lampeggia.Add(Chiarore(FVector(X, -500.f, 420.f), Freccia, 0.f, 1700.f)); }
+}
+
+bool AAbitacoloGameMode::InLuce(int32 Quale) const
+{
+	const FVector Testa = Elia()->GetActorLocation() + FVector(0.f, 0.f, 30.f);
+	if (FVector::Dist2D(Testa, Punta[Quale]) > LargoLuce || !Torce[Quale]) { return false; }
+	const FVector Da = Torce[Quale]->GetActorLocation();
+	for (const FBox& R : Ripari) { if (FMath::LineBoxIntersection(R, Da, Testa, Testa - Da)) { return false; } }
+	return true;
+}
+
+void AAbitacoloGameMode::AggiornaTorce(float Delta)
+{
+	const float Ora = GetWorld()->GetTimeSeconds();
+	const FVector Qui = Elia()->GetActorLocation();
+	Attira = FMath::Max(0.f, Attira - Delta);
+	for (int32 k = 0; k < 2; ++k)
+	{
+		const float C = k ? 4650.f : 1750.f, A = k ? 1250.f : 1350.f, F = k ? 0.50f : 0.44f;
+		FVector Va(C + A * FMath::Sin(F * Ora + 1.7f * k), -140.f + 330.f * FMath::Sin(1.27f * F * Ora + k), 0.f);
+		// Un rumore: tutti e due cercano li. Mentre lo schiaffo parte, la luce resta addosso.
+		if (Attira > 0.f) { Va = Rumore + FVector((k ? 150.f : -150.f) + 90.f * FMath::Sin(1.6f * Ora), 70.f * FMath::Sin(2.1f * Ora + k), 0.f); }
+		if (TempoMano >= 0.f && k == ChiVede) { Va = FVector(Schiaffo.X, Schiaffo.Y, 0.f); }
+		if (TempoFine >= 0.f) { Va = FVector(k ? 5500.f : 5000.f, -760.f, 260.f); }
+		Punta[k] = FMath::VInterpConstantTo(Punta[k], Va, Delta, Attira > 0.f || TempoFine >= 0.f ? 1100.f : 760.f);
+		if (Torce[k]) { Torce[k]->SetActorRotation((Punta[k] - Torce[k]->GetActorLocation()).Rotation()); }
+	}
+	if (TempoMano >= 0.f || TempoFine >= 0.f || Elia()->InTrasporto()) { return; }
+	const bool bUno = InLuce(0), bDue = InLuce(1);
+	Visto = FMath::Clamp(Visto + (bUno || bDue ? Delta / 0.95f : -0.8f * Delta), 0.f, 1.f);
+	if (!bUno && !bDue && Visto <= 0.f && Elia()->GetVelocity().Size() < 60.f) { Sicuro = Qui; }
+	if (Visto >= 1.f) { ChiVede = bUno ? 0 : 1; TempoMano = 0.f; Schiaffo = Qui; if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("soffio"), Qui + FVector(0.f, 400.f, 300.f), 0.7f, 0.05f, 0.6f); } }
+}
+
+void AAbitacoloGameMode::AggiornaGiganti(float Delta)
+{
+	AEliaCharacter* Lui = Elia();
+	const USuoni* S = USuoni::Di(this);
+	const float Ora = GetWorld()->GetTimeSeconds();
+	float Arriva = 0.f;
+	if (TempoMano >= 0.f)
+	{
+		const float Prima = TempoMano;
+		TempoMano += Delta;
+		// La mano parte: chi si nasconde entro un attimo la sente battere accanto.
+		if (TempoMano < 0.75f) { Schiaffo = FMath::VInterpTo(Schiaffo, Lui->GetActorLocation(), Delta, 5.f); }
+		Arriva = FMath::SmoothStep(0.f, 1.05f, TempoMano) * (1.f - FMath::SmoothStep(1.7f, 2.6f, TempoMano));
+		if (Prima < 1.05f && TempoMano >= 1.05f)
+		{
+			if (S) { S->Suona(TEXT("schiacciato"), Schiaffo, 1.f, 0.04f, 0.85f); }
+			Lui->Scossa(0.7f);
+			for (int32 k = 0; k < 10; ++k) { const float A = 0.628f * k; Effetti->Sbuffo(FVector(Schiaffo.X + 170.f * FMath::Cos(A), Schiaffo.Y + 170.f * FMath::Sin(A), 12.f), FVector(130.f * FMath::Cos(A), 130.f * FMath::Sin(A), 35.f), 38.f, 1.f, 0.25f); }
+			if (FVector::Dist2D(Lui->GetActorLocation(), Schiaffo) < 190.f && !Lui->InTrasporto() && Lui->GetActorLocation().Z < 330.f)
+			{
+				Riporta(FVector(Sicuro.X, Sicuro.Y, 100.f), (Lui->GetActorLocation() + Sicuro) / 2.f + FVector(0.f, 0.f, 430.f), ChiVede ? VisoSara : VisoBruno, 1.7f, TEXT("gancio"));
+				if (++Scacciato == 1) { Di(TEXT("BRUNO (davanti): Eccolo. Via, sciò."), 1.6f); }
+				else if (Scacciato == 3) { Di(TEXT("SARA (davanti): Non farle male, è solo una falena."), 1.6f); }
+			}
+		}
+		if (TempoMano > 2.6f) { TempoMano = -1.f; Visto = 0.f; }
+	}
+	const FVector Cala = Schiaffo + FVector(0.f, 0.f, FMath::Lerp(420.f, 30.f, FMath::SmoothStep(0.75f, 1.05f, TempoMano)) - 90.f);
+	struct FChi { AGigante* G; const FVector& Viso; const FVector Riposo; };
+	const FChi Chi[] = { { Bruno, VisoBruno, FVector(1950.f, 1080.f, 420.f) }, { Sara, VisoSara, FVector(4350.f, 1250.f, 250.f) } };
+	for (int32 k = 0; k < 2; ++k)
+	{
+		AGigante* G = Chi[k].G;
+		if (!G) { continue; }
+		G->Viso = Chi[k].Viso + FVector(0.f, 0.f, 9.f * FMath::Sin(1.1f * Ora + k));
+		G->Verso = FRotator(-20.f, -90.f, 0.f);
+		const bool bMia = TempoMano >= 0.f && k == ChiVede;
+		// Ogni tanto si guardano: e il momento buono.
+		const bool bParla = !bMia && Attira <= 0.f && TempoFine < 0.f && FMath::Fmod(Ora + 5.f * k, 13.f) > 11.f;
+		G->Osserva(bParla ? Chi[1 - k].Viso : bMia ? Lui->Occhi() : Punta[k], bMia);
+		G->Allunga(FMath::Lerp(Chi[k].Riposo, Cala, bMia ? Arriva : 0.f), FVector(0.f, -0.7f, -0.7f), 1.f);
+		G->Stringi(bMia ? 0.15f : 0.6f);
+	}
+}
+
+void AAbitacoloGameMode::AggiornaScritta(float Delta)
+{
+	const USuoni* S = USuoni::Di(this);
+	if (Progresso.IsValidIndex(2))
+	{
+		const int32 Ora_ = FMath::Min(Lettere.Num(), FMath::FloorToInt32(Progresso[2] * Lettere.Num() + 0.15f));
+		if (Ora_ > Scritte)
+		{
+			if (Lettere[Scritte]) { Lettere[Scritte]->SetActorHiddenInGame(false); }
+			++Scritte;
+			if (S) { S->Suona(TEXT("vetro"), Elia()->GetActorLocation(), 0.25f, 0.1f, 1.7f); }
+			if (Scritte == 2) { Rumore = FVector(5450.f, -520.f, 0.f); Attira = 0.f; Di(TEXT("ELIA: Bul. Lo. Ne. Leggete."), 0.2f); }
+		}
+	}
+	if (TempoFrecce >= 0.f)
+	{
+		const float Prima = TempoFrecce;
+		TempoFrecce += Delta;
+		const bool bAccesa = FMath::Frac(TempoFrecce / 0.8f) < 0.5f;
+		if (FMath::FloorToInt32(Prima / 0.4f) != FMath::FloorToInt32(TempoFrecce / 0.4f) && S) { S->Suona(TEXT("tic"), Radio, 0.5f, 0.f, bAccesa ? 0.7f : 0.55f); }
+		for (APointLight* L : Lampeggia) { if (L) { L->PointLightComponent->SetIntensity(bAccesa ? 70.f : 0.f); } }
+	}
+}
+
+void AAbitacoloGameMode::Riparato(int32 Quale)
+{
+	if (Quale == 0)
+	{
+		Rumore = Radio + FVector(-200.f, 260.f, 0.f);
+		Attira = 9.f;
+		if (Manopola) { Manopola->AddActorLocalRotation(FRotator(0.f, 130.f, 0.f)); }
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("sintonia"), Radio, 1.f, 0.f); }
+		Recita({ { 1.6f, TEXT("RADIO: Non partite. Il bullone. Non partite.") }, { 0.7f, TEXT("SARA (davanti): Quella è la voce di Elia!") }, { 0.7f, TEXT("BRUNO (davanti): È una radio, Sara. Dice quello che vuole.") } });
+		Obiettivo = TEXT("Nasconditi, poi premi le quattro frecce");
+		Consiglia(TEXT("Il rumore li attira: scappa dietro la radio"), 6.f);
+	}
+	else if (Quale == 1)
+	{
+		TempoFrecce = 0.f;
+		Rumore = FVector(4050.f, -260.f, 0.f);
+		Attira = 6.f;
+		Recita({ { 1.2f, TEXT("SARA (davanti): Le frecce. Da sole.") }, { 0.6f, TEXT("BRUNO (davanti): Un contatto. Capita.") } });
+		Obiettivo = Riparati >= 2 ? TEXT("Il vetro è appannato: scrivi") : TEXT("Fatti sentire: la radio");
+	}
+	if (Riparati == 2) { Obiettivo = TEXT("Il vetro è appannato: scrivi"); }
+	if (Riparati >= 3)
+	{
+		TempoFine = 0.f;
+		TempoMano = -1.f;
+		Obiettivo.Empty();
+		Recita({ { 1.4f, TEXT("SARA (davanti): Bruno. Guarda il vetro.") }, { 1.8f, TEXT("BRUNO (davanti): Condensa. Allora proviamola su strada. Se c'è qualcosa, si sentirà.") }, { 1.2f, TEXT("ELIA: No. No, non su strada.") } });
+	}
+}
+
+void AAbitacoloGameMode::AggiornaFine(float Delta)
+{
+	if (TempoFine < 0.f) { return; }
+	const float Prima = TempoFine;
+	TempoFine += Delta;
+	if (Prima < 10.f && TempoFine >= 10.f)
+	{
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("avviamento"), Radio + FVector(0.f, 900.f, -200.f), 1.f, 0.f); S->Ciclo(TEXT("ciclo_motore"), 0.45f); }
+		Elia()->Scossa(0.8f);
+	}
+	if (TempoFine > 10.f && Volante) { Volante->SetActorLocation(FVector(1400.f, 1120.f, -180.f + 1.5f * FMath::Sin(55.f * TempoFine))); }
+	if (TempoFine > 11.f && !bUscita)
+	{
+		bUscita = true;
+		if (Sponda) { Sponda->Destroy(); Sponda = nullptr; }
+		Pezzo(TEXT("varco_gomma"), Uscita, 90.f);
+		Chiarore(Uscita + FVector(0.f, -180.f, 90.f), Quadro, 14.f, 520.f);
+		Obiettivo = TEXT("Giù, verso la leva del cambio");
+		Consiglia(TEXT("Salta giù dal cruscotto, davanti alla radio"), 9.f);
+		Varco(Uscita, FVector::RightVector, TEXT("/Game/Mappe/d1_cambio"));
+	}
+}
+
+void AAbitacoloGameMode::Tick(float DeltaSeconds)
+{
+	Super::Tick(DeltaSeconds);
+	if (Torce.Num() < 2 || !Elia()) { return; }
+	AggiornaRiparazioni(DeltaSeconds);
+	EffettiRiparazioni(DeltaSeconds, false);
+	SuoniRiparazioni(DeltaSeconds);
+	AggiornaTorce(DeltaSeconds);
+	AggiornaGiganti(DeltaSeconds);
+	AggiornaScritta(DeltaSeconds);
+	AggiornaFine(DeltaSeconds);
+}
