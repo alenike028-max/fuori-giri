@@ -79,8 +79,8 @@ void ARaffreddamentoGameMode::Costruisci()
 	}
 	Pezzo(TEXT("raffr_ripiano"), FVector(2620.f, 270.f, 215.f));
 	Solido(FVector(2620.f, 270.f, 190.f), FVector(330.f, 250.f, 50.f));
-	Pezzo(TEXT("raffr_ripiano"), FVector(3060.f, -270.f, 400.f), 180.f);
-	Solido(FVector(3060.f, -270.f, 375.f), FVector(330.f, 250.f, 50.f));
+	Pezzo(TEXT("raffr_ripiano"), FVector(2980.f, -270.f, 340.f), 180.f);
+	Solido(FVector(2980.f, -270.f, 315.f), FVector(330.f, 250.f, 50.f));
 	Forma(Cubo, FVector((FineCorridoio + InizioVasca) / 2.f, 0.f, Gradino / 2.f), FVector(InizioVasca - FineCorridoio, 1400.f, Gradino), FLinearColor(0.09f, 0.09f, 0.09f));
 	Forma(Cubo, FVector((FineCorridoio + InizioVasca) / 2.f, 0.f, 1130.f), FVector(InizioVasca - FineCorridoio, 1400.f, 470.f), FLinearColor(0.09f, 0.09f, 0.09f));
 	for (const float Lato : { -1.f, 1.f }) { Forma(Cubo, FVector((FineCorridoio + InizioVasca) / 2.f, Lato * 560.f, 680.f), FVector(InizioVasca - FineCorridoio, 330.f, 460.f), FLinearColor(0.09f, 0.09f, 0.09f)); }
@@ -116,9 +116,9 @@ void ARaffreddamentoGameMode::Costruisci()
 	Piattello = Pezzo(TEXT("raffr_piattello"), FVector(FineTubo + 60.f, 0.f, AsseTubo));
 	Solido(FVector(FineTubo + 90.f, 0.f, 370.f), FVector(40.f, 800.f, 800.f));
 
-	Punto(FVector(1500.f, -372.f, 150.f), FVector::RightVector, 2.6f, TEXT("premi la guarnizione sul tappo"), true);
-	Punto(FVector(3060.f, -372.f, 512.f), FVector::RightVector, 3.f, TEXT("stringi la fascetta"), true);
-	Punto(FVector(5700.f, 652.f, 140.f), -FVector::RightVector, 2.8f, TEXT("chiudi la crepa"), true);
+	Punto(FVector(1500.f, -366.f, 126.f), FVector::RightVector, 2.6f, TEXT("premi la guarnizione sul tappo"), true);
+	Punto(FVector(2980.f, -372.f, 452.f), FVector::RightVector, 3.f, TEXT("stringi la fascetta"), true);
+	Punto(FVector(5700.f, 646.f, 126.f), -FVector::RightVector, 2.8f, TEXT("chiudi la crepa"), true);
 	for (int32 i = 0; i < 3; ++i)
 	{
 		AStaticMeshActor* A = Pezzo(i == 1 ? TEXT("sala_guasto") : TEXT("raffr_tappo"), Punti[i], i == 2 ? 90.f : -90.f);
@@ -203,7 +203,7 @@ void ARaffreddamentoGameMode::AggiornaAcqua(float Delta)
 	const float T = FMath::Fmod(TempoPompa, GiroPompa) - (GiroPompa - DuraOnda);
 	const bool bOnda = T > 0.f && Qui.X < FineCorridoio;
 	const bool bRiparo = (Qui.X < 1050.f && Qui.X > 640.f && Qui.Y > 130.f) || (Qui.X < 2150.f && Qui.X > 1740.f && Qui.Y < -130.f);
-	float Voluta = bOnda && !bRiparo ? -FMath::Sin(PI * T / DuraOnda) * (Qui.Z > 290.f ? 0.2f : 1.f) : 0.f; // sui ripiani, vicino al soffitto, la corrente passa sotto
+	float Voluta = bOnda && !bRiparo ? -FMath::Sin(PI * T / DuraOnda) * (Qui.Z > 270.f ? 0.12f : 1.f) : 0.f; // sui ripiani, vicino al soffitto, la corrente passa sotto
 	if (T > -0.9f && T - Delta <= -0.9f && Qui.X < FineCorridoio) { if (S) { S->Suona(TEXT("colpo_pistone"), Qui + FVector(900.f, 0.f, 200.f), 0.5f, 0.05f, 0.5f); } Lui->Scossa(0.2f); }
 	// Aperto il termostato, tutto scorre verso il radiatore.
 	const float Aperto = FMath::SmoothStep(18.f, 21.f, TempoCaldo);

@@ -172,3 +172,20 @@ salva("respiro", stanza(x, .5, .12, 3500), .6)
 s = 1.3; t = tempo(s); g = np.clip(t / .18, 0, 1) ** 2 * np.exp(-np.clip(t - .2, 0, None) * 3.2)
 x = rumore(s, banda(340, .9)) * g + .55 * rumore(s, banda(1100, .7)) * g ** 2 + .5 * np.sin(2 * np.pi * (60 * t + 34 * t ** 2)) * g
 salva("soffio", stanza(x, .6, .16, 3000), .7)
+
+# La notte: pioggia sull'asfalto, il telefono che squilla, il clacson, le gomme che stridono. ----------
+s = 6.0; n = int(s * F); x = .7 * rumore(s, banda(3800, 1.3)) + .5 * rumore(s, banda(900, .9))
+for k in range(420): i = np.random.randint(0, n - 900); l = np.random.randint(200, 800); f = np.random.uniform(1400, 5200); u = np.arange(l) / F; x[i:i + l] += np.random.uniform(.2, .9) * np.sin(2 * np.pi * f * u) * np.exp(-u * 190)
+g = int(.5 * F); w = np.linspace(0, 1, g); y = x[:-g].copy(); y[:g] = y[:g] * w + x[-g:] * (1 - w); salva("ciclo_pioggia", y, .5)
+s = 1.1; t = tempo(s); x = (np.sin(2 * np.pi * 1180 * t) + .7 * np.sin(2 * np.pi * 1490 * t) + .3 * np.sin(2 * np.pi * 2960 * t)) * (.55 + .45 * np.sign(np.sin(2 * np.pi * 21 * t))) * np.minimum(1, t / .01) * np.minimum(1, np.maximum(0, (.95 - t) / .12)); salva("squillo", stanza(x, .7, .2, 3500), .5)
+s = 1.0; t = tempo(s); x = sum(np.sign(np.sin(2 * np.pi * f * t)) * .4 + np.sin(2 * np.pi * f * t) for f in (392, 494)) * np.minimum(1, t / .03) * np.minimum(1, np.maximum(0, (.85 - t) / .2)); salva("clacson", stanza(x, .9, .35, 1800), .55)
+s = 1.8; t = tempo(s); f = 820 - 170 * t + 24 * np.sin(2 * np.pi * 13 * t); p_ = 2 * np.pi * np.cumsum(f) / F; x = (np.sin(p_) + .5 * np.sin(2.02 * p_) + .5 * rumore(s, banda(1500, .6))) * np.minimum(1, t / .08) * np.maximum(0, 1 - t / 1.75) ** .7; salva("stridio", stanza(x, .9, .3, 2600), .55)
+# Radio: il basso che spinge il cono, il tic del tempo, cinque note di un piano elettrico, la manopola che cerca. ----------
+s = .9; t = tempo(s); x = np.sin(2 * np.pi * (44 * t + 2.6 * (1 - np.exp(-t * 26)))) * np.exp(-t * 6.5) + .25 * rumore(s, banda(1800, .8)) * urto(s, .001, .010)
+salva("basso", stanza(x, .4, .10, 900), .9)
+x = rumore(.12, banda(7600, .5)) * urto(.12, .001, .018); salva("tic", stanza(x, .2, .10, 6000), .35)
+for i, f in enumerate((220.0, 261.63, 329.63, 392.0, 440.0), 1):
+    s = 1.6; t = tempo(s); x = sum(a * np.sin(2 * np.pi * f * k * t + 1.4 * np.exp(-t * 5) * np.sin(2 * np.pi * f * k * t)) * np.exp(-t * c) for k, a, c in ((1, 1, 2.2), (2, .28, 3.4), (4, .10, 7.0)))
+    salva(f"nota_{i}", stanza(x * np.minimum(1, t / .004) * (1 + .10 * np.sin(2 * np.pi * 4.6 * t)), .9, .30, 2600), .5)
+s = 2.6; t = tempo(s); f = 900 + 700 * np.sin(2 * np.pi * .55 * t) + 500 * np.sin(2 * np.pi * 1.7 * t); g = np.sin(np.pi * t / s) ** .6
+salva("sintonia", (.55 * rumore(s, banda(2300, 1.0)) * (.6 + .4 * np.sin(2 * np.pi * 7 * t)) + .30 * np.sin(2 * np.pi * np.cumsum(f) / F) * (np.sin(2 * np.pi * .9 * t) > -.2)) * g, .6)

@@ -1,0 +1,31 @@
+{
+ "nome": "Radio",
+ "nebbia": 0.03,
+ "tinta": [
+  0.42,
+  0.55,
+  0.72
+ ],
+ "zone": [
+  [
+   -28.6,
+   -16,
+   28.6,
+   16,
+   0,
+   0,
+   "x"
+  ]
+ ],
+ "blocchi": [],
+ "dinamici": {},
+ "porte": [],
+ "inizio": [],
+ "guasti": [],
+ "viti": [],
+ "pompa": [],
+ "uscita": [],
+ "battito": [],
+ "ricordi": [],
+ "luci": []
+}

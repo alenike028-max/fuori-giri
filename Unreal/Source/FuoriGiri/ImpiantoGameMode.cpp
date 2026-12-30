@@ -139,10 +139,10 @@ void AImpiantoGameMode::Costruisci()
 	};
 	Strada(Inizio(1) + 200.f, 0, 1.f); Strada(Inizio(1) + 620.f, 1, -1.f);
 	Strada(Inizio(2) + 190.f, 1, 1.f); Strada(Inizio(2) + 620.f, 0, -1.f);
-	Strada(Inizio(3) + 180.f, 0, -1.f); Strada(Inizio(3) + 560.f, 1, 1.f); Strada(Inizio(3) + 700.f, 1, -1.f);
+	Strada(Inizio(3) + 180.f, 0, -1.f); Strada(Inizio(3) + 620.f, 1, 1.f);
 
 	// I guasti: un morsetto allentato, un fusibile da spingere in sede, una guaina bruciata.
-	const FVector G0(Inizio(1) + 400.f, 720.f, 120.f), G1(Inizio(2) + 400.f, -700.f, 128.f), G2(Inizio(3) + 380.f, 690.f, 116.f);
+	const FVector G0(Inizio(1) + 400.f, 720.f, 120.f), G1(Inizio(2) + 400.f, -700.f, 124.f), G2(Inizio(3) + 380.f, 690.f, 116.f);
 	Schiera(TEXT("imp_chip"), FTransform(FRotator(90.f, 0.f, 90.f), G0 + FVector(0.f, 110.f, 130.f)));
 	Pezzo(TEXT("sala_guasto"), G0, 90.f);
 	Punto(G0, -FVector::RightVector, 3.f, TEXT("stringi il morsetto"), true);
@@ -294,7 +294,7 @@ void AImpiantoGameMode::AggiornaBruno(float Delta)
 	const float Apre = FMath::SmoothStep(0.8f, 3.2f, TempoBruno);
 	if (const TObjectPtr<UInstancedStaticMeshComponent>* Su = Schiere.Find(TEXT("imp_coperchio"))) { if (*Su) { (*Su)->SetWorldLocation(FVector(-900.f * Apre, 4200.f * Apre, 500.f * Apre)); } }
 	const bool bVia = Riparati >= 3 || bSpento;
-	if (Giorno) { Giorno->SpotLightComponent->SetIntensity(700.f * Apre * (bSpento ? 0.f : 1.f)); }
+	if (Giorno) { Giorno->SpotLightComponent->SetIntensity(1700.f * Apre * (bSpento ? 0.f : 1.f)); }
 	if (!Bruno) { return; }
 
 	// Nove secondi: tasta, afferra, sfila, guarda, rimette.

@@ -35,7 +35,7 @@ namespace
 	constexpr float LungaChiave = 26.7f; // dal pugno al centro del dado: Strumenti/crea_sala.py
 	// Per ogni gesto: il file, quanto sta lontano il punto dal corpo, se si ripete. Come in Strumenti/crea_gesti.py.
 	struct FGesto { const TCHAR* Nome; float Distanza; bool bCiclo; };
-	const FGesto TuttiGesti[] = { { TEXT(""), 60.f, false }, { TEXT("Ripara"), 47.f, true }, { TEXT("Preme"), 50.f, false }, { TEXT("Tocca"), 56.f, false }, { TEXT("Aggrappa"), 45.f, false }, { TEXT("Strappa"), 50.f, true }, { TEXT("Spinge"), 50.f, false } };
+	const FGesto TuttiGesti[] = { { TEXT(""), 60.f, false }, { TEXT("Ripara"), 47.f, true }, { TEXT("Preme"), 50.f, false }, { TEXT("Tocca"), 56.f, false }, { TEXT("Aggrappa"), 45.f, false }, { TEXT("Strappa"), 50.f, true }, { TEXT("Spinge"), 56.f, false } };
 }
 
 AEliaCharacter::AEliaCharacter()
@@ -450,7 +450,9 @@ void AEliaCharacter::Sguardo(float Delta)
 	const float Deriva = 0.35f * FMath::PerlinNoise1D(L + 40.f) + 0.3f * Ampiezza * FMath::Cos(Passeggio);
 	const float Rollio = Inclina + Piega + 0.55f * Ampiezza * FMath::Sin(Passeggio) + 0.4f * FMath::PerlinNoise1D(L + 80.f);
 	Camera->SetFieldOfView(Campo);
-	Camera->SetRelativeLocation(FVector(AvantiOcchi, FMath::Sin(Passeggio) * 1.6f * Ampiezza + 30.f * Sdraiato, AltezzaOcchi - FMath::Abs(FMath::Sin(Passeggio)) * 2.8f * Ampiezza - Molla + 0.9f * Respiro - 125.f * Sdraiato));
+	// Guardando in giu la testa si sporge: altrimenti si vedrebbe dentro il colletto.
+	const float Sporge = 20.f * FMath::SmoothStep(15.f, 60.f, -static_cast<float>(FRotator::NormalizeAxis(Mira.Pitch)));
+	Camera->SetRelativeLocation(FVector(AvantiOcchi + Sporge, FMath::Sin(Passeggio) * 1.6f * Ampiezza + 30.f * Sdraiato, AltezzaOcchi - FMath::Abs(FMath::Sin(Passeggio)) * 2.8f * Ampiezza - Molla + 0.9f * Respiro - 125.f * Sdraiato));
 	Camera->SetWorldRotation(FRotator(FMath::Clamp(FRotator::NormalizeAxis(Mira.Pitch) + Beccheggio, -89.f, 89.f) + FMath::PerlinNoise1D(T) * 4.f * Trema + 14.f * Sdraiato, Mira.Yaw + Deriva + FMath::PerlinNoise1D(T + 40.f) * 4.f * Trema, Rollio + FMath::PerlinNoise1D(T + 80.f) * 5.f * Trema + 62.f * Sdraiato));
 }
 

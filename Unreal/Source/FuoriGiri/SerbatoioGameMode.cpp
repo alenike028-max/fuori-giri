@@ -115,8 +115,8 @@ void ASerbatoioGameMode::Costruisci()
 	Punto(FVector(3150.f, -330.f, 112.f), -FVector::ForwardVector, 2.8f, TEXT("strappa lo sporco dal filtro"), true);
 	Pezzo(TEXT("serb_perno"), FVector(3300.f, -Meta + 45.f, 180.f));
 	Punto(FVector(3300.f, -Meta + 95.f, 230.f), FVector::RightVector, 3.f, TEXT("stringi il perno del galleggiante"), true);
-	if (AStaticMeshActor* Perdita = Pezzo(TEXT("raffr_tappo"), FVector(2380.f, Meta - 20.f, 170.f))) { Perdita->SetActorRotation(FRotationMatrix::MakeFromZ(-FVector::RightVector).Rotator()); }
-	Punto(FVector(2380.f, Meta - 40.f, 170.f), -FVector::RightVector, 2.6f, TEXT("premi la guarnizione"), true);
+	if (AStaticMeshActor* Perdita = Pezzo(TEXT("raffr_tappo"), FVector(2380.f, Meta - 20.f, 128.f))) { Perdita->SetActorRotation(FRotationMatrix::MakeFromZ(-FVector::RightVector).Rotator()); }
+	Punto(FVector(2380.f, Meta - 44.f, 128.f), -FVector::RightVector, 2.6f, TEXT("premi la guarnizione"), true);
 
 	for (const TObjectPtr<APointLight>& G : Guasti) { if (G) { G->PointLightComponent->SetIntensity(1.2f); G->PointLightComponent->SetAttenuationRadius(260.f); } } // qui si trovano a orecchio
 	// Nessuna luce accesa: solo l'alone di chi ascolta, gli echi e, alla fine, il giorno.

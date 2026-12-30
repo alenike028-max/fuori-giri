@@ -289,8 +289,8 @@ void AVentolaGameMode::AggiornaSara(float Delta)
 	const bool bGuarda = Giro > 4.5f && Entra > 0.95f, bLoVede = bGuarda && Qui.Z > Mensole[2].Quota && Qui.Z < 3400.f && !Lui->InTrasporto();
 	const FVector Carta = Striscia ? Striscia->GetActorLocation() - FVector(0.f, 0.f, 200.f) : FVector::ZeroVector;
 	Sara->Osserva(bGuarda ? Lui->Occhi() : Carta, bGuarda);
-	// Chi si muove viene notato; chi resta fermo sembra una foglia impigliata.
-	if (!bFine) { Visto = bLoVede && Lui->GetVelocity().Size() > 90.f ? Visto + Delta : FMath::Max(0.f, Visto - 1.5f * Delta); }
+	// Chi cammina viene notato; chi resta fermo, o vola nella corrente, sembra una foglia.
+	if (!bFine) { Visto = bLoVede && Lui->GetCharacterMovement()->IsMovingOnGround() && Lui->GetVelocity().Size() > 90.f ? Visto + Delta : FMath::Max(0.f, Visto - 1.5f * Delta); }
 	const bool bPrende = !bFine && Visto > 1.1f;
 	if (bPrende && Visto - Delta <= 1.1f) { Di(TEXT("SARA (davanti): Ecco, là. Si muove!"), 2.f); if (S) { S->Suona(TEXT("soffio"), Qui + FVector(0.f, 0.f, 500.f), 0.6f, 0.05f, 0.7f); } }
 	const float Tende = bPrende ? FMath::SmoothStep(1.1f, 2.3f, Visto) : 0.f;
