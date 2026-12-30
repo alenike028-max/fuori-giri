@@ -6,7 +6,7 @@ $qui = $PSScriptRoot; $lavoro = Join-Path $qui '..\..\Saved\Installer'; New-Item
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 Copy-Item "$qui\LEGGIMI.txt" $Gioco -Force
 Remove-Item "$Gioco\Manifest_*.txt" -ErrorAction SilentlyContinue  # elenchi di Unreal, inutili a chi gioca
-& "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize "/out:$lavoro\base.exe" "/win32icon:$qui\..\..\Build\Windows\Application.ico" `
+& "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize "/out:$lavoro\base.exe" "/win32icon:$qui\..\..\Build\Windows\Application.ico" "/resource:$qui\sfondo.jpg,sfondo.jpg" `
   /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.CSharp.dll /r:System.Core.dll "$qui\Installer.cs"
 if ($LASTEXITCODE) { throw 'Installer non compilato' }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
