@@ -4,9 +4,12 @@ param([string]$Gioco, [string]$Uscita)
 $ErrorActionPreference = 'Stop'
 $qui = $PSScriptRoot; $lavoro = Join-Path $qui '..\..\Saved\Installer'; New-Item -ItemType Directory -Force $lavoro | Out-Null
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
+# Icona scelta dal proprietario, se c'e: sta fuori da Git finche non se ne conosce la licenza.
+$icona = "$qui\..\..\Build\Windows\Application.ico"; $scelta = "$qui\..\..\Saved\icona\gioco.ico"
+if (Test-Path $scelta) { $icona = $scelta; Get-ChildItem $Gioco -Recurse -Filter "FuoriGiri*.exe" | ForEach-Object { & "$qui\cambia_icona.ps1" $_.FullName $icona } }
 Copy-Item "$qui\LEGGIMI.txt" $Gioco -Force
 Remove-Item "$Gioco\Manifest_*.txt" -ErrorAction SilentlyContinue  # elenchi di Unreal, inutili a chi gioca
-& "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize "/out:$lavoro\base.exe" "/win32icon:$qui\..\..\Build\Windows\Application.ico" "/resource:$qui\sfondo.jpg,sfondo.jpg" `
+& "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize "/out:$lavoro\base.exe" "/win32icon:$icona" "/resource:$qui\sfondo.jpg,sfondo.jpg" `
   /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:Microsoft.CSharp.dll /r:System.Core.dll "$qui\Installer.cs"
 if ($LASTEXITCODE) { throw 'Installer non compilato' }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
