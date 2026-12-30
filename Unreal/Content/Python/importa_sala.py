@@ -34,10 +34,33 @@ MOTORE = {
     "pietra": ("fusa", (.30, .25, .20), .75, .98, .0, .4, .0, 90),
     "foglia": ("fibrosa", (.33, .16, .055), .55, .85, .0, .5, .0, 120),
 }
+# Superfici fotografate (Strumenti/prepara_superfici.py): superficie, tinta, ruvido minimo e massimo, sporco, usura, centimetri, vernice che salta.
+# L'alluminio e la carta del filtro restano quelli dell'aspirazione, che al proprietario piacciono (30/12/2026).
+FOTO = {
+    "metallo": ("foto_graffiato", (.56, .57, .59), .20, .50, .16, .7, 130, 0),
+    "acciaio": ("foto_spazzolato", (.52, .53, .55), .22, .46, .18, .8, 150, 0),
+    "ghisa": ("foto_ghisa", (.20, .195, .19), .34, .74, .22, .9, 170, 0),
+    "ottone": ("foto_ottone", (.78, .54, .25), .16, .42, .12, .7, 160, 0),
+    "rame": ("foto_ottone", (.78, .40, .27), .16, .44, .18, .7, 140, 0),
+    "scuro": ("foto_polvere", (.036, .037, .040), .42, .70, .14, .5, 110, 0),
+    "verniciato": ("foto_polvere", (.050, .056, .062), .34, .62, .16, .7, 140, 0),
+    "plastica": ("foto_plastica", (.030, .031, .034), .28, .66, .16, .35, 150, 0),
+    "nylon": ("foto_plastica", (.040, .041, .045), .24, .56, .14, .4, 120, 0),
+    "gomma": ("foto_gomma", (.030, .030, .032), .52, .86, .22, .15, 130, 0),
+    "bianco": ("foto_plastica", (.78, .76, .70), .14, .42, .12, .0, 170, 0),
+    "azzurro": ("foto_vernice", (.018, .11, .34), .14, .46, .14, .5, 330, 1),
+    "rosso": ("foto_vernice", (.40, .022, .014), .14, .46, .14, .5, 330, 1),
+    "tela": ("foto_stoffa", (.50, .45, .36), .80, .98, .15, .0, 45, 0),
+    "legno": ("foto_legno", (.36, .215, .115), .34, .72, .22, .3, 420, 0),
+    "pelle": ("foto_pelle", (.034, .034, .037), .36, .60, .10, .2, 95, 0),
+    "foglio": ("foto_foglio", (.80, .77, .69), .60, .90, .12, .0, 240, 0),
+}
+for k, (sup, tinta, r0, r1, sporco, usura, passo, salta) in FOTO.items():
+    MOTORE[k] = (sup, tinta, r0, r1, MOTORE[k][4] if k in MOTORE else 0.0, sporco, usura, passo)
 # Quello che si guarda a mezzo metro vuole una grana piu fine.
 for k in ("metallo", "ottone", "rame", "alluminio", "acciaio", "ghisa", "gomma", "plastica"):
     MOTORE[k + "_fine"] = MOTORE[k][:-1] + (38,)
-FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco", "abit")
+FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco", "abit", "cambio")
 SPECIALI = {("sala_parete", "metallo"): "canna", ("sala_pistone", "metallo"): "pistone"}
 SPECIALI.update({(pezzo, k): k + "_fine" for pezzo in ("sala_chiave", "sala_guasto", "sala_candela", "sala_tubo") for k in ("metallo", "ottone", "rame")})
 
@@ -111,9 +134,11 @@ BASE = """
 float nuv = Sporco.r, cola = Sporco.g;
 float s = saturate((nuv * 0.65 + cola * 0.35 + Usura.g * 0.6 + (1.0 - Masc.r) * 0.8 - 0.42) * 1.9) * QuantoSporco;
 float u = saturate((Usura.r * 1.5 + nuv - 0.85) * 3.0) * QuantaUsura * saturate(Usura.r * 6.0);
-float3 c = Tinta * lerp(0.72, 1.18, Masc.b) * lerp(0.55, 1.0, Masc.r);
+float salta = Masc.b * Schegge;
+float3 c = lerp(Tinta * lerp(0.72, 1.18, Masc.b), Tinta * Foto * 2.5, QuantaFoto) * lerp(0.55, 1.0, Masc.r);
+c = lerp(c, float3(0.50, 0.50, 0.51), salta);
 c = lerp(c, c * float3(0.34, 0.27, 0.20) + float3(0.010, 0.007, 0.004), s);
-float metallo = Metallo * (1.0 - 0.75 * s);
+float metallo = lerp(Metallo, 1.0, salta) * (1.0 - 0.75 * s);
 c = lerp(c, Metallo > 0.5 ? saturate(Tinta * 1.35 + 0.05) : saturate(Tinta * 2.2 + 0.03), u);
 float r = lerp(RuvidoMin, RuvidoMax, Masc.g);
 r = lerp(r, 0.86, s * 0.85); r = lerp(r, RuvidoMin * 0.9, u);
@@ -148,15 +173,16 @@ def motore(nome):
     ma = nodo(m, TS, -1300, -100, parameter_name="Maschere", texture=maschere, sampler_type=ST.SAMPLERTYPE_MASKS); lega(k, "", ma, "UVs")
     sp = nodo(m, TS, -1300, 150, parameter_name="Macchie", texture=sporco, sampler_type=ST.SAMPLERTYPE_MASKS); lega(k3, "", sp, "UVs")
     vc = nodo(m, unreal.MaterialExpressionVertexColor, -1300, 400)
-    ing = {"Masc": (ma, "RGB"), "Sporco": (sp, "RGB"), "Usura": (vc, ""), "Tinta": (colore(m, "Tinta", (.5, .5, .5), 600), "")}
-    for i, (nome_, v) in enumerate((("RuvidoMin", .3), ("RuvidoMax", .6), ("Metallo", 1.0), ("QuantoSporco", .4), ("QuantaUsura", .5))):
+    foto = nodo(m, TS, -1300, 900, parameter_name="Foto", texture=ia.superficie("foto_graffiato")[2], sampler_type=ST.SAMPLERTYPE_COLOR); lega(k, "", foto, "UVs")
+    ing = {"Foto": (foto, "RGB"), "Masc": (ma, "RGB"), "Sporco": (sp, "RGB"), "Usura": (vc, ""), "Tinta": (colore(m, "Tinta", (.5, .5, .5), 600), "")}
+    for i, (nome_, v) in enumerate((("RuvidoMin", .3), ("RuvidoMax", .6), ("Metallo", 1.0), ("QuantoSporco", .4), ("QuantaUsura", .5), ("QuantaFoto", 0.0), ("Schegge", 0.0))):
         ing[nome_] = (numero(m, nome_, v, 750 + 110 * i), "")
     F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
     esce(misto(m, -500, 0, "return c;", F3, ing), "", P.MP_BASE_COLOR)
     esce(misto(m, -500, 250, "return r;", F1, ing), "", P.MP_ROUGHNESS)
     esce(misto(m, -500, 500, "return metallo;", F1, ing), "", P.MP_METALLIC)
     # Calore, da 0 a 1: il metallo si accende, rosso cupo e poi arancio. Lo muove il gioco (turbina, freni, scarico).
-    caldo = {**ing, "Calore": (numero(m, "Calore", 0.0, 1500), "")}
+    caldo = {**ing, "Calore": (numero(m, "Calore", 0.0, 1650), "")}
     esce(misto(m, -500, 750, "float k = saturate(Calore) * lerp(0.6, 1.1, Masc.b) * lerp(1.0, 0.7, s); return float3(1.0, 0.05, 0.004) * k * k * 9.0 + float3(1.0, 0.42, 0.08) * pow(k, 5.0) * 20.0;", F3, caldo), "", P.MP_EMISSIVE_COLOR)
     esce(ma, "R", P.MP_AMBIENT_OCCLUSION)
     e = nodo(m, unreal.MaterialExpressionCustom, -500, -450, code="return normalize(float3(0.6 * A.xy + 0.4 * B.xy, 1.0));", output_type=F3, description="Rilievo")
@@ -355,11 +381,13 @@ def materiali():
         p = f"{CARTELLA}/MI_{nome}"
         i = unreal.load_asset(p) if ia.EAL.does_asset_exist(p) else ia.AT.create_asset(f"MI_{nome}", CARTELLA, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
         MEL.set_material_instance_parent(i, unreal.load_asset(base + "M_sala_motore"))
-        rilievo, maschere = ia.superficie(sup)
+        rilievo, maschere, *colore_ = ia.superficie(sup)
+        if colore_:
+            MEL.set_material_instance_texture_parameter_value(i, "Foto", colore_[0])
         MEL.set_material_instance_texture_parameter_value(i, "Rilievo", rilievo)
         MEL.set_material_instance_texture_parameter_value(i, "Maschere", maschere)
         MEL.set_material_instance_vector_parameter_value(i, "Tinta", unreal.LinearColor(*tinta, 1))
-        for k, v in {"RuvidoMin": r0, "RuvidoMax": r1, "Metallo": met, "QuantoSporco": sporco, "QuantaUsura": usura, "Passo": passo}.items():
+        for k, v in {"RuvidoMin": r0, "RuvidoMax": r1, "Metallo": met, "QuantoSporco": sporco, "QuantaUsura": usura, "Passo": passo, "QuantaFoto": 1.0 if colore_ else 0.0, "Schegge": 1.0 if sup == "foto_vernice" else 0.0}.items():
             MEL.set_material_instance_scalar_parameter_value(i, k, v)
         ia.EAL.save_loaded_asset(i)
         fatti[nome] = i
@@ -389,7 +417,8 @@ def modelli(mat):
         for i, s in enumerate(m.get_editor_property("static_materials")):
             slot = str(s.get_editor_property("imported_material_slot_name")).split(".")[0]
             if slot.startswith("elia_"):  # l'Elia di allora porta la pelle e i vestiti di importa_ambienti.py
-                m.set_material(i, unreal.load_asset(f"/Game/Motore/Materiali/M_vero_{slot}"))
+                grande = "/Game/Motore/Giganti/MI_elia_pelle_grande"
+                m.set_material(i, unreal.load_asset(grande if slot == "elia_pelle" and ia.EAL.does_asset_exist(grande) else f"/Game/Motore/Materiali/M_vero_{slot}"))
                 continue
             m.set_material(i, mat[SPECIALI.get((nome, slot), slot)])
         ia.EAL.save_loaded_asset(m)

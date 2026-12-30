@@ -161,12 +161,12 @@ def imposta(o, **valori):
 def superficie(nome):
     """Le immagini di una superficie, con le impostazioni giuste per rilievo e maschere."""
     fatte = []
-    for tipo, uso in (("rilievo", unreal.TextureCompressionSettings.TC_NORMALMAP), ("maschere", unreal.TextureCompressionSettings.TC_MASKS)):
+    for tipo, uso in (("rilievo", unreal.TextureCompressionSettings.TC_NORMALMAP), ("maschere", unreal.TextureCompressionSettings.TC_MASKS)) + ((("colore", unreal.TextureCompressionSettings.TC_DEFAULT),) if nome.startswith("foto_") else ()):
         file = nome if nome == "sporco" else f"{nome}_{tipo}"
         t = importa(os.path.join(MODELLI, "superfici", file + ".jpg"), "/Game/Motore/Texture", "T_sup_" + file)
         uso = unreal.TextureCompressionSettings.TC_MASKS if nome == "sporco" else uso
-        if t.get_editor_property("compression_settings") != uso or t.get_editor_property("srgb"):
-            imposta(t, srgb=False, compression_settings=uso)
+        if t.get_editor_property("compression_settings") != uso or t.get_editor_property("srgb") != (tipo == "colore"):
+            imposta(t, srgb=tipo == "colore", compression_settings=uso)
             EAL.save_loaded_asset(t)
         fatte.append(t)
     return fatte
@@ -276,7 +276,7 @@ def metti(modello, etichetta, pos, giro=0, scala=1, cofano=0):
 
 
 # I capitoli costruiti dal gioco: codice della mappa e nome della classe.
-DAL_CODICE = {"a2": "Aspirazione", "a3": "Cilindro", "c1": "Testata", "e1": "Turbina", "a4": "Coppa", "a5": "Raffreddamento", "d3": "Ventola", "c2": "Serbatoio", "a6": "Impianto", "f1": "Radio", "a9": "Notte", "d4": "Banco", "c4": "Abitacolo"}
+DAL_CODICE = {"a2": "Aspirazione", "a3": "Cilindro", "c1": "Testata", "e1": "Turbina", "a4": "Coppa", "a5": "Raffreddamento", "d3": "Ventola", "c2": "Serbatoio", "a6": "Impianto", "f1": "Radio", "a9": "Notte", "d4": "Banco", "c4": "Abitacolo", "d1": "Cambio"}
 
 
 def crea_mappa(codice, d, pezzi, modelli, veri):

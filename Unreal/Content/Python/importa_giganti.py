@@ -89,6 +89,32 @@ def occhi(chi):
     ia.finisci(m)
 
 
+def stoffa(chi):
+    """I vestiti: sotto il colore c'e la trama vera della tela, un filo alla volta, e la peluria che schiarisce i bordi."""
+    m = ia.nuovo_materiale(f"vero_{chi}_vesti")
+    ia.imposta(m, two_sided=True, used_with_skeletal_mesh=True)
+    rilievo, maschere, foto = ia.superficie("foto_stoffa")
+    TS, ST = unreal.MaterialExpressionTextureSample, unreal.MaterialSamplerType
+    F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    uv = nodo(m, unreal.MaterialExpressionTextureCoordinate, -1400, 0)
+    fitto = nodo(m, unreal.MaterialExpressionMultiply, -1200, 200, const_b=16.0); lega(uv, "", fitto, "A")
+    c = nodo(m, TS, -1000, -300, texture=unreal.load_asset(f"/Game/Motore/Texture/T_vero_{chi}_vesti_colore"))
+    g = nodo(m, TS, -1000, 0, texture=unreal.load_asset(f"/Game/Motore/Texture/T_vero_{chi}_vesti_normale"), sampler_type=ST.SAMPLERTYPE_NORMAL)
+    f = nodo(m, TS, -1000, 300, texture=foto, sampler_type=ST.SAMPLERTYPE_COLOR); lega(fitto, "", f, "UVs")
+    n = nodo(m, TS, -1000, 600, texture=rilievo, sampler_type=ST.SAMPLERTYPE_NORMAL); lega(fitto, "", n, "UVs")
+    k = nodo(m, TS, -1000, 900, texture=maschere, sampler_type=ST.SAMPLERTYPE_MASKS); lega(fitto, "", k, "UVs")
+    fr = nodo(m, unreal.MaterialExpressionFresnel, -1000, 1200)
+    MEL.connect_material_property(custom(m, -200, "float3 t = C * lerp(1.0.xxx, dot(F, 0.333).xxx * 2.5, 0.75) * lerp(0.70, 1.0, K.r); return t * (1.0 + 0.55 * B);", F3, C=(c, "RGB"), F=(f, "RGB"), K=(k, "RGB"), B=(fr, "")), "", P.MP_BASE_COLOR)
+    MEL.connect_material_property(custom(m, 100, "return normalize(float3(G.xy * 1.15 + N.xy * 0.75, 1.0));", F3, G=(g, "RGB"), N=(n, "RGB")), "", P.MP_NORMAL)
+    MEL.connect_material_property(custom(m, 400, "return lerp(0.74, 0.96, K.g);", F1, K=(k, "RGB")), "", P.MP_ROUGHNESS)
+    ia.costante(m, .22, P.MP_SPECULAR, 600)
+    ia.finisci(m)
+
+
+# L'Elia di allora, seduto al banco: stessa cura dei giganti, ma il corpo arriva con i pezzi della sala.
+for cosa in (pelle, occhi, stoffa):
+    cosa("elia")
+
 for chi in ("bruno", "sara"):
     o = unreal.FbxImportUI()
     for k, v in dict(import_mesh=True, import_as_skeletal=True, import_materials=False, import_textures=False, import_animations=False,
@@ -109,6 +135,7 @@ for chi in ("bruno", "sara"):
     ia.EAL.save_loaded_asset(m)
     pelle(chi)
     occhi(chi)
+    stoffa(chi)
     for cosa in ("capelli", "ciglia", "ciglia2"):
         peli(chi, cosa)
     b = m.get_bounds()

@@ -30,6 +30,7 @@ Il gioco si apre in una finestra sua, usando Microsoft Edge (già presente in Wi
 | Sala del cilindro e suoni (`Unreal/Strumenti/crea_sala.py`, `crea_suoni.py`) | Originali del progetto | - |
 | Personaggi (ritoccati con `Unreal/Strumenti/crea_elia.py` e `crea_giganti.py`) | MakeHuman | CC0 |
 | Attrezzi, arredi, materiali | Poly Haven | CC0 |
+| Superfici fotografate (metalli, legno, plastica, gomma, pelle, stoffa, carta) | [ambientCG](https://ambientcg.com), adattate con `Unreal/Strumenti/prepara_superfici.py` | [CC0](https://docs.ambientcg.com/license/) |
 
 Le versioni modificate di berlina e cabrio, con lo script che le prepara e il testo della licenza, sono in [`licenze/`](licenze).
 

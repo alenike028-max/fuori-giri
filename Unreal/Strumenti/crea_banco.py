@@ -20,8 +20,8 @@ def cavo(p, punti, r, m, lati=14):
 
 # Il piano: listoni consumati, graffi, viti affogate. Due versioni da otto metri.
 for n in (0, 1):
-    p = Pezzo(f"banco_piano_{n}")
-    for k in range(9): p.blocco((7.98, 2.46, 1.6), "carta", T((0, -10 + 2.5 * k, -.8 - caso.uniform(0, .025))), .05)
+    p = Pezzo(f"banco_piano_{n}"); p.listone = 2.5
+    for k in range(9): p.blocco((7.98, 2.46, 1.6), "legno", T((0, -10 + 2.5 * k, -.8 - caso.uniform(0, .025))), .05)
     for k in range(26): p.blocco((caso.uniform(.5, 2.6), caso.uniform(.012, .04), .012), "scuro", T((caso.uniform(-2.6, 2.6), caso.uniform(-10, 10), -.004)) @ giro(caso.uniform(-35, 35)), .004)
     for k in range(5): p.tornito([(.0, -.05), (.30, -.05), (.34, .01), (.40, -.01), (.42, -.05)], "acciaio", 28, T((caso.uniform(-3, 3), -10 + 2.5 * caso.randrange(9), 0)))
     for k in range(3): r = caso.uniform(.5, 1.1); p.tornito([(0, .004), (r, .004), (r + .05, -.03)], "olio", 40, T((caso.uniform(-2.4, 2.4), caso.uniform(-9, 9), 0)))
@@ -31,6 +31,13 @@ p = Pezzo("banco_bordo"); p.blocco((8.0, .7, 2.6), "acciaio", T((0, 11.6, -1.0))
 p = Pezzo("banco_custodia"); L, W = 15.0, 5.4
 for a, b, c, d in ((L, .3, 0, -W / 2 + .15), (L, .3, 0, W / 2 - .15)): p.blocco((a, b, 1.5), "plastica", T((c, d, .75)), .1)
 for s in (-1, 1): p.blocco((.3, W, 1.5), "plastica", T((s * (L / 2 - .15), 0, .75)), .1)
+for x in range(-6, 7, 2): [p.blocco((.22, .14, 1.2), "plastica", T((x + .5, s * (W / 2 + .03), .70)), .05) for s in (-1, 1)]     # costole
+for x in (-5.2, 5.2):                                                                                     # chiusure a leva e cerniere
+    p.blocco((1.1, .16, .8), "acciaio", T((x, -W / 2 - .10, 1.05)), .05); p.blocco((.8, .14, .5), "verniciato", T((x, -W / 2 - .20, .90)) @ giro(12, 'X'), .05); [p.bullone(.07, T((x + s * .42, -W / 2 - .19, 1.32)) @ giro(90, 'X'), "acciaio") for s in (-1, 1)]
+    p.blocco((1.3, .10, .7), "acciaio", T((x, W / 2 + .06, 1.05)), .03); p.tornito([(0, -.7), (.13, -.7), (.13, .7), (0, .7)], "acciaio", 20, T((x, W / 2 + .12, 1.46)) @ Y); [p.bullone(.07, T((x + s * .45, W / 2 + .12, .92)) @ giro(-90, 'X'), "acciaio") for s in (-1, 1)]
+cavo(p, [(-1.6, -W / 2 - .1, .75), (-1.55, -W / 2 - .55, .75), (-1.1, -W / 2 - .75, .75), (1.1, -W / 2 - .75, .75), (1.55, -W / 2 - .55, .75), (1.6, -W / 2 - .1, .75)], .15, "gomma", 16)
+for x in (-L / 2, L / 2): [p.tornito([(0, -.02), (.34, -.02), (.36, .06), (.36, 1.44), (.34, 1.5), (0, 1.5)], "plastica", 24, T((x * .985, s * W / 2 * .96, 0))) for s in (-1, 1)]
+p.blocco((2.6, .04, .62), "foglio", T((2.9, W / 2 + .02, .72)), .01); [p.blocco((l, .02, .05), "scuro", T((1.75 + l / 2, W / 2 + .045, .92 - .13 * k)), .004) for k, l in enumerate((1.6, 2.1, 1.2, 1.9))]
 p.blocco((L - .4, W - .4, .8), "gomma", T((0, 0, .4)), .04); p.tornito([(.42, -5.6), (.42, -2.0), (.30, -1.9), (.30, 4.4), (.5, 4.5), (.5, 5.0), (0, 5.05)], "acciaio", 40, T((0, 0, 1.0)) @ X); p.tornito([(0, -6.6), (.5, -6.6), (.55, -6.4), (.55, -3.6), (.42, -3.5)], "rosso", 40, T((0, 0, 1.0)) @ X)
 for k in range(9): p.tornito([(.55, 0), (.60, .04), (.60, .12), (.55, .16)], "nylon", 40, T((-6.2 + .3 * k, 0, 1.0)) @ X)
 p.tornito([(0, -.45), (.95, -.45), (1.0, -.3), (1.0, .3), (.95, .45), (0, .45)], "acciaio", 48, T((5.6, 0, 1.0))); p.blocco((.5, .5, .5), "acciaio", T((5.6, 0, 1.6)), .04)
@@ -49,7 +56,7 @@ p.tornito([(.24, -.05), (.24, .05)], "scuro", 24, T((.5, 4.8, 0))); fatto(p, 1)
 p = Pezzo("banco_dado"); p.tornito([(.62, -1.2), (1.25, -1.2), (1.38, -1.05), (1.38, 1.05), (1.25, 1.2), (.62, 1.2)], "acciaio", 6, X, chiuso=True); p.tornito([(.62 + .05 * (i % 2), -1.15 + .1 * i) for i in range(24)], "scuro", 32, X); fatto(p, 1)
 # Il catalogo dei ricambi: un muro di carta.
 p = Pezzo("banco_catalogo"); p.blocco((8.6, 21.4, .16), "rosso", T((0, 0, 4.22)), .05); p.blocco((8.6, 21.4, .16), "rosso", T((0, 0, .08)), .05); p.blocco((.16, 21.4, 4.2), "rosso", T((4.25, 0, 2.15)), .05)
-for k in range(66): p.blocco((8.3 + caso.uniform(-.05, .05), 21.0 + caso.uniform(-.08, .08), .058), "bianco" if k % 7 else "carta", T((-.05, 0, .20 + .06 * k)), .004)
+for k in range(66): p.blocco((8.3 + caso.uniform(-.05, .05), 21.0 + caso.uniform(-.08, .08), .058), "foglio" if k % 7 else "carta", T((-.05, 0, .20 + .06 * k)), .004)
 for k in range(4): p.blocco((.9, .5, .03), ("azzurro", "rosso", "ottone", "foglia")[k], T((-4.4, -7 + 4 * k, 1.2 + .7 * k)), .005)
 fatto(p)
 # Cose sul banco.
@@ -59,7 +66,7 @@ p = Pezzo("banco_pennarello"); p.tornito([(0, -3.2), (.55, -3.2), (.6, -3.1), (.
 p = Pezzo("banco_scatola"); [p.blocco((a, b, 1.8), "azzurro", T((c, d, .9)), .06) for a, b, c, d in ((4.4, .14, 0, 1.6), (4.4, .14, 0, -1.6), (.14, 3.3, 2.2, 0), (.14, 3.3, -2.2, 0), (.10, 3.2, 0, 0))]; p.blocco((4.3, 3.2, .12), "azzurro", T((0, 0, .06)), .02)
 for k in range(44): g = T((caso.uniform(-1.9, 1.9), caso.uniform(-1.3, 1.3), caso.uniform(.3, 1.35))) @ giro(caso.uniform(0, 360)) @ giro(caso.uniform(20, 160), 'X'); p.tornito([(.11, -.5), (.11, .35), (.26, .36), (.26, .52), (0, .54)], "acciaio" if k % 3 else "ottone", 6, g)
 fatto(p)
-p = Pezzo("banco_scheda"); p.blocco((6.2, 8.8, .03), "bianco", smusso=.008); p.blocco((5.4, .5, .01), "azzurro", T((0, 3.7, .02)), .002)
+p = Pezzo("banco_scheda"); p.blocco((6.2, 8.8, .03), "foglio", smusso=.008); p.tornito([(.18, .0), (.18, .03), (.26, .03), (.26, .0)], "acciaio", 28, T((0, 4.15, .015))); p.blocco((5.4, .5, .01), "azzurro", T((0, 3.7, .02)), .002)
 for k in range(13): [p.blocco((l, .045, .006), "azzurro", T((-2.7 + x + l / 2, 2.7 - .5 * k, .018)), .002) for x, l in ((0, caso.uniform(.8, 1.8)), (2.0, caso.uniform(.6, 1.6)), (3.9, caso.uniform(.3, 1.3)))]
 fatto(p)
 p = Pezzo("banco_lampada"); p.tornito([(0, 1.6), (.5, 1.6), (.6, 1.4), (.7, .9), (2.3, -1.1), (2.4, -1.15), (2.3, -1.2), (.6, .75), (0, .75)], "rosso", 64); p.tornito([(0, -.7), (.5, -.55), (.62, -.1), (.4, .5), (.3, .8)], "luce", 40); cavo(p, [(0, 0, 1.6), (0, .6, 3.2), (0, 2.4, 6.4), (0, 4.4, 9.0)], .16, "acciaio"); cavo(p, [(.3, 0, 1.6), (.3, .6, 3.2), (.3, 2.4, 6.4), (.3, 4.4, 9.0)], .05, "gomma"); fatto(p)
@@ -78,10 +85,14 @@ for s in (-1, 1):
     for a in range(0, 360, 45): p.tornito([(0, -.02), (.11, -.02), (.11, .03), (0, .03)], "nylon", 14, T((s * 4.3 + .6 * math.cos(math.radians(a)), .6 * math.sin(math.radians(a)), -.115)))
 cavo(p, [(-5.4 - .035 * i, .32 * math.cos(1.1 * i), -.1 + .32 * math.sin(1.1 * i)) for i in range(120)], .09, "gomma", 8); fatto(p)
 # La parete degli attrezzi, in fondo: pannello forato e sagome appese.
-p = Pezzo("banco_parete"); p.blocco((8.0, .3, 26), "acciaio", T((0, 0, 11)), .05)
+p = Pezzo("banco_parete"); p.blocco((8.0, .3, 26), "alluminio", T((0, 0, 11)), .05); [p.bullone(.14, T((x, -.15, z)) @ giro(90, "X"), "acciaio") for x in (-3.75, 3.75) for z in (.8, 7.2, 13.8, 20.4)]; [p.blocco((.10, .10, 26), "alluminio", T((x, -.17, 11)), .03) for x in (-3.96, 3.96)]
 for i in range(8):
     for j in range(22): p.tornito([(0, -.02), (.12, -.02), (.12, .01), (0, .01)], "nylon", 10, T((-3.5 + i, -.15, 1.5 + 1.0 * j)) @ giro(90, 'X'))
-for k in range(4): h = 5.5 - .8 * k; g = T((-2.9 + 1.9 * k, -.45, 9.5)); p.blocco((.42, .16, h), "acciaio", g, .05); p.tornito([(.34, -.13), (.72, -.13), (.72, .13), (.34, .13)], "acciaio", 28, g @ T((0, 0, h / 2 + .4)) @ Y, chiuso=True)
+for k in range(4):  # chiavi combinate, dalla piu grande: occhio a dodici punte, manico incavato, forchetta
+    h = 5.5 - .8 * k; q = 1 - .12 * k; g = T((-2.9 + 1.9 * k, -.45, 9.5)); p.blocco((.42 * q, .17, h), "acciaio", g, .06); p.blocco((.20 * q, .19, h * .72), "scuro", g, .03)
+    p.tornito([(.40 * q, -.17), (.70 * q, -.17), (.76 * q, -.10), (.76 * q, .10), (.70 * q, .17), (.40 * q, .17)], "acciaio", 12, g @ T((0, 0, h / 2 + .55 * q)) @ Y, chiuso=True)
+    p.tornito([(0, -.15), (.66 * q, -.15), (.72 * q, -.08), (.72 * q, .08), (.66 * q, .15), (0, .15)], "acciaio", 32, g @ T((0, 0, -h / 2 - .1)) @ Y); [p.blocco((.26 * q, .28, .95 * q), "acciaio", g @ T((s * .42 * q, 0, -h / 2 - .65 * q)) @ giro(s * -8, 'Y'), .07) for s in (-1, 1)]
+    p.tornito([(0, 0), (.06, 0), (.06, .7), (.10, .72), (.10, .8), (0, .8)], "acciaio", 14, g @ T((0, .3, h / 2 + .9 * q)) @ giro(90, 'X'))
 fatto(p)
 
 # L'Elia di allora: isole separate dal modello seduto al banco, con il perno dove serve.

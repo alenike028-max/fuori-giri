@@ -121,13 +121,16 @@ void ABancoGameMode::Costruisci()
 	Sinistro = Pezzo(TEXT("banco_elia_sinistro"), Base, -90.f);
 	for (AStaticMeshActor* A : { Corpo.Get(), Testa.Get(), Destro.Get(), Sinistro.Get() }) { if (A) { A->SetActorScale3D(FVector(Scala)); } }
 
-	Lampade.Add(Faro(FVector(4100.f, -700.f, 1240.f), FVector(3950.f, -50.f, 0.f), Calda, 4200.f, 62.f, 3600.f, 1.5f));
-	Lampade.Add(Faro(FVector(900.f, -950.f, 1700.f), FVector(1350.f, -50.f, 0.f), Calda, 4600.f, 52.f, 3800.f, 1.5f));
-	Lampade.Add(Faro(FVector(5200.f, 300.f, 1600.f), FVector(5350.f, -150.f, 0.f), Calda, 3000.f, 50.f, 3200.f, 1.f));
+	Lampade.Add(Faro(FVector(4100.f, -700.f, 1240.f), FVector(3950.f, -50.f, 0.f), Calda, 3000.f, 62.f, 3600.f, 1.f));
+	Lampade.Add(Faro(FVector(900.f, -950.f, 1700.f), FVector(1350.f, -50.f, 0.f), Calda, 3400.f, 52.f, 3800.f, 1.f));
+	Lampade.Add(Faro(FVector(5200.f, 300.f, 1600.f), FVector(5350.f, -150.f, 0.f), Calda, 2400.f, 50.f, 3200.f, 1.f));
 	Faro(FVector(2500.f, -700.f, 900.f), FVector(2700.f, 1050.f, 2350.f), FLinearColor(1.f, 0.86f, 0.68f), 5200.f, 34.f, 5200.f, 1.f);
 	Chiarore(FVector(2700.f, 2500.f, 2700.f), Fredda, 300.f, 2600.f);
 	Chiarore(FVector(3190.f, -200.f, AltoCatalogo + 330.f), Calda, 26.f, 1100.f);
 	Chiarore(FVector(2100.f, 250.f, 420.f), Calda, 22.f, 1000.f);
+	Chiarore(Custodia + FVector(-420.f, 560.f, 260.f), Calda, 16.f, 620.f);
+	// Un filo di luce fredda di taglio: fa leggere venature e graffi.
+	Faro(FVector(250.f, 1500.f, 620.f), FVector(1500.f, -400.f, 0.f), Fredda, 2600.f, 48.f, 3600.f, 0.5f);
 }
 
 // L'ombra e Elia, osso per osso, sei secondi fa.
@@ -313,7 +316,7 @@ void ABancoGameMode::AggiornaTelefono(float Delta)
 	}
 	Penombra = FMath::Max(0.f, Penombra - Delta / 3.4f);
 	const float Buia = Penombra > 0.f ? (Penombra > 0.8f ? (FMath::Sin(60.f * Penombra) > 0.f ? 0.5f : 0.1f) : FMath::Lerp(1.f, 0.14f, Penombra / 0.8f)) : 1.f;
-	const float Intere[] = { 4200.f, 4600.f, 3000.f };
+	const float Intere[] = { 3000.f, 3400.f, 2400.f };
 	for (int32 k = 0; k < Lampade.Num(); ++k) { if (Lampade[k]) { Lampade[k]->SpotLightComponent->SetIntensity(Intere[k] * Buia); } }
 	if (TempoFine < 0.f) { return; }
 	const float Prima = TempoFine;

@@ -20,7 +20,7 @@ def tubo(p, punti, r, m, lati=16):
 
 # Il piano morbido, con la cucitura e la polvere; scende verso i sedili.
 for n in (0, 1):
-    p = Pezzo(f"abit_piano_{n}"); lungo_x(p, [(9.0, -.3), (8.6, 0), (-6.4, 0), (-7.4, -.25), (-8.1, -.9), (-8.4, -2.2), (-8.2, -9.0), (-7.0, -9.0), (-7.0, -1.2), (9.0, -1.2)], "gomma", -4.0, 4.0)
+    p = Pezzo(f"abit_piano_{n}"); lungo_x(p, [(9.0, -.3), (8.6, 0), (-6.4, 0), (-7.4, -.25), (-8.1, -.9), (-8.4, -2.2), (-8.2, -9.0), (-7.0, -9.0), (-7.0, -1.2), (9.0, -1.2)], "pelle", -4.0, 4.0)
     for k in range(20): p.blocco((.26, .05, .05), "tela", T((-3.8 + .4 * k, -6.0, .015)) @ giro(12), .02)
     p.blocco((8.0, .05, .03), "nylon", T((0, -6.12, .0)), .01)
     for k in range(60): r = caso.uniform(.01, .035); p.blocco((r * 2, r, r), "bianco", T((caso.uniform(-3.9, 3.9), caso.uniform(-5.5, 8), .005)) @ giro(caso.uniform(0, 180)), .004)
@@ -46,18 +46,18 @@ lettera("abit_l_o", (((0, 2.8), (-.75, 2.0)), ((-.75, 2.0), (-.7, .6)), ((-.7, .
 lettera("abit_l_n", (((-.7, 0), (-.7, 2.8)), ((-.7, 2.8), (.7, .05)), ((.7, .05), (.7, 2.8))))
 lettera("abit_l_e", (((-.6, 0), (-.6, 2.8)), ((-.6, 2.8), (.65, 2.75)), ((-.6, 1.45), (.4, 1.45)), ((-.6, 0), (.7, .05))))
 # La palpebra degli strumenti con i quadranti accesi, girati verso chi guida.
-p = Pezzo("abit_strumenti"); lungo_x(p, [(3.0, 0), (2.4, 2.4), (.2, 3.4), (-3.0, 3.6), (-3.2, 3.4), (.2, 3.1), (1.0, 2.6), (1.4, 0)], "gomma", -7.5, 7.5)
-for s in (-1, 1): p.blocco((.5, 5.2, 3.2), "gomma", T((s * 7.4, 0, 1.5)), .3)
+p = Pezzo("abit_strumenti"); lungo_x(p, [(3.0, 0), (2.4, 2.4), (.2, 3.4), (-3.0, 3.6), (-3.2, 3.4), (.2, 3.1), (1.0, 2.6), (1.4, 0)], "pelle", -7.5, 7.5)
+for s in (-1, 1): p.blocco((.5, 5.2, 3.2), "pelle", T((s * 7.4, 0, 1.5)), .3)
 for x, r in ((-3.4, 2.0), (3.4, 2.0), (0, 1.1)):
     g = T((x, .9, 1.35)) @ giro(78, 'X'); p.tornito([(r, 0), (r, .22), (r + .14, .22), (r + .14, 0)], "alluminio", 64, g, chiuso=True); p.tornito([(0, .02), (r, .02)], "nylon", 64, g)
     for k in range(25): p.blocco((.05 if k % 4 else .10, .34 if k % 4 else .5, .04), "luce", g @ giro(-120 + 10 * k) @ T((0, r - .32, .05)), .01)
     p.blocco((.10, r * .85, .06), "rosso", g @ giro(caso.uniform(-60, 40)) @ T((0, r * .35, .10)), .02)
 fatto(p)
 # Il volante: la corona, cucita, che spunta davanti agli strumenti.
-p = Pezzo("abit_volante"); R = 8.6; p.tornito([(R + .72 * math.cos(2 * math.pi * i / 22), .72 * math.sin(2 * math.pi * i / 22)) for i in range(22)], "gomma", 96, giro(90, 'X'), chiuso=True)
+p = Pezzo("abit_volante"); R = 8.6; p.tornito([(R + .72 * math.cos(2 * math.pi * i / 22), .72 * math.sin(2 * math.pi * i / 22)) for i in range(22)], "pelle", 96, giro(90, 'X'), chiuso=True)
 for k in range(72): p.blocco((.10, .5, .06), "tela", giro(-5 * k, 'Y') @ T((R - .70, 0, 0)) @ giro(90, 'Y') @ giro(18), .015)
 for a in (0, 180, 270): p.blocco((R - 2.4, .5, 1.5), "alluminio" if a != 270 else "gomma", giro(-a, 'Y') @ T(((R + 1.4) / 2, .2, 0)), .2)
-p.tornito([(0, .9), (1.9, .8), (2.5, .2), (2.5, -.6), (0, -.6)], "gomma", 64, giro(90, 'X')); fatto(p, 1)
+p.tornito([(0, .9), (1.9, .8), (2.5, .2), (2.5, -.6), (0, -.6)], "pelle", 64, giro(90, 'X')); fatto(p, 1)
 # La bocchetta d'aria: riparo basso, con le alette.
 p = Pezzo("abit_bocchetta")
 for a, b, c, d in ((6.4, .4, 0, 1.0), (6.4, .4, 0, -1.0)): p.blocco((a, b, 2.3), "plastica", T((c, d, 1.15)), .12)

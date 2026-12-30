@@ -95,10 +95,13 @@ void ARadioGameMode::Costruisci()
 
 	Pezzo(TEXT("rad_cestello"), Altoparlante);
 	Cono = Pezzo(TEXT("rad_cono"), Altoparlante);
-	for (const float Y : { -520.f, 520.f }) { Pulsano.Add(Chiarore(FVector(2800.f, Y, 260.f), Tinte[0], 14.f, 900.f)); }
-	Pulsano.Add(Chiarore(FVector(400.f, 0.f, 420.f), Tinte[0], 14.f, 1100.f));
-	Pulsano.Add(Chiarore(FVector(1600.f, 0.f, 700.f), Tinte[0], 14.f, 1500.f));
-	for (const float X : { 3600.f, 4400.f, 5100.f }) { Pulsano.Add(Chiarore(FVector(X, 0.f, Piano + 460.f), Tinte[0], 16.f, 1200.f)); }
+	for (const float Y : { -520.f, 520.f }) { Pulsano.Add(Chiarore(FVector(2800.f, Y, 260.f), Tinte[0], 24.f, 900.f)); }
+	Pulsano.Add(Chiarore(FVector(400.f, 0.f, 420.f), Tinte[0], 26.f, 1100.f));
+	Pulsano.Add(Chiarore(FVector(1600.f, 0.f, 700.f), Tinte[0], 26.f, 1500.f));
+	for (const float X : { 3600.f, 4400.f, 5100.f }) { Pulsano.Add(Chiarore(FVector(X, 0.f, Piano + 460.f), Tinte[0], 28.f, 1200.f)); }
+	// Luce che non pulsa: fa leggere legno, saldature e metallo anche tra una battuta e l'altra.
+	for (const float X : { 300.f, 1500.f, 2700.f }) { Faro(FVector(X - 300.f, 900.f, 1100.f), FVector(X + 200.f, -100.f, 0.f), Calda, 2600.f, 46.f, 2600.f, 0.5f); }
+	for (const float X : { 3700.f, 4700.f }) { Faro(FVector(X - 200.f, 700.f, Piano + 900.f), FVector(X + 250.f, -100.f, Piano), FLinearColor(0.62f, 0.76f, 1.f), 2200.f, 46.f, 2200.f, 0.5f); }
 	Faro(FVector(3900.f, -500.f, 2100.f), Pomello, FLinearColor(1.f, 0.93f, 0.82f), 1500.f, 26.f, 3400.f, 2.f);
 
 	Manopola = Pezzo(TEXT("rad_manopola"), Pomello);
@@ -144,7 +147,7 @@ void ARadioGameMode::AggiornaRitmo(float Delta)
 		if (N > 0 && Gira <= 0.f && (bFine || (B / 4 + Stazione) % 3 != 1)) { S->Suona(*FString::Printf(TEXT("nota_%d"), N), bFine ? Qui + FVector(200.f, 0.f, 120.f) : Pomello, bFine ? 0.8f : 0.25f + 0.12f * Riparati, 0.f, Stazione == 1 && !bFine ? 1.12f : 1.f); }
 	}
 	const float Colpo = FMath::Exp(-5.f * FMath::Frac(Battute)) * (B % 4 == 0 ? 1.f : 0.45f);
-	for (APointLight* L : Pulsano) { L->PointLightComponent->SetIntensity(bFine ? 15.f : 9.f + 14.f * Colpo); L->PointLightComponent->SetLightColor(bFine ? Calda : Tinte[Stazione]); }
+	for (APointLight* L : Pulsano) { L->PointLightComponent->SetIntensity(bFine ? 26.f : 18.f + 18.f * Colpo); L->PointLightComponent->SetLightColor(bFine ? Calda : Tinte[Stazione]); }
 	if (Fruscio) { Fruscio->SetVolumeMultiplier(bFine ? 0.f : 0.10f + 0.5f * Gira); }
 }
 
