@@ -118,6 +118,7 @@ void ASerbatoioGameMode::Costruisci()
 	if (AStaticMeshActor* Perdita = Pezzo(TEXT("raffr_tappo"), FVector(2380.f, Meta - 20.f, 170.f))) { Perdita->SetActorRotation(FRotationMatrix::MakeFromZ(-FVector::RightVector).Rotator()); }
 	Punto(FVector(2380.f, Meta - 40.f, 170.f), -FVector::RightVector, 2.6f, TEXT("premi la guarnizione"), true);
 
+	for (const TObjectPtr<APointLight>& G : Guasti) { if (G) { G->PointLightComponent->SetIntensity(1.2f); G->PointLightComponent->SetAttenuationRadius(260.f); } } // qui si trovano a orecchio
 	// Nessuna luce accesa: solo l'alone di chi ascolta, gli echi e, alla fine, il giorno.
 	Alone = Chiarore(FVector(220.f, 0.f, 100.f), Suono, 0.35f, 330.f);
 	Lampo = Chiarore(FVector::ZeroVector, Ambra, 0.f, 1400.f);
@@ -167,7 +168,7 @@ void ASerbatoioGameMode::Batti()
 	if (Sacca < 0)
 	{
 		if (S) { S->Suona(TEXT("chiave_2"), Mano, 1.f, 0.05f, 0.7f); S->Suona(TEXT("toc"), Mano, 0.4f, 0.05f, 1.6f); }
-		Eco(Mano, 1.f, 1700.f, Suono);
+		Eco(Lui->Occhi() + FVector(0.f, 0.f, 25.f), 1.f, 1900.f, Suono);
 		return;
 	}
 	// Una scintilla nel vapore: una vampata che lo ributta fuori.
@@ -192,7 +193,7 @@ void ASerbatoioGameMode::AggiornaEchi(float Delta)
 		E.Tempo += Delta;
 		// Il suono corre: prima si vede vicino, poi lontano, poi si spegne.
 		E.Luce->PointLightComponent->SetAttenuationRadius(FMath::Lerp(200.f, E.Ampiezza, FMath::SmoothStep(0.f, 0.75f, E.Tempo)));
-		E.Luce->PointLightComponent->SetIntensity(E.Tempo > 4.f ? 0.f : 26.f * E.Forza * FMath::Min(1.f, E.Tempo / 0.12f) * FMath::Exp(-1.15f * E.Tempo));
+		E.Luce->PointLightComponent->SetIntensity(E.Tempo > 4.f ? 0.f : 19.f * E.Forza * FMath::Min(1.f, E.Tempo / 0.12f) * FMath::Exp(-1.15f * E.Tempo));
 	}
 	TempoLampo += Delta;
 	if (Lampo) { Lampo->PointLightComponent->SetIntensity(TempoLampo < 1.5f ? 90.f * FMath::Exp(-5.f * TempoLampo) : 0.f); }

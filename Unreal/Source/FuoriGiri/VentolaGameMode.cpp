@@ -74,14 +74,14 @@ void AVentolaGameMode::Costruisci()
 		const FVector Dove = Sopra(i);
 		Schiera(TEXT("vent_ripiano"), FTransform(FRotator(0.f, Mensole[i].Angolo + 90.f, 0.f), Dove));
 		Solido(Dove - FVector(0.f, 0.f, 14.f), FVector(335.f, 440.f, 28.f), Mensole[i].Angolo);
-		Chiarore(Sopra(i, 160.f) + FVector(0.f, 0.f, 260.f), i % 2 ? Cielo : Lampada, 5.f, 750.f);
+		Chiarore(Sopra(i, 160.f) + FVector(0.f, 0.f, 260.f), i % 2 ? Cielo : Lampada, 24.f, 1100.f);
 	}
 
 	// 0: lo spinotto, giu sulla griglia.
 	const FVector Muro = Verso(195.f);
 	Pezzo(TEXT("vent_presa"), Muro * 800.f + FVector(0.f, 0.f, 120.f), 285.f);
 	Spina = Pezzo(TEXT("vent_spina"), Muro * 690.f + FVector(0.f, 0.f, 120.f), 285.f);
-	Punto(Muro * 700.f + FVector(0.f, 0.f, 120.f), -Muro, 1.8f, TEXT("premi lo spinotto"), true);
+	Punto(Muro * 628.f + FVector(0.f, 0.f, 120.f), -Muro, 1.8f, TEXT("premi lo spinotto"), true);
 	// 1: la foglia che tappa la bocchetta, sopra la seconda mensola.
 	const FVector Lato = Verso(Mensole[1].Angolo), Bocca = Lato * 865.f + FVector(0.f, 0.f, Mensole[1].Quota + 150.f);
 	Pezzo(TEXT("vent_bocchetta"), Bocca, Mensole[1].Angolo + 90.f);
@@ -100,9 +100,11 @@ void AVentolaGameMode::Costruisci()
 	Striscia = Pezzo(TEXT("vent_striscia"), FVector(260.f, 160.f, 4900.f));
 
 	// La luce arriva da sotto e passa tra le pale: gira sulle pareti. Dall'alto, la lampada dell'officina.
-	DaSotto = Faro(FVector(0.f, 0.f, -1500.f), FVector(0.f, 0.f, 0.f), Lampada, 900.f, 34.f, 5200.f, 2.f);
-	Faro(FVector(420.f, -260.f, 5200.f), FVector(0.f, 100.f, 0.f), Cielo, 750.f, 17.f, 6500.f, 3.f);
-	Chiarore(FVector(0.f, 300.f, 260.f), Lampada, 6.f, 1000.f);
+	DaSotto = Faro(FVector(0.f, 0.f, -1500.f), FVector(0.f, 0.f, 0.f), Lampada, 2800.f, 36.f, 5600.f, 2.f);
+	Faro(FVector(420.f, -260.f, 5200.f), FVector(0.f, 100.f, 0.f), Cielo, 3200.f, 24.f, 6800.f, 3.f);
+	// Il pozzo e profondo, ma si devono contare le mensole.
+	for (int32 k = 0; k < 5; ++k) { Chiarore(FVector(0.f, -150.f, 700.f + 750.f * k), k % 2 ? Lampada : Cielo, 18.f, 1500.f); }
+	Chiarore(FVector(0.f, 300.f, 260.f), Lampada, 24.f, 1300.f);
 
 	if (UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Motore/Sala/vent_foglia.vent_foglia"), nullptr, LOAD_NoWarn | LOAD_Quiet))
 	{
@@ -265,6 +267,7 @@ void AVentolaGameMode::AggiornaSara(float Delta)
 		if (Mensola < 3) { return; }
 		TempoSara = 0.f;
 		Sara = AGigante::Nasci(GetWorld(), TEXT("sara"), 45.f);
+		Faro(FVector(250.f, -650.f, 2700.f), FVector(-120.f, 520.f, 4500.f), FLinearColor(1.f, 0.90f, 0.76f), 2200.f, 26.f, 4200.f, 1.f); // la luce che sale dal pozzo le prende il viso
 		Di(TEXT("SARA (davanti): Con un pezzetto di carta si vede se tira."), 3.f);
 	}
 	TempoSara += Delta;
