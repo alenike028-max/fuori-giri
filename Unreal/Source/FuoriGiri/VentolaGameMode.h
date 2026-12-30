@@ -21,7 +21,7 @@ public:
 protected:
 	virtual void Riparato(int32 Quale) override;
 	virtual bool Attivo(int32 Quale) const override { return Quale == Riparati; }
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Preme : Quale == 1 ? EGesto::Aggrappa : EGesto::Stringe; }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Spinge : Quale == 1 ? EGesto::Strappa : EGesto::Stringe; }
 
 private:
 	struct FDetrito { int32 Colonna = 0; float Sale = 0.f; float Fase = 0.f; float Misura = 0.f; float Raggio = 0.f; };

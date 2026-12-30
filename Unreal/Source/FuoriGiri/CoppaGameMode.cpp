@@ -105,7 +105,7 @@ void ACoppaGameMode::Costruisci()
 		AStaticMeshActor* L = Pezzo(TEXT("coppa_limatura"), Bocche[i] + Versi[i] * 18.f);
 		if (L) { L->SetActorRotation(Fuori); }
 		Limature.Add(L);
-		Punto(Bocche[i] + Versi[i] * 34.f, Versi[i], 3.f, Detti[i], true);
+		Punto(Bocche[i] + Versi[i] * 74.f, Versi[i], 3.f, Detti[i], true);
 	}
 	// Le viti dimenticate sulle paratie: si spingono giu, e dove cadono fanno rumore.
 	const FVector Posti[][2] = {
@@ -126,12 +126,14 @@ void ACoppaGameMode::Costruisci()
 	for (int32 i = 0; i < 14; ++i) { FCerchio C; C.Chi = Pezzo(TEXT("coppa_cerchio"), FVector(0.f, 0.f, -900.f)); Vivi.Add(C.Chi); Cerchi.Add(C); }
 
 	// Poca luce: lame ambra dai fori del basamento, e un filo freddo dall'astina dell'olio.
-	for (int32 i = 0; i < 4; ++i) { Faro(FVector(700.f + 1550.f * i, i % 2 ? 420.f : -420.f, 1500.f), FVector(900.f + 1450.f * i, i % 2 ? 250.f : -350.f, 0.f), Ambra, 260.f, 24.f, 3200.f, 2.f); }
-	Faro(FVector(3300.f, 1350.f, 1300.f), FVector(4300.f, 1150.f, 0.f), Freddo, 160.f, 18.f, 2600.f, 3.f);
-	Luce(FVector(260.f, -620.f, 420.f), Ambra, 7.f);
-	Chiarore(FVector(3750.f, -150.f, 420.f), Ambra, 9.f, 1100.f);
-	Chiarore(FVector(1500.f, -1250.f, 420.f), Ambra, 5.f, 800.f);
-	Chiarore(FVector(4500.f, 1250.f, 420.f), Freddo, 5.f, 800.f);
+	for (int32 i = 0; i < 4; ++i) { Faro(FVector(700.f + 1550.f * i, i % 2 ? 420.f : -420.f, 1500.f), FVector(900.f + 1450.f * i, i % 2 ? 250.f : -350.f, 0.f), Ambra, 900.f, 30.f, 3400.f, 2.f); }
+	Faro(FVector(3300.f, 1350.f, 1300.f), FVector(4300.f, 1150.f, 0.f), Freddo, 620.f, 24.f, 2900.f, 3.f);
+	Luce(FVector(260.f, -620.f, 420.f), Ambra, 16.f);
+	// Un chiarore basso su tutto il lago: buio, ma si deve capire dove finisce.
+	for (int32 i = 0; i < 4; ++i) { Chiarore(FVector(800.f + 1500.f * i, i % 2 ? -500.f : 500.f, 760.f), i % 2 ? Freddo : Ambra, 14.f, 2000.f); }
+	Chiarore(FVector(3750.f, -150.f, 420.f), Ambra, 20.f, 1300.f);
+	Chiarore(FVector(1500.f, -1250.f, 420.f), Ambra, 12.f, 1000.f);
+	Chiarore(FVector(4500.f, 1250.f, 420.f), Freddo, 12.f, 1000.f);
 }
 
 void ACoppaGameMode::Onda(const FVector& Dove, float Forza)
@@ -315,7 +317,7 @@ void ACoppaGameMode::AggiornaScarico(float Delta)
 	{
 		Obiettivo = TEXT("In fondo al lago vuoto c'è un'apertura");
 		if (S) { S->Suona(TEXT("toc"), Uscita, 1.f); }
-		Chiarore(Uscita + FVector(-160.f, 0.f, 120.f), FLinearColor(0.35f, 0.85f, 0.55f), 9.f, 900.f);
+		Chiarore(Uscita + FVector(-160.f, 0.f, 120.f), FLinearColor(0.35f, 0.85f, 0.55f), 4.f, 900.f);
 		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/a5_raffreddamento"));
 	}
 	if (Passa(25.f)) { Obiettivo = TEXT("Il lago è vuoto: scendi"); }

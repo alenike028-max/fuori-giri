@@ -23,7 +23,7 @@ public:
 protected:
 	virtual void Riparato(int32 Quale) override;
 	virtual bool Attivo(int32 Quale) const override { return Quale == Riparati; }
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale == Morchia ? EGesto::Aggrappa : Super::GestoPer(Quale); }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == Morchia ? EGesto::Strappa : Super::GestoPer(Quale); }
 
 private:
 	enum EPunto { Fascetta, Dado, Morchia };

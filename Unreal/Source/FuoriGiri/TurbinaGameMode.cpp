@@ -132,7 +132,7 @@ void ATurbinaGameMode::Costruisci()
 
 	Punto(FVector(2600.f, -372.f, 150.f), FVector::RightVector, 2.2f, TEXT("stringi la fascetta"), true);
 	Punto(FVector(FineFreddo - 260.f, 372.f, 130.f), -FVector::RightVector, 3.f, TEXT("sblocca il dado gelato"), true);
-	Punto(FVector(Scarico.X, Scarico.Y - 34.f, Scarico.Z), -FVector::RightVector, 2.6f, TEXT("strappa l'olio cotto"), true);
+	Punto(FVector(Scarico.X, Scarico.Y - 50.f, Scarico.Z), -FVector::RightVector, 2.6f, TEXT("strappa l'olio cotto"), true);
 	Pezzo(TEXT("sala_guasto"), Punti[Fascetta], -90.f);
 	Pezzo(TEXT("sala_guasto"), Punti[Dado], 90.f);
 
@@ -296,7 +296,10 @@ void ATurbinaGameMode::AggiornaMano(float Delta)
 	Bruno->Verso = FRotator(-80.f, 180.f, 0.f);
 	Bruno->Chino = 8.f;
 	Bruno->Osserva(Foro, false);
-	const FVector Meta(FMath::Clamp(Qui.X, PostoSonda - 330.f, PostoSonda + 330.f), FMath::Clamp(Qui.Y, -240.f, 240.f), Qui.Z + 60.f);
+	// Sugli scudi non arriva: insegue solo chi passa a terra sotto il foro.
+	const bool bSotto = Qui.Z < 130.f && FMath::Abs(Qui.X - PostoSonda) < 260.f;
+	const FVector Meta = bSotto ? FVector(FMath::Clamp(Qui.X, PostoSonda - 170.f, PostoSonda + 170.f), FMath::Clamp(Qui.Y, -240.f, 240.f), Qui.Z + 60.f)
+		: FVector(PostoSonda + 90.f * FMath::Sin(0.9f * T), 170.f * FMath::Cos(0.7f * T), 175.f);
 	if (Presa < 0.f) { Caccia = FMath::VInterpConstantTo(Caccia, Meta, Delta, 210.f); }
 	Bruno->Allunga(FMath::Lerp(Foro + FVector(0.f, 0.f, 420.f), Caccia, Mano), FVector(0.f, 0.f, -1.f), FMath::Max(Mano, 0.02f));
 	Bruno->Stringi(Presa >= 0.f ? 0.8f : 0.25f + 0.25f * FMath::Sin(3.f * T), true);
@@ -318,7 +321,7 @@ void ATurbinaGameMode::AggiornaMano(float Delta)
 		Caccia.Z += 130.f * Delta;
 		if (!Lui->InTrasporto())
 		{
-			Lui->Trasporta(FVector(430.f, 0.f, 100.f), Caccia + FVector(-260.f, 0.f, 200.f), 2.2f, Foro);
+			Lui->Trasporta(FVector(1050.f, 0.f, 155.f), Caccia + FVector(-160.f, 0.f, 240.f), 2.2f, Foro);
 			Di(TEXT("BRUNO: Cos'era? Un bullone?"), 2.f);
 		}
 		if (Presa > 2.4f) { Presa = -1.f; Caccia = FVector(PostoSonda, 0.f, 320.f); }

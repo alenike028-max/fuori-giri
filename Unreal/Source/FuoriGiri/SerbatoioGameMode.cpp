@@ -112,7 +112,7 @@ void ASerbatoioGameMode::Costruisci()
 	if (Zattera) { Zattera->SetMobility(EComponentMobility::Movable); }
 
 	Calza = Pezzo(TEXT("serb_calza"), FVector(3250.f, -330.f, 0.f), 90.f);
-	Punto(FVector(3250.f, -330.f, 105.f), -FVector::ForwardVector, 2.8f, TEXT("strappa lo sporco dal filtro"), true);
+	Punto(FVector(3150.f, -330.f, 112.f), -FVector::ForwardVector, 2.8f, TEXT("strappa lo sporco dal filtro"), true);
 	Pezzo(TEXT("serb_perno"), FVector(3300.f, -Meta + 45.f, 180.f));
 	Punto(FVector(3300.f, -Meta + 95.f, 230.f), FVector::RightVector, 3.f, TEXT("stringi il perno del galleggiante"), true);
 	if (AStaticMeshActor* Perdita = Pezzo(TEXT("raffr_tappo"), FVector(2380.f, Meta - 20.f, 170.f))) { Perdita->SetActorRotation(FRotationMatrix::MakeFromZ(-FVector::RightVector).Rotator()); }

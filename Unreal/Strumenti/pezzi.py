@@ -26,15 +26,16 @@ def usura(me, stretto=.12):
         for l in f.loops: l[c] = v
     bm.to_mesh(me); bm.free()
 
-def pulisci(me):
+def pulisci(me, tagliato=False):
     """I tagli lasciano facce sottilissime o doppie, che Unreal rifiuta: si tolgono, e il resto si divide in triangoli."""
     bm = bmesh.new(); bm.from_mesh(me)
-    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-5)
-    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=2e-5) if tagliato else None
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-4 if tagliato else 1e-5)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if tagliato or len(f.verts) > 4])
     viste, via = set(), []
     for f in bm.faces:
         k = frozenset(v.index for v in f.verts)
-        if f.calc_area() < 1e-9 or k in viste: via.append(f)
+        if f.calc_area() < (1e-7 if tagliato else 1e-9) or k in viste: via.append(f)
         viste.add(k)
     bmesh.ops.delete(bm, geom=via, context='FACES')
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
@@ -75,7 +76,7 @@ class Pezzo:
     def salva(s, cubo=4.0):
         me = bpy.data.meshes.new(s.nome); s.bm.to_mesh(me); s.bm.free()
         for m in s.mats: me.materials.append(mat(m))
-        pulisci(me)
+        pulisci(me, getattr(s, 'tagliato', False))
         usura(me)
         o = bpy.data.objects.new(s.nome, me); scena.collection.objects.link(o)
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
@@ -101,6 +102,7 @@ def arco(p, r1, r2, z1, z2, da, a, m, passi=16, smusso=.03):
 
 def taglia(p, misure=None, dove=Matrix.Identity(4), raggio=None, alto=1):
     """Toglie da quello che c'e gia un blocco o un cilindro."""
+    p.tagliato = True
     a = bpy.data.meshes.new("a"); p.bm.to_mesh(a); oa = bpy.data.objects.new("a", a); b = bpy.data.meshes.new("b"); bm = bmesh.new()
     if raggio: bmesh.ops.create_cone(bm, segments=64, cap_ends=True, radius1=raggio, radius2=raggio, depth=alto, matrix=dove)
     else: bmesh.ops.create_cube(bm, size=1, matrix=dove @ Matrix.Diagonal((*misure, 1)))

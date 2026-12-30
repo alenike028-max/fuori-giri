@@ -12,7 +12,7 @@ class UStaticMeshComponent;
 class UMaterialInstanceDynamic;
 
 // Cosa fanno le mani su un punto (Strumenti/crea_gesti.py). Niente: resta fermo a guardare.
-enum class EGesto : uint8 { Niente, Stringe, Preme, Tocca, Aggrappa };
+enum class EGesto : uint8 { Niente, Stringe, Preme, Tocca, Aggrappa, Strappa, Spinge };
 
 // Si gioca con gli occhi di Elia: corsa, doppio salto e scatto. Il corpo c'e: guardando in giu si vedono mani e piedi.
 UCLASS()

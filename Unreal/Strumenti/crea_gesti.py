@@ -211,6 +211,28 @@ def foglio(t):
 FOGLIO = Vector((-14, -36, 132))
 
 
+def strappa(t):
+    """Le mani lavorano una alla volta: afferra, tira a se di scatto, lascia e torna a prendere. Ricomincia da capo senza stacchi."""
+    p = Posa(); fasi = {"r": t % 1, "l": (t + .5) % 1}
+    tiro = {l: liscio(.16, .40, f) - liscio(.52, .92, f) for l, f in fasi.items()}
+    base(p, 5 - 3 * max(tiro.values()), 7 * (tiro["l"] - tiro["r"]), 2.5)
+    for l, s in (("l", 1), ("r", -1)):
+        f = fasi[l]; stretta = 1 - liscio(.48, .60, f) + liscio(.90, 1, f)
+        p.dita(l, tra(MORBIDA, PUGNO, .25 + .62 * stretta), ("pugno", .25 + .65 * stretta), 4 * (1 - stretta))
+        p.mano(l, Vector((s * misto(10, 15, tiro[l]), misto(-50, -31, tiro[l]), 126 - 6 * tiro[l] + 4 * (1 - stretta))), Vector((-s * .25, -.93, .26)), Vector((-s * .86, 0, .50)), (s * 60, 28, 92), pugno(l))
+    return p
+
+
+def spinge(t):
+    """I due palmi si appoggiano e il peso va avanti: per rimettere a posto una guarnizione."""
+    k = liscio(0, .42, t); peso = liscio(.45, .95, t)
+    p = Posa(); base(p, 3 * k + 7 * peso, 0, 3 * peso)
+    for l, s in (("l", 1), ("r", -1)):
+        p.dita(l, tra(MORBIDA, APPOGGIO, k), ("riposo", 0), 6 * k)
+        p.mano(l, misto(Vector((s * 22, -22, 104)), Vector((s * 12.5, -49.5 + 2 * (1 - peso), 131)), k), misto(Vector((0, -.6, .8)), Vector((-s * .16, -.10, .98)), k), misto(Vector((-s * .8, 0, .5)), Vector((-s * .98, 0, -.12)), k), (s * 56, 30, 94), palmo(l))
+    return p
+
+
 def aggrappa(t):
     """Le due mani afferrano un bordo davanti e lo tirano a se: per salire o per reggersi nel vento."""
     k = liscio(0, .3, t); tira = liscio(.35, .95, t)
@@ -221,7 +243,7 @@ def aggrappa(t):
     return p
 
 
-GESTI = {"Ripara": (ripara, 31), "Preme": (preme, 28), "Tocca": (lambda t: preme(t, Vector((-8, -56, 118)), 14), 40), "Solleva": (solleva, 61), "Foglio": (foglio, 16), "Aggrappa": (aggrappa, 31)}
+GESTI = {"Ripara": (ripara, 31), "Preme": (preme, 28), "Tocca": (lambda t: preme(t, Vector((-8, -56, 118)), 14), 40), "Solleva": (solleva, 61), "Foglio": (foglio, 16), "Aggrappa": (aggrappa, 31), "Strappa": (strappa, 37), "Spinge": (spinge, 28)}
 
 
 def anima(nome):
@@ -259,11 +281,11 @@ if FOTO:
     bpy.ops.mesh.primitive_cylinder_add(radius=1.1, depth=30); manico = bpy.context.object
     bpy.ops.mesh.primitive_cube_add(size=1); carta = bpy.context.object; carta.dimensions = (15, .06, 21); carta.location = FOGLIO + Vector((7.2, 0, 7)) * 1
     occhio = Vector((0, -12, 166)); k = 0
-    for nome, momenti in (("Ripara", (1, 10, 19, 27)), ("Preme", (12, 28)), ("Tocca", (40,)), ("Solleva", (10, 32, 58)), ("Foglio", (1, 16)), ("Aggrappa", (12, 30))):
+    for nome, momenti in (("Ripara", (1, 10, 19, 27)), ("Preme", (12, 28)), ("Tocca", (40,)), ("Solleva", (10, 32, 58)), ("Foglio", (1, 16)), ("Aggrappa", (12, 30)), ("Strappa", (1, 10, 16, 28)), ("Spinge", (12, 28))):
         anima(nome); manico.hide_render = nome != "Ripara"; carta.hide_render = nome != "Foglio"
         for f in momenti:
             scena.frame_set(f); bpy.context.view_layer.update(); pb = ossa.pose.bones
-            mira = {"Ripara": DADO + Vector((-6, 0, -4)), "Preme": Vector((-10, -50, 138)), "Tocca": Vector((-8, -56, 118)), "Solleva": (pb["hand_r"].head + pb["hand_l"].head) / 2, "Foglio": FOGLIO, "Aggrappa": (pb["hand_r"].head + pb["hand_l"].head) / 2}[nome]
+            mira = {"Ripara": DADO + Vector((-6, 0, -4)), "Preme": Vector((-10, -50, 138)), "Tocca": Vector((-8, -56, 118)), "Solleva": (pb["hand_r"].head + pb["hand_l"].head) / 2, "Foglio": FOGLIO, "Aggrappa": (pb["hand_r"].head + pb["hand_l"].head) / 2, "Strappa": Vector((0, -46, 124)), "Spinge": Vector((0, -50, 130))}[nome]
             if nome == "Ripara":
                 g = GESTI[nome][0]((f - 1) / 30).nelpugno("r"); d = (DADO - g).normalized(); manico.location = g + d * 9; manico.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
             for vista in (0, 1):

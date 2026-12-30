@@ -25,7 +25,7 @@ public:
 
 protected:
 	virtual void Riparato(int32 Quale) override;
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Aggrappa : Quale == 1 ? EGesto::Stringe : EGesto::Preme; }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Strappa : Quale == 1 ? EGesto::Stringe : EGesto::Spinge; }
 
 private:
 	struct FEco { TObjectPtr<APointLight> Luce; float Tempo = 99.f; float Forza = 1.f; float Ampiezza = 1500.f; };

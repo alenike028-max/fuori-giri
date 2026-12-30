@@ -22,7 +22,7 @@ public:
 protected:
 	virtual void Riparato(int32 Quale) override;
 	virtual bool Attivo(int32 Quale) const override { return Quale == Riparati; }
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 1 ? EGesto::Stringe : EGesto::Preme; }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 1 ? EGesto::Stringe : EGesto::Spinge; }
 
 private:
 	struct FBolla { FVector Posto = FVector::ZeroVector; float Sale = 0.f; float Misura = 0.f; float Fase = 0.f; int32 Colonna = 0; };

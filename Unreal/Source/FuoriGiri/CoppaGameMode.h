@@ -23,7 +23,7 @@ public:
 protected:
 	virtual void Riparato(int32 Quale) override;
 	virtual bool Attivo(int32 Quale) const override { return Quale != Centro || Riparati >= 2; }
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale > Centro ? EGesto::Tocca : Quale == Destra ? EGesto::Stringe : EGesto::Aggrappa; }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale > Centro ? EGesto::Tocca : Quale == Destra ? EGesto::Stringe : EGesto::Strappa; }
 
 private:
 	enum EPunto { Sinistra, Destra, Centro, PrimaVite };

@@ -35,7 +35,7 @@ namespace
 	constexpr float LungaChiave = 26.7f; // dal pugno al centro del dado: Strumenti/crea_sala.py
 	// Per ogni gesto: il file, quanto sta lontano il punto dal corpo, se si ripete. Come in Strumenti/crea_gesti.py.
 	struct FGesto { const TCHAR* Nome; float Distanza; bool bCiclo; };
-	const FGesto TuttiGesti[] = { { TEXT(""), 60.f, false }, { TEXT("Ripara"), 47.f, true }, { TEXT("Preme"), 50.f, false }, { TEXT("Tocca"), 56.f, false }, { TEXT("Aggrappa"), 45.f, false } };
+	const FGesto TuttiGesti[] = { { TEXT(""), 60.f, false }, { TEXT("Ripara"), 47.f, true }, { TEXT("Preme"), 50.f, false }, { TEXT("Tocca"), 56.f, false }, { TEXT("Aggrappa"), 45.f, false }, { TEXT("Strappa"), 50.f, true }, { TEXT("Spinge"), 50.f, false } };
 }
 
 AEliaCharacter::AEliaCharacter()
@@ -130,7 +130,7 @@ void AEliaCharacter::BeginPlay()
 	GetMesh()->SetAnimInstanceClass(LoadClass<UAnimInstance>(nullptr, TEXT("/Game/Characters/Mannequins/Anims/Unarmed/ABP_Unarmed.ABP_Unarmed_C")));
 	Comparsa->SetSkeletalMesh(Corpo);
 	Comparsa->HideBoneByName(TEXT("neck_01"), PBO_None);
-	for (const TCHAR* Nome : { TEXT("Ripara"), TEXT("Preme"), TEXT("Tocca"), TEXT("Aggrappa"), TEXT("Solleva") }) { if (UAnimSequenceBase* G = CaricaGesto(Nome)) { Gesti.Add(Nome, G); } }
+	for (const TCHAR* Nome : { TEXT("Ripara"), TEXT("Preme"), TEXT("Tocca"), TEXT("Aggrappa"), TEXT("Strappa"), TEXT("Spinge"), TEXT("Solleva") }) { if (UAnimSequenceBase* G = CaricaGesto(Nome)) { Gesti.Add(Nome, G); } }
 	Chiave->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Game/Motore/Sala/sala_chiave.sala_chiave"), nullptr, LOAD_NoWarn | LOAD_Quiet));
 }
 

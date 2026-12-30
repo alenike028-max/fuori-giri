@@ -29,8 +29,8 @@ namespace Coppa
 
 	struct Orecchio
 	{
-		float X = 2600.f, Y = 500.f;
-		float MetaX = 2600.f, MetaY = 500.f;
+		float X = 1750.f, Y = -250.f;
+		float MetaX = 1750.f, MetaY = -250.f;
 		Stato Ora = Stato::Vaga;
 		float Tempo = 0.f;
 		int Giro = 0;

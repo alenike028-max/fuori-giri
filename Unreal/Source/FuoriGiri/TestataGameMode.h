@@ -23,7 +23,7 @@ public:
 protected:
 	virtual bool Attivo(int32 Quale) const override { return Quale != Filtrino || Riparati >= 2; }
 	virtual void Riparato(int32 Quale) override;
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale == Filtrino ? EGesto::Aggrappa : Super::GestoPer(Quale); }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == Filtrino ? EGesto::Strappa : Super::GestoPer(Quale); }
 
 private:
 	enum EPunto { Cappello, Registro, Filtrino };

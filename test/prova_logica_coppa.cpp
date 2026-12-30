@@ -24,7 +24,7 @@ int main()
 		Prova(!Colpo && B.Ora == Stato::Vaga, "un rumore solo, poi silenzio: si allontana");
 	}
 	{ // La vite lo porta via e copre chi corre.
-		Orecchio B; B.Sente(5000.f, 0.f, RumoreVite, true); bool Sentito = false;
+		Orecchio B; B.X = 2600.f; B.Y = 500.f; B.Sente(5000.f, 0.f, RumoreVite, true); bool Sentito = false;
 		for (int i = 0; i < 60 * 4; ++i) { Sentito |= B.Sente(B.X, B.Y - 300.f, Rumore(650.f, false)); B.Avanza(D); }
 		Prova(!Sentito && B.X > 4000.f, "la vite lo attira e copre i passi");
 	}

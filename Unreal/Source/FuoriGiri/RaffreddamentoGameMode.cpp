@@ -122,7 +122,7 @@ void ARaffreddamentoGameMode::Costruisci()
 	for (int32 i = 0; i < 3; ++i)
 	{
 		AStaticMeshActor* A = Pezzo(i == 1 ? TEXT("sala_guasto") : TEXT("raffr_tappo"), Punti[i], i == 2 ? 90.f : -90.f);
-		if (A && i != 1) { A->SetActorRotation(FRotationMatrix::MakeFromZ(Uscite[i]).Rotator()); }
+		if (A && i != 1) { A->SetActorLocationAndRotation(Punti[i] - Uscite[i] * 16.f, FRotationMatrix::MakeFromZ(Uscite[i]).Rotator()); }
 	}
 
 	// Luce verde che filtra dai fori della volta, chiara nella vaschetta, ambra nel tubo.
@@ -203,7 +203,7 @@ void ARaffreddamentoGameMode::AggiornaAcqua(float Delta)
 	const float T = FMath::Fmod(TempoPompa, GiroPompa) - (GiroPompa - DuraOnda);
 	const bool bOnda = T > 0.f && Qui.X < FineCorridoio;
 	const bool bRiparo = (Qui.X < 1050.f && Qui.X > 640.f && Qui.Y > 130.f) || (Qui.X < 2150.f && Qui.X > 1740.f && Qui.Y < -130.f);
-	float Voluta = bOnda && !bRiparo ? -FMath::Sin(PI * T / DuraOnda) : 0.f;
+	float Voluta = bOnda && !bRiparo ? -FMath::Sin(PI * T / DuraOnda) * (Qui.Z > 290.f ? 0.2f : 1.f) : 0.f; // sui ripiani, vicino al soffitto, la corrente passa sotto
 	if (T > -0.9f && T - Delta <= -0.9f && Qui.X < FineCorridoio) { if (S) { S->Suona(TEXT("colpo_pistone"), Qui + FVector(900.f, 0.f, 200.f), 0.5f, 0.05f, 0.5f); } Lui->Scossa(0.2f); }
 	// Aperto il termostato, tutto scorre verso il radiatore.
 	const float Aperto = FMath::SmoothStep(18.f, 21.f, TempoCaldo);

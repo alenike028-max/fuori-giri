@@ -10,7 +10,7 @@ import importa_ambienti as ia
 MEL, P = unreal.MaterialEditingLibrary, unreal.MaterialProperty
 LAVORO = os.path.join(ia.RADICE, "Unreal", "Intermediate", "Elia").replace("\\", "/")
 MANICHINO = "/Game/Characters/Mannequins/Meshes/"
-GESTI = ("Ripara", "Preme", "Tocca", "Solleva", "Foglio", "Aggrappa")
+GESTI = ("Ripara", "Preme", "Tocca", "Solleva", "Foglio", "Aggrappa", "Strappa", "Spinge")
 
 
 def esporta():
