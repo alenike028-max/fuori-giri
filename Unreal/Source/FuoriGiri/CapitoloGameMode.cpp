@@ -387,7 +387,7 @@ void ACapitoloGameMode::EffettiRiparazioni(float Delta, bool bVapore)
 		if (!Guasti[i] || Progresso[i] >= 1.f) { continue; }
 		// Da lontano chiama, da vicino si abbassa: a un palmo dagli occhi coprirebbe tutto di rosso.
 		const float Lontano = Elia() ? FVector::Dist(Elia()->Occhi(), Punti[i]) / 450.f : 1.f;
-		Guasti[i]->PointLightComponent->SetIntensity(FMath::Clamp(Lontano * Lontano, 0.05f, 1.f) * (11.f + 7.f * FMath::Sin(4.f * GetWorld()->GetTimeSeconds())));
+		Guasti[i]->PointLightComponent->SetIntensity(FMath::Clamp(Lontano * Lontano, 0.05f, 1.f) * (5.5f + 3.5f * FMath::Sin(4.f * GetWorld()->GetTimeSeconds())));
 		// Vapore dai guasti ancora aperti; non da quello che si sta stringendo, che coprirebbe la vista.
 		if (bSbuffa && i != InRiparazione) { Effetti->Sbuffo(Punti[i] + FVector(0.f, 0.f, 15.f), Uscite[i] * 70.f + FVector(0.f, 0.f, 90.f), 42.f, 1.3f, 0.6f); }
 	}

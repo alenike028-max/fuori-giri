@@ -137,6 +137,8 @@ void AEliaCharacter::BeginPlay()
 void AEliaCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	// A un palmo dal pezzo la torcia si abbassa, altrimenti il metallo diventa una macchia bianca.
+	LuceTorcia->SetIntensity(FMath::FInterpTo(LuceTorcia->Intensity, StaRiparando() ? 1.4f : 6.f, DeltaSeconds, 4.f));
 	Passi();
 	UCharacterMovementComponent* Mov = GetCharacterMovement();
 	if (InTrasporto()) { Vola(DeltaSeconds); Sguardo(DeltaSeconds); return; }

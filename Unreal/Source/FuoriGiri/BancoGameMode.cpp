@@ -79,7 +79,8 @@ void ABancoGameMode::Costruisci()
 		Scatti.Add(Pezzo(TEXT("banco_scatto"), P));
 		LuciScatti.Add(Chiarore(P + FVector(0.f, 0.f, 60.f), Calda, 6.f, 360.f));
 	}
-	Punto(Custodia + FVector(-560.f, 325.f, 122.f), FVector::RightVector, 2.6f, TEXT("spingi la chiave verso di lui"), false);
+	Punto(Custodia + FVector(-560.f, 325.f, 122.f), FVector::RightVector, 2.6f, TEXT("spingi la chiave verso di lui"), true);
+	if (Guasti.Last()) { Guasti.Last()->PointLightComponent->SetLightColor(Calda); } // e un ricordo, non un guasto: niente rosso
 
 	// L'altalena davanti al catalogo.
 	if (AStaticMeshActor* D = Pezzo(TEXT("banco_dado"), Fulcro + FVector(0.f, 0.f, 60.f))) { D->SetActorScale3D(FVector(0.5f)); }

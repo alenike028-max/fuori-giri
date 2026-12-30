@@ -106,14 +106,14 @@ void AAbitacoloGameMode::Costruisci()
 	// La luce del mattino dal vetro, i quadranti accesi, il riflesso sui loro visi.
 	for (const float X : { 900.f, 2500.f, 4100.f, 5700.f }) 
 	{
-		Faro(FVector(X - 200.f, -330.f, 1250.f), FVector(X + 200.f, 120.f, 0.f), Mattino, 5200.f, 58.f, 3400.f, 0.3f);
-		Chiarore(FVector(X, 120.f, 620.f), FLinearColor(0.80f, 0.86f, 1.f), 70.f, 1700.f);
+		Faro(FVector(X - 200.f, -330.f, 1250.f), FVector(X + 200.f, 120.f, 0.f), Mattino, 1900.f, 58.f, 3400.f, 0.3f);
+		Chiarore(FVector(X, 120.f, 620.f), FLinearColor(0.80f, 0.86f, 1.f), 34.f, 1700.f);
 	}
 	Chiarore(FVector(1400.f, 720.f, 260.f), Quadro, 40.f, 900.f);
 	Chiarore(Radio + FVector(80.f, 260.f, 200.f), Quadro, 9.f, 620.f);
-	Faro(FVector(1950.f, 500.f, 900.f), VisoBruno, FLinearColor(1.f, 0.80f, 0.60f), 14000.f, 36.f, 5200.f, 0.f);
-	Faro(FVector(4350.f, 450.f, 950.f), VisoSara, FLinearColor(0.88f, 0.90f, 1.f), 14000.f, 36.f, 5200.f, 0.f);
-	Faro(FVector(3200.f, 900.f, 2600.f), FVector(3200.f, 2900.f, 900.f), Mattino, 9000.f, 70.f, 5200.f, 0.f);
+	Faro(FVector(1950.f, 500.f, 900.f), VisoBruno, FLinearColor(1.f, 0.80f, 0.60f), 60000.f, 36.f, 5200.f, 0.f);
+	Faro(FVector(4350.f, 450.f, 950.f), VisoSara, FLinearColor(0.88f, 0.90f, 1.f), 60000.f, 36.f, 5200.f, 0.f);
+	Faro(FVector(3200.f, 900.f, 2600.f), FVector(3200.f, 2900.f, 900.f), Mattino, 22000.f, 70.f, 5200.f, 0.f);
 	Chiarore(Console + FVector(0.f, -330.f, 330.f), Quadro, 14.f, 800.f);
 	for (const float X : { 300.f, 6100.f }) { Lampeggia.Add(Chiarore(FVector(X, -500.f, 420.f), Freccia, 0.f, 1700.f)); }
 }

@@ -88,7 +88,7 @@ void ACambioGameMode::Costruisci()
 	Punto(FVector(5705.f, -110.f, 124.f), -FVector::ForwardVector, 3.f, TEXT("metti in folle"), true);
 
 	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
-	Faro(FVector(1900.f, 300.f, 1300.f), FVector(2500.f, -230.f, 2700.f), Calda, 3600.f, 36.f, 3200.f, 1.f);
+	Faro(FVector(2350.f, -300.f, 1650.f), FVector(2350.f, 1700.f, 3000.f), Calda, 16000.f, 40.f, 4200.f, 0.f);
 	Chiarore(FVector(2400.f, 0.f, 1750.f), Fredda, 90.f, 1500.f);
 	for (const float X : { 1200.f, 3400.f, 5000.f }) { Chiarore(FVector(X, 0.f, -330.f), FLinearColor(1.f, 0.55f, 0.18f), 40.f, 1300.f); } // l'olio, dal basso
 }
@@ -177,10 +177,10 @@ void ACambioGameMode::AggiornaLeva(float Delta)
 	if (Bruno)
 	{
 		// Dalla cuffia si vede lui, che guida: guarda la strada, e ogni tanto giu.
-		Bruno->Viso = FVector(3050.f, -230.f, 2850.f + 8.f * FMath::Sin(1.2f * Ora));
-		Bruno->Verso = FRotator(-35.f, 180.f, 0.f);
-		Bruno->Osserva(TempoCerca >= 0.f || FMath::Fmod(Ora, 11.f) > 8.f ? Elia()->Occhi() : FVector(-3000.f, -230.f, 2300.f), TempoCerca >= 0.f);
-		Bruno->Allunga(Pomo, FVector(-0.4f, 0.f, -0.9f), 1.f);
+		Bruno->Viso = FVector(2350.f, 1750.f, 3050.f + 8.f * FMath::Sin(1.2f * Ora));
+		Bruno->Verso = FRotator(-35.f, -90.f, 0.f); // sta oltre la parete: nella scatola entra solo lo sguardo
+		Bruno->Osserva(TempoCerca >= 0.f || FMath::Fmod(Ora, 11.f) > 8.f ? Elia()->Occhi() : FVector(-3000.f, -1500.f, 2300.f), TempoCerca >= 0.f);
+		Bruno->Allunga(Pomo, FVector(0.f, -0.5f, -0.85f), 1.f);
 		Bruno->Stringi(0.85f);
 	}
 }
