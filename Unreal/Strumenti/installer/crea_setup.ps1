@@ -4,9 +4,9 @@ param([string]$Gioco, [string]$Uscita)
 $ErrorActionPreference = 'Stop'
 $qui = $PSScriptRoot; $lavoro = Join-Path $qui '..\..\Saved\Installer'; New-Item -ItemType Directory -Force $lavoro | Out-Null
 $net = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-# Icona scelta dal proprietario, se c'e: sta fuori da Git finche non se ne conosce la licenza.
-$icona = "$qui\..\..\Build\Windows\Application.ico"; $scelta = "$qui\..\..\Saved\icona\gioco.ico"
-if (Test-Path $scelta) { $icona = $scelta; Get-ChildItem $Gioco -Recurse -Filter "FuoriGiri*.exe" | ForEach-Object { & "$qui\cambia_icona.ps1" $_.FullName $icona } }
+# L'icona entra anche nei programmi gia impacchettati: cambiarla non obbliga a rifare il gioco.
+$icona = "$qui\..\..\Build\Windows\Application.ico"
+Get-ChildItem $Gioco -Recurse -Filter "FuoriGiri*.exe" | ForEach-Object { & "$qui\cambia_icona.ps1" $_.FullName $icona }
 Copy-Item "$qui\LEGGIMI.txt" $Gioco -Force
 Remove-Item "$Gioco\Manifest_*.txt" -ErrorAction SilentlyContinue  # elenchi di Unreal, inutili a chi gioca
 & "$net\csc.exe" /nologo /target:winexe /platform:x64 /optimize "/out:$lavoro\base.exe" "/win32icon:$icona" "/resource:$qui\sfondo.jpg,sfondo.jpg" `
