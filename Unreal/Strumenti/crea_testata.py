@@ -115,7 +115,7 @@ bmesh.ops.recalc_face_normals(bm, faces=bm.faces); p.unisci(bm, "olio"); fatto(p
 p = Pezzo("testata_pozza"); p.blocco((4.0, 2 * MEZZA, .06), "olio", T((0, 0, FONDO + .30)), .005); fatto(p)
 
 if len(ARG) > 1:
-    scena.render.engine = 'BLENDER_WORKBENCH'; d = scena.display.shading; d.light = 'STUDIO'; d.color_type = 'MATERIAL'; d.show_cavity = True; d.show_shadows = True
+    scena.render.engine = 'BLENDER_WORKBENCH'; d = scena.display.shading; d.light = 'STUDIO'; d.color_type = 'MATERIAL'; d.show_cavity = True; d.show_backface_culling = True; d.show_shadows = True
     scena.render.resolution_x, scena.render.resolution_y = 1280, 720; per = {o.name: o for o in pezzi}
     def metti(n, x, y=0, z=0, giro_=0, scala=(1, 1, 1), gx=0):
         o = per[n].copy(); scena.collection.objects.link(o); o.matrix_world = T((x, y, z)) @ giro(giro_) @ giro(gx, 'X') @ Matrix.Diagonal((*scala, 1)); return o

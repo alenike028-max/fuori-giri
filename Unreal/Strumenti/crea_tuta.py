@@ -256,9 +256,10 @@ bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=8); bpy.o
 usati = {f.material_index for f in elia.data.polygons}
 for i in range(len(elia.data.materials) - 1, -1, -1):
     if i not in usati: elia.active_material_index = i; bpy.ops.object.material_slot_remove()
+# Prima si stacca lo scheletro dal suo genitore, che porta la scala; solo dopo si cancella il resto.
+attiva(A); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 for o in list(bpy.data.objects):
     if o not in (elia, A): bpy.data.objects.remove(o)
-attiva(A); bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM'); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(LAVORO, "elia.blend")))
 elia.data.transform(Matrix.Scale(100, 4)); A.data.transform(Matrix.Scale(100, 4)); sc.unit_settings.scale_length = .01; elia.parent = A; elia.modifiers.new("ossa", 'ARMATURE').object = A; attiva(A); elia.select_set(True)
 bpy.ops.export_scene.fbx(filepath=os.path.join(LAVORO, "SKM_Elia_nuovo.fbx"), use_selection=True, object_types={'ARMATURE', 'MESH'}, axis_forward='Y', axis_up='Z', add_leaf_bones=False, bake_anim=False, mesh_smooth_type='FACE', use_tspace=False, path_mode='STRIP', colors_type='LINEAR')

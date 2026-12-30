@@ -42,6 +42,9 @@ public:
 	// L'aria del condotto: InAria e la velocita a cui porta chi salta, ATerra quanto trascina chi sta in piedi.
 	void SoffiaVento(const FVector& InAria, const FVector& ATerra) { VentoInAria = InAria; VentoATerra = ATerra; }
 
+	// Quanto il pavimento tiene: 1 normale, vicino a zero sul ghiaccio.
+	float Tenuta = 1.f;
+
 	// Colpo che si sente negli occhi: la visuale trema e i colori si separano. Da 0 a 1.
 	void Scossa(float Quanto) { Tremito = FMath::Max(Tremito, Quanto); }
 	void Lampo(float Quanto) { Bagliore = FMath::Max(Bagliore, Quanto); }

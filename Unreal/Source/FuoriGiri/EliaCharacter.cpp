@@ -150,7 +150,7 @@ void AEliaCharacter::Tick(float DeltaSeconds)
 	{
 		TempoScatto -= DeltaSeconds;
 		// Durante lo scatto niente attrito: stessa distanza a terra e in aria.
-		Mov->BrakingDecelerationWalking = TempoScatto > 0.f ? 0.f : Frenata;
+		Mov->BrakingDecelerationWalking = TempoScatto > 0.f ? 0.f : Frenata * Tenuta;
 		Mov->BrakingFrictionFactor = TempoScatto > 0.f ? 0.f : AttritoFrenata;
 		// Finito lo scatto si torna alla velocita di corsa, senza scivolare.
 		// In aria il vento piu veloce dello scatto continua a portarlo.

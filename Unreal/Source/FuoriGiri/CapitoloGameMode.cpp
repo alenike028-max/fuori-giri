@@ -1,5 +1,7 @@
 #include "CapitoloGameMode.h"
 
+#include "GameFramework/PlayerController.h"
+#include "InputCoreTypes.h"
 #include "Engine/SpotLight.h"
 #include "Components/SpotLightComponent.h"
 #include "CilindroController.h"
@@ -174,6 +176,16 @@ APointLight* ACapitoloGameMode::Chiarore(const FVector& Posizione, const FLinear
 	L->PointLightComponent->SetCastShadows(false);
 	L->PointLightComponent->SetAttenuationRadius(Raggio);
 	return L;
+}
+
+void ACapitoloGameMode::PassoPiano()
+{
+	AEliaCharacter* Lui = Elia();
+	const APlayerController* Mani = Lui ? Cast<APlayerController>(Lui->GetController()) : nullptr;
+	if (!Mani) { return; }
+	const bool bPiano = Mani->IsInputKeyDown(EKeys::LeftControl) || Mani->IsInputKeyDown(EKeys::C) || Mani->IsInputKeyDown(EKeys::Gamepad_RightThumbstick);
+	if (bPiano && !Lui->bIsCrouched) { Lui->Crouch(); }
+	else if (!bPiano && Lui->bIsCrouched) { Lui->UnCrouch(); }
 }
 
 void ACapitoloGameMode::Scalda(AStaticMeshActor* Chi, float Quanto)
@@ -354,6 +366,8 @@ void ACapitoloGameMode::AggiornaRiparazioni(float Delta)
 			Riparato(i);
 		}
 	}
+	TempoConsiglio -= Delta;
+	if (Suggerimento.IsEmpty() && TempoConsiglio > 0.f) { Suggerimento = Consiglio; }
 	const EGesto Come = InRiparazione < 0 ? EGesto::Niente : InRiparazione == PuntoVarco ? EGesto::Aggrappa : GestoPer(InRiparazione);
 	Lui->LavoraSu(Come != EGesto::Niente ? &Punti[InRiparazione] : nullptr, Come);
 }

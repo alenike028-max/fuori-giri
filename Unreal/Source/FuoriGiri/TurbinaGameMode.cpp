@@ -130,7 +130,7 @@ void ATurbinaGameMode::Costruisci()
 	// Le pareti: chi cammina non sale lungo il tubo.
 	for (const float Lato : { -1.f, 1.f }) { Solido(FVector(FineFreddo / 2.f, Lato * 410.f, 400.f), FVector(FineFreddo + 200.f, 60.f, 900.f)); }
 
-	Punto(FVector(2600.f, -372.f, 150.f), FVector::RightVector, 3.f, TEXT("stringi la fascetta"), true);
+	Punto(FVector(2600.f, -372.f, 150.f), FVector::RightVector, 2.2f, TEXT("stringi la fascetta"), true);
 	Punto(FVector(FineFreddo - 260.f, 372.f, 130.f), -FVector::RightVector, 3.f, TEXT("sblocca il dado gelato"), true);
 	Punto(FVector(Scarico.X, Scarico.Y - 34.f, Scarico.Z), -FVector::RightVector, 2.6f, TEXT("strappa l'olio cotto"), true);
 	Pezzo(TEXT("sala_guasto"), Punti[Fascetta], -90.f);
@@ -237,7 +237,7 @@ void ATurbinaGameMode::AggiornaPiastre(float Delta)
 	{
 		// Le prime due restano scure: li si arriva, e si guarda come funziona.
 		const bool bFerma = i < 2;
-		const float C = bRicordo ? FMath::FInterpTo(0.18f, 0.f, 1.f, 1.f) : bFerma ? 0.12f : Calore(TempoPiastre, i);
+		const float C = bRicordo ? 0.f : bFerma ? 0.12f : Calore(TempoPiastre, i);
 		Scalda(Piastre[i], C);
 		Bagliori[i]->PointLightComponent->SetIntensity(26.f * C * C);
 		if (bFerma || bRicordo) { continue; }
@@ -296,7 +296,7 @@ void ATurbinaGameMode::AggiornaMano(float Delta)
 	Bruno->Verso = FRotator(-80.f, 180.f, 0.f);
 	Bruno->Chino = 8.f;
 	Bruno->Osserva(Foro, false);
-	const FVector Meta(FMath::Clamp(Qui.X, PostoSonda - 420.f, PostoSonda + 420.f), FMath::Clamp(Qui.Y, -240.f, 240.f), Qui.Z + 60.f);
+	const FVector Meta(FMath::Clamp(Qui.X, PostoSonda - 330.f, PostoSonda + 330.f), FMath::Clamp(Qui.Y, -240.f, 240.f), Qui.Z + 60.f);
 	if (Presa < 0.f) { Caccia = FMath::VInterpConstantTo(Caccia, Meta, Delta, 210.f); }
 	Bruno->Allunga(FMath::Lerp(Foro + FVector(0.f, 0.f, 420.f), Caccia, Mano), FVector(0.f, 0.f, -1.f), FMath::Max(Mano, 0.02f));
 	Bruno->Stringi(Presa >= 0.f ? 0.8f : 0.25f + 0.25f * FMath::Sin(3.f * T), true);
@@ -333,7 +333,7 @@ void ATurbinaGameMode::AggiornaGhiaccio(float Delta)
 	UCharacterMovementComponent* Passi = Lui->GetCharacterMovement();
 	const bool bSulGhiaccio = Qui.X > InizioFreddo - 20.f;
 	Passi->GroundFriction = bSulGhiaccio ? 0.9f : AttritoVero;
-	Passi->BrakingDecelerationWalking = bSulGhiaccio ? 260.f : FrenataVera;
+	Lui->Tenuta = bSulGhiaccio ? 0.12f : 1.f;
 	if (bSulGhiaccio && !bRicordo)
 	{
 		ProssimoGhiaccio -= Delta * (Giro > 1.5f ? 1.8f : 1.f);

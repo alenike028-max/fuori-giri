@@ -37,7 +37,7 @@ MOTORE = {
 # Quello che si guarda a mezzo metro vuole una grana piu fine.
 for k in ("metallo", "ottone", "rame", "alluminio", "acciaio", "ghisa", "gomma", "plastica"):
     MOTORE[k + "_fine"] = MOTORE[k][:-1] + (38,)
-FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina")
+FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent")
 SPECIALI = {("sala_parete", "metallo"): "canna", ("sala_pistone", "metallo"): "pistone"}
 SPECIALI.update({(pezzo, k): k + "_fine" for pezzo in ("sala_chiave", "sala_guasto", "sala_candela", "sala_tubo") for k in ("metallo", "ottone", "rame")})
 

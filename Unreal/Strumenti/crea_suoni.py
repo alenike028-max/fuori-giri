@@ -148,3 +148,27 @@ x = rumore(S, banda(310, 1.0)) * (1 + .25 * np.sin(giro(1.17)) + .15 * np.sin(gi
 for k in range(70):
     b0, n = caso.uniform(110, 360), int(caso.uniform(.05, .13) * F); u = np.arange(n) / F; e = np.sin(2 * np.pi * (b0 * u + b0 * 2.4 * u ** 2)) * np.sin(np.pi * np.arange(n) / n) ** 2 * caso.uniform(.3, 1.1); i = caso.integers(0, len(x)); idx = (i + np.arange(n)) % len(x); x[idx] += e
 salva("ciclo_olio", x, .7)
+
+# Turbina: il ghiacciolo che scricchiola e quello che va in pezzi. --------
+caso = np.random.default_rng(41); s = 1.0; x = np.zeros(int(s * F))
+for k in range(26):
+    da = .9 * caso.random() ** .6; e = modi(.08, ((caso.uniform(1800, 5200), .006, 1), (caso.uniform(700, 1500), .010, .6))) * caso.uniform(.15, .9); i = int(da * F); x[i:i + len(e)] += e[:len(x) - i]
+salva("ghiaccio", stanza(x, 1.0, .3, 5000), .7)
+s = 1.4; x = .9 * rumore(s, banda(2600, .9)) * urto(s, .001, .05) + .7 * modi(s, ((130, .06, 1),))
+for k in range(60):
+    da = .02 + .9 * caso.random() ** 2.2; e = modi(.22, ((caso.uniform(2200, 7500), .03, 1), (caso.uniform(3500, 9000), .02, .5))) * caso.uniform(.05, .4); i = int(da * F); n = min(len(e), len(x) - i); x[i:i + n] += e[:n]
+salva("vetro", stanza(x, 1.1, .28, 6000), .8)
+
+# Raffreddamento: l'acqua attorno alla testa e il fiato ripreso. ----------
+caso = np.random.default_rng(57); S = 8; t = tempo(S); giro = lambda hz: 2 * np.pi * round(hz * S) / S * t
+x = rumore(S, banda(170, 1.1)) * (1 + .3 * np.sin(giro(.37)) + .2 * np.sin(giro(.9))) + .35 * rumore(S, banda(60, .6)) + .10 * rumore(S, banda(700, .8)) * (1 + .5 * np.sin(giro(.62)))
+for k in range(110):
+    b0, n = caso.uniform(220, 900), int(caso.uniform(.02, .08) * F); u = np.arange(n) / F; e = np.sin(2 * np.pi * (b0 * u + b0 * 4 * u ** 2)) * np.sin(np.pi * np.arange(n) / n) ** 2 * caso.uniform(.05, .45); i = caso.integers(0, len(x)); idx = (i + np.arange(n)) % len(x); x[idx] += e
+salva("ciclo_acqua", x, .6)
+s = 1.5; t = tempo(s); g = np.clip(t / .5, 0, 1) ** 1.5 * np.clip((1.15 - t) / .35, 0, 1); x = rumore(s, banda(1500, 1.0)) * g + .5 * rumore(s, banda(480, .8)) * g
+salva("respiro", stanza(x, .5, .12, 3500), .6)
+
+# Ventola: la corrente che ti prende sotto e ti alza. ----------
+s = 1.3; t = tempo(s); g = np.clip(t / .18, 0, 1) ** 2 * np.exp(-np.clip(t - .2, 0, None) * 3.2)
+x = rumore(s, banda(340, .9)) * g + .55 * rumore(s, banda(1100, .7)) * g ** 2 + .5 * np.sin(2 * np.pi * (60 * t + 34 * t ** 2)) * g
+salva("soffio", stanza(x, .6, .16, 3000), .7)

@@ -194,11 +194,11 @@ void ACilindroGameMode::CambioFase()
 
 void ACilindroGameMode::AggiornaEffetti(float Delta)
 {
-	auto Scocca = [Delta](float& Attesa, float Ogni)
+	auto Scocca = [Delta](float& Pausa, float Ogni)
 	{
-		Attesa -= Delta;
-		if (Attesa > 0.f) { return false; }
-		Attesa = Ogni;
+		Pausa -= Delta;
+		if (Pausa > 0.f) { return false; }
+		Pausa = Ogni;
 		return true;
 	};
 

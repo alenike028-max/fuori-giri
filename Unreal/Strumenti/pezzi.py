@@ -26,6 +26,21 @@ def usura(me, stretto=.12):
         for l in f.loops: l[c] = v
     bm.to_mesh(me); bm.free()
 
+def pulisci(me):
+    """I tagli lasciano facce sottilissime o doppie, che Unreal rifiuta: si tolgono, e il resto si divide in triangoli."""
+    bm = bmesh.new(); bm.from_mesh(me)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-5)
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
+    viste, via = set(), []
+    for f in bm.faces:
+        k = frozenset(v.index for v in f.verts)
+        if f.calc_area() < 1e-9 or k in viste: via.append(f)
+        viste.add(k)
+    bmesh.ops.delete(bm, geom=via, context='FACES')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+    bm.to_mesh(me); bm.free(); me.validate(clean_customdata=False)
+
+
 class Pezzo:
     """Accumula forme in una sola mesh con piu materiali."""
     def __init__(s, nome): s.nome, s.bm, s.mats = nome, bmesh.new(), []
@@ -60,6 +75,7 @@ class Pezzo:
     def salva(s, cubo=4.0):
         me = bpy.data.meshes.new(s.nome); s.bm.to_mesh(me); s.bm.free()
         for m in s.mats: me.materials.append(mat(m))
+        pulisci(me)
         usura(me)
         o = bpy.data.objects.new(s.nome, me); scena.collection.objects.link(o)
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o

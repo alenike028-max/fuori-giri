@@ -70,6 +70,10 @@ protected:
 	AStaticMeshActor* Solido(const FVector& Centro, const FVector& Misure, float Yaw = 0.f, const TCHAR* Mesh = Forme::Cubo);
 	// Chi cade torna su in volo, senza che il gioco si fermi.
 	void Riporta(const FVector& Dove, const FVector& Via, const FVector& Osserva, float Durata = 1.8f, const TCHAR* Suono = TEXT("scatto"));
+	// Un consiglio che resta in vista qualche secondo, quando non c'e altro da toccare.
+	void Consiglia(const FString& Testo, float Secondi) { Consiglio = Testo; TempoConsiglio = Secondi; }
+	// Con CTRL, C o la levetta destra premuta si cammina accucciati: piano e senza rumore. Da chiamare ogni fotogramma.
+	void PassoPiano();
 	// Il metallo si arroventa: da 0 (spento) a 1 (arancio). Vale per i pezzi con i materiali del motore.
 	void Scalda(AStaticMeshActor* Chi, float Quanto);
 	// Un faro che guarda un punto, per torce e lampade di chi sta fuori.
@@ -131,6 +135,8 @@ private:
 	float TempoTesto = 0.f;
 	TArray<FBattuta> Copione;
 	float Attesa = 0.f;
+	FString Consiglio;
+	float TempoConsiglio = 0.f;
 	float AttesaVapore = 0.f;
 	float AttesaScintille = 0.f;
 	float AttesaChiave = 0.f;

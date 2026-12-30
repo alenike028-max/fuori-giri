@@ -171,7 +171,7 @@ void ATestataGameMode::CambioFase()
 		if (++Gas == 1) { Di(TEXT("BRUNO: Adesso un po' di gas. Senti come canta."), 2.5f); }
 		else if (Gas == 3) { Di(TEXT("BRUNO: Ancora un filo."), 2.f); }
 	}
-	else if (Orologio.Corrente == Testata::Fase::Gas && Gas == 1) { Suggerimento = TEXT("La molla che risale ti lancia: salta ancora, in volo"); }
+	else if (Orologio.Corrente == Testata::Fase::Gas && Gas == 1) { Consiglia(TEXT("La molla che risale ti lancia: salta ancora, in volo"), 8.f); }
 }
 
 void ATestataGameMode::AggiornaPunterie(float Delta)
@@ -215,7 +215,6 @@ void ATestataGameMode::AggiornaPunterie(float Delta)
 			Lui->LaunchCharacter(FVector(0.f, 0.f, SpintaLancio), false, true);
 			Lui->Scossa(0.45f);
 			if (S) { S->Suona(TEXT("molla"), Dove, 1.f, 0.05f); }
-			Suggerimento.Empty();
 		}
 	}
 	for (AStaticMeshActor* A : Alberi) { if (A) { A->SetActorRotation(FQuat(FVector::XAxisVector, -Orologio.Angolo)); } }

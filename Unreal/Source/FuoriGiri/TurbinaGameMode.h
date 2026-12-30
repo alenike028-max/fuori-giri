@@ -68,7 +68,6 @@ private:
 	float Presa = -1.f;      // da quando la mano lo tiene
 	float ProssimoGhiaccio = 2.f;
 	float AttritoVero = 8.f;
-	float FrenataVera = 2048.f;
 	FVector Caccia = FVector::ZeroVector;
 	bool bDettoCentro = false;
 	bool bDettoFreddo = false;
