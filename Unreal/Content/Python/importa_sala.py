@@ -37,7 +37,7 @@ MOTORE = {
 # Quello che si guarda a mezzo metro vuole una grana piu fine.
 for k in ("metallo", "ottone", "rame", "alluminio", "acciaio", "ghisa", "gomma", "plastica"):
     MOTORE[k + "_fine"] = MOTORE[k][:-1] + (38,)
-FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte")
+FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco")
 SPECIALI = {("sala_parete", "metallo"): "canna", ("sala_pistone", "metallo"): "pistone"}
 SPECIALI.update({(pezzo, k): k + "_fine" for pezzo in ("sala_chiave", "sala_guasto", "sala_candela", "sala_tubo") for k in ("metallo", "ottone", "rame")})
 
@@ -388,6 +388,9 @@ def modelli(mat):
         m = ia.importa(file, CARTELLA, nome, o)
         for i, s in enumerate(m.get_editor_property("static_materials")):
             slot = str(s.get_editor_property("imported_material_slot_name")).split(".")[0]
+            if slot.startswith("elia_"):  # l'Elia di allora porta la pelle e i vestiti di importa_ambienti.py
+                m.set_material(i, unreal.load_asset(f"/Game/Motore/Materiali/M_vero_{slot}"))
+                continue
             m.set_material(i, mat[SPECIALI.get((nome, slot), slot)])
         ia.EAL.save_loaded_asset(m)
         b = m.get_bounding_box()
