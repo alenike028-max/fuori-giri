@@ -192,7 +192,7 @@ void ATurbinaGameMode::AggiornaGiranti(float Delta)
 			if (Fase == EFase::Avviso && S) { S->Suona(TEXT("avviamento"), Lui->GetActorLocation() + FVector(-300.f, 0.f, 300.f), 0.8f, 0.f, 0.9f); }
 		}
 	}
-	const float Voluto = bRicordo ? 0.f : bGas && Fase == EFase::Gas ? GiroGas : GiroCalma;
+	const float Voluto = bRicordo ? 0.f : bGas && Fase == EFase::Gas ? GiroGas : Preso >= 3 ? 0.55f * GiroCalma : GiroCalma; // chi e gia stato preso tre volte ha piu tempo
 	Giro = FMath::FInterpConstantTo(Giro, Voluto, Delta, bRicordo ? 0.25f : 1.8f);
 	Angolo = FMath::Fmod(Angolo + Giro * Delta, 2.f * Pi);
 	const FQuat Q(FVector::XAxisVector, Angolo);
