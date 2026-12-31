@@ -38,8 +38,9 @@ public:
 	void LavoraSu(const FVector* Dado, EGesto Come = EGesto::Stringe, const FVector* Fuori = nullptr);
 	// Aggrappato a qualcosa che si muove: le mani restano su quel punto e il corpo segue. Nullo: lascia la presa, con la spinta che aveva.
 	void Appendi(const FVector* Presa, const FVector& Verso = FVector::ForwardVector);
+	FVector GuardaLavoro = FVector::ZeroVector; // dove guarda mentre lavora, se non e il pezzo
 	// Chi spinge qualcosa di grande che gira cammina con lei.
-	void SpingeVerso(const FVector& Verso) { if (bLavora) { VersoLavoro = Verso.GetSafeNormal2D(); const FVector Qui = GetActorLocation(); PostoPrima = FVector(Qui.X, Qui.Y, PostoPrima.Z); PostoTorna = PostoPrima; } }
+	void SpingeVerso(const FVector& Verso, const FVector& Guarda = FVector::ZeroVector) { if (bLavora) { GuardaLavoro = Guarda; VersoLavoro = Verso.GetSafeNormal2D(); const FVector Qui = GetActorLocation(); PostoPrima = FVector(Qui.X, Qui.Y, PostoPrima.Z); PostoTorna = PostoPrima; } }
 	bool Appeso() const { return bAppeso; }
 	// Durante una scena guidata le braccia si vedono solo se richieste: gesto, istante in secondi, quanto sono alzate (0 fuori vista).
 	void ManiInScena(const TCHAR* Gesto, float Secondi, float Quanto);

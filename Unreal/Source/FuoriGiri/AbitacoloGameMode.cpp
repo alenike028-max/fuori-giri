@@ -114,7 +114,7 @@ void AAbitacoloGameMode::Costruisci()
 	// La luce del mattino dal vetro, i quadranti accesi, il riflesso sui loro visi.
 	for (const float X : { 900.f, 2500.f, 4100.f, 5700.f }) 
 	{
-		Faro(FVector(X - 200.f, -330.f, 1250.f), FVector(X + 200.f, 120.f, 0.f), Mattino, 620.f, 58.f, 3400.f, 0.6f);
+		Faro(FVector(X - 200.f, -330.f, 1250.f), FVector(X + 200.f, 120.f, 0.f), Mattino, 190.f, 58.f, 3400.f, 1.6f);
 		Chiarore(FVector(X, 120.f, 620.f), FLinearColor(0.80f, 0.86f, 1.f), 13.f, 1700.f);
 	}
 	Chiarore(FVector(1400.f, 720.f, 260.f), Quadro, 40.f, 900.f);

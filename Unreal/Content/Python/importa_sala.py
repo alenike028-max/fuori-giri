@@ -60,7 +60,7 @@ FOTO = {
     "tela": ("foto_stoffa", (.50, .45, .36), .80, .98, .15, .0, 45, 0),
     "legno": ("foto_legno", (.36, .215, .115), .34, .72, .22, .3, 420, 0),
     "pelle": ("foto_pelle", (.034, .034, .037), .36, .60, .10, .2, 95, 0),
-    "pelle_grande": ("foto_pelle", (.036, .036, .040), .38, .66, .16, .2, 520, 0),  # la grana vista da chi e alto otto millimetri
+    "pelle_grande": ("foto_pelle", (.075, .073, .076), .42, .70, .16, .2, 520, 0),  # la grana vista da chi e alto otto millimetri
     "foglio": ("foto_foglio", (.80, .77, .69), .60, .90, .12, .0, 240, 0),
 }
 for k, (sup, tinta, r0, r1, sporco, usura, passo, salta) in FOTO.items():
@@ -181,16 +181,19 @@ def metallo(nome, mondo):
 
 BASE = """
 // Lo sporco sta dove si ferma davvero: nelle pieghe e nei pori. Le macchie grandi contano poco, se no da vicino sembrano nuvole.
+// Le chiazze larghe delle fotografie si tolgono confrontandole con la stessa foto, sfocata: resta la grana, che e quella che si guarda.
+float3 F = Foto * lerp(1.0, clamp(0.40 / max(0.06, dot(FotoLarga, float3(0.333, 0.333, 0.333))), 0.55, 1.8), 0.78);
+float mb = saturate(0.5 + (Masc.b - Larga.b) * 1.25 + (Larga.b - 0.5) * 0.28), mg = saturate(0.5 + (Masc.g - Larga.g) * 1.15 + (Larga.g - 0.5) * 0.35), mr = saturate(Masc.r + (1.0 - Larga.r) * 0.65);
 float nuv = Sporco.r * 0.35 + Sporco2.r * 0.65, cola = Sporco.g, fine = lerp(0.5, Micro.g, Vicino), graffio = lerp(0.5, Micro.b, Vicino);
-float s = saturate((nuv * 0.13 + cola * 0.26 + Usura.g * 1.00 + (1.0 - Masc.r) * 1.0 + (0.5 - fine) * 0.60 - 0.37) * 2.1) * QuantoSporco * 0.85;
+float s = saturate((nuv * 0.13 + cola * 0.26 + Usura.g * 1.00 + (1.0 - mr) * 1.0 + (0.5 - fine) * 0.60 - 0.37) * 2.1) * QuantoSporco * 0.85;
 float u = saturate((Usura.r * 1.7 + nuv * 0.25 + graffio * 0.60 - 0.80) * 3.0) * QuantaUsura * saturate(Usura.r * 6.0);
 float salta = Masc.b * Schegge;
-float3 c = lerp(Tinta * lerp(0.72, 1.18, Masc.b), Tinta * Foto * 2.5, QuantaFoto) * lerp(0.55, 1.0, Masc.r) * lerp(1.0, lerp(0.80, 1.20, graffio), Grana);
+float3 c = lerp(Tinta * lerp(0.74, 1.16, mb), Tinta * F * 2.5, QuantaFoto) * lerp(0.55, 1.0, mr) * lerp(1.0, lerp(0.80, 1.20, graffio), Grana);
 c = lerp(c, float3(0.50, 0.50, 0.51), salta);
 c = lerp(c, c * float3(0.34, 0.27, 0.20) + float3(0.010, 0.007, 0.004), s);
 float metallo = lerp(Metallo, 1.0, salta) * (1.0 - 0.75 * s);
 c = lerp(c, Metallo > 0.5 ? saturate(Tinta * 1.35 + 0.05) : saturate(Tinta * 2.2 + 0.03), u);
-float r = saturate(lerp(RuvidoMin, RuvidoMax, Masc.g) + (fine - 0.5) * 0.34 * Grana);
+float r = saturate(lerp(RuvidoMin, RuvidoMax, mg) + (fine - 0.5) * 0.34 * Grana);
 r = lerp(r, 0.86, s * 0.85); r = max(lerp(r, RuvidoMin * 0.9, u), 0.02);
 """
 
@@ -234,7 +237,10 @@ def motore(nome):
     vd = unreal.CustomInput(); vd.set_editor_property("input_name", "D"); vicino.set_editor_property("inputs", [vd]); lega(fondo, "", vicino, "D")
     vc = nodo(m, unreal.MaterialExpressionVertexColor, -1300, 400)
     foto = nodo(m, TS, -1300, 900, parameter_name="Foto", texture=ia.superficie("foto_graffiato")[2], sampler_type=ST.SAMPLERTYPE_COLOR); lega(k, "", foto, "UVs")
-    ing = {"Foto": (foto, "RGB"), "Masc": (ma, "RGB"), "Sporco": (sp, "RGB"), "Sporco2": (sp2, "RGB"), "Micro": (mi, "RGB"), "Vicino": (vicino, ""), "Usura": (vc, ""), "Tinta": (colore(m, "Tinta", (.5, .5, .5), 600), "")}
+    larghi = dict(mip_value_mode=unreal.TextureMipValueMode.TMVM_MIP_BIAS, const_mip_value=5)
+    foto_l = nodo(m, TS, -1300, 1900, parameter_name="Foto", texture=ia.superficie("foto_graffiato")[2], sampler_type=ST.SAMPLERTYPE_COLOR, **larghi); lega(k, "", foto_l, "UVs")
+    ma_l = nodo(m, TS, -1300, 2150, parameter_name="Maschere", texture=maschere, sampler_type=ST.SAMPLERTYPE_MASKS, **larghi); lega(k, "", ma_l, "UVs")
+    ing = {"Foto": (foto, "RGB"), "FotoLarga": (foto_l, "RGB"), "Masc": (ma, "RGB"), "Larga": (ma_l, "RGB"), "Sporco": (sp, "RGB"), "Sporco2": (sp2, "RGB"), "Micro": (mi, "RGB"), "Vicino": (vicino, ""), "Usura": (vc, ""), "Tinta": (colore(m, "Tinta", (.5, .5, .5), 600), "")}
     for i, (nome_, v) in enumerate((("RuvidoMin", .3), ("RuvidoMax", .6), ("Metallo", 1.0), ("QuantoSporco", .4), ("QuantaUsura", .5), ("QuantaFoto", 0.0), ("Schegge", 0.0), ("Grana", 1.0))):
         ing[nome_] = (numero(m, nome_, v, 750 + 110 * i), "")
     F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
@@ -312,16 +318,17 @@ def condensa(nome):
     velo = conto(m, -800, 0, """float v = saturate(0.62 + 0.8 * (A.r - 0.5) + 0.5 * (B.r - 0.5));
 v *= 1.0 - 0.8 * smoothstep(0.46, 0.74, A.g);
 return v * saturate(1.15 - P.z / 1500.0);""", F1, A=(s[0], "RGB"), B=(s[1], "RGB"), P=(posto, ""))
-    esce(conto(m, -450, 0, "return float3(0.115, 0.140, 0.160) * V + 0.004;", F3, V=(velo, "")), "", P.MP_BASE_COLOR)
-    esce(conto(m, -450, 200, "return lerp(0.05, 0.60, V);", F1, V=(velo, "")), "", P.MP_ROUGHNESS)
+    esce(conto(m, -450, 0, "return float3(0.020, 0.026, 0.031) * V + 0.002;", F3, V=(velo, "")), "", P.MP_BASE_COLOR)
+    esce(conto(m, -450, 200, "return lerp(0.12, 0.70, V);", F1, V=(velo, "")), "", P.MP_ROUGHNESS)
+    esce(numero(m, "Riflesso", .12, 1000), "", P.MP_SPECULAR)
     esce(conto(m, -450, 400, """float2 q = float2(P.x, P.z * 1.89) + (B.rg - 0.5) * 70.0;
 const float4 L[9] = { float4(650, 980, 150, 1), float4(1330, 1360, 95, 0), float4(2050, 820, 185, 0), float4(2480, 1260, 120, 1), float4(3420, 1010, 165, 0), float4(3950, 1450, 105, 1), float4(4700, 860, 190, 0), float4(5420, 1230, 125, 1), float4(6050, 900, 150, 0) };
-float3 c = float3(0.010, 0.015, 0.022) * (0.5 + V);
+float3 c = float3(0.030, 0.046, 0.066) * (0.35 + V);
 [unroll] for (int i = 0; i < 9; i++)
 {
     float d = length(q - L[i].xy) / L[i].z, tremola = 0.94 + 0.06 * sin(T * (1.3 + 0.37 * i) + i * 2.1);
     float m = smoothstep(1.08, 0.90, d) * (0.55 + 0.45 * smoothstep(0.5, 0.95, d));
-    c += m * tremola * lerp(float3(0.34, 0.52, 0.80), float3(0.95, 0.52, 0.20), L[i].w) * (0.12 + 0.55 * V);
+    c += m * tremola * lerp(float3(0.34, 0.52, 0.80), float3(0.95, 0.52, 0.20), L[i].w) * (0.10 + 0.55 * V);
 }
 return c * Forza;""", F3, P=(posto, ""), T=(tempo, ""), B=(s[1], "RGB"), V=(velo, ""), Forza=(numero(m, "Forza", 1.0, 900), "")), "", P.MP_EMISSIVE_COLOR)
     return ia.finisci(m)
@@ -349,7 +356,7 @@ return float3(1, 1, 1) * lerp(0.16, 1.0, r);""", unreal.CustomMaterialOutputType
 # Pezzi con un materiale tutto loro: non i metalli e le plastiche del motore.
 PROPRI = {"condensa": "M_sala_condensa"}
 # Dentro, bordo, onda, velo d'arcobaleno, ruvido.
-LIQUIDI = {"olio": ((.016, .0065, .0012), (.38, .135, .014), .16, .55, .03), "acqua": ((.004, .010, .011), (.055, .125, .120), .55, 0.0, .02)}
+LIQUIDI = {"olio": ((.016, .0065, .0012), (.38, .135, .014), .16, .55, .03), "acqua": ((.004, .007, .008), (.040, .060, .064), .40, 0.0, .02)}
 
 
 def luminoso(nome, istanze):

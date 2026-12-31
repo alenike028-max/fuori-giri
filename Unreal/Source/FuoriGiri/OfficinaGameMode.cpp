@@ -653,6 +653,7 @@ void AOfficinaGameMode::AggiornaFinale(float Delta)
 	}
 	Suggerimento.Empty();
 	InvitoAttivo = -1;
+	for (const TObjectPtr<APointLight>& G : Guasti) { if (G) { G->PointLightComponent->SetIntensity(0.f); } }
 	// Tre colpi a motore spento: i neon calano, come la prima volta.
 	Battito = FMath::Max(0.f, Battito - Delta * 3.4f);
 	for (const float Q : { 8.6f, 9.05f, 9.5f }) { if (Passa(Q)) { Battito = 1.f; if (S) { S->Suona(TEXT("toc"), Fonti[2], 1.f, 0.f); } } }
@@ -662,7 +663,7 @@ void AOfficinaGameMode::AggiornaFinale(float Delta)
 	LuceColpi->PointLightComponent->SetIntensity(9.f * Battito);
 
 	const float Giu = FMath::Square(FMath::Clamp((T - 3.1f) / 1.5f, 0.f, 1.f)), Su = Tra(12.4f, 14.2f);
-	CofanoFinale = T < 6.f ? 1.f - Giu : Su;
+	CofanoFinale = 0.70f * (T < 6.f ? 1.f - Giu : Su); // fin dove arriva il suo braccio
 	if (Passa(4.6f) && S) { S->Suona(TEXT("gancio"), FVector(-215.f, 0.f, 105.f), 1.f, 0.f, 0.8f); }
 	if (Passa(12.3f) && S) { S->Suona(TEXT("scatto"), FVector(-215.f, 0.f, 105.f), 0.8f); }
 	AggiornaAuto(Delta);
@@ -671,7 +672,7 @@ void AOfficinaGameMode::AggiornaFinale(float Delta)
 	if (Sara && Sportello)
 	{
 		const FVector Bordo = Sportello->GetActorTransform().TransformPosition(FVector(-112.f, 16.f, -3.f));
-		Sara->Viso = FMath::Lerp(FVector(-300.f, 26.f, 151.f), FVector(-392.f, 96.f, 152.f), Via) - FVector(0.f, 0.f, 9.f * Tra(3.1f, 4.6f) * (1.f - Tra(4.8f, 5.6f)));
+		Sara->Viso = FMath::Lerp(FVector(-264.f, 24.f, 151.f), FVector(-372.f, 96.f, 152.f), Via) - FVector(0.f, 0.f, 9.f * Tra(3.1f, 4.6f) * (1.f - Tra(4.8f, 5.6f)));
 		Sara->Verso = FRotator(0.f, 150.f * Via, 0.f);
 		Sara->Chino = 12.f * Tra(3.1f, 4.6f) * (1.f - Tra(4.8f, 5.6f)) + 20.f * Su;
 		const bool bSente = T > 9.7f;

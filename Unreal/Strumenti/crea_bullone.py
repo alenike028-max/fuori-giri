@@ -11,9 +11,12 @@ caso = random.Random(1603); pezzi = []; X, Y = giro(90, 'Y'), giro(90, 'X')
 def fatto(p, cubo=2.0): pezzi.append(p.salva(cubo))
 def riga(p, da, a, largo, z, dove=Matrix.Identity(4)):
     """Una pennellata: strisce affiancate che cominciano e finiscono dove capita, piu spesse in mezzo."""
-    for k in range(9):
-        y = largo * (-.5 + (k + .5) / 9); s, f = da + caso.uniform(0, .10) * (1 + abs(k - 4)), a - caso.uniform(0, .16) * (1 + abs(k - 4) * .6)
-        p.blocco((f - s, largo / 8.2, .012 + .010 * (1 - abs(k - 4) / 5)), "giallo", dove @ T(((s + f) / 2, y, z)) @ giro(caso.uniform(-.5, .5)), .005)
+    n = 34; q = [caso.uniform(0, 6.28) for _ in range(6)]; l = a - da
+    for k in range(n):  # setole vicine finiscono vicine: il bordo e frastagliato, non a gradini
+        u = (k + .5) / n; y = largo * (u - .5); b = abs(2 * u - 1) ** 3
+        s = da + l * (.025 + .03 * math.sin(7 * u + q[0]) + .02 * math.sin(19 * u + q[1]) + .10 * b) + caso.uniform(0, .02) * l
+        f = a - l * (.05 + .05 * math.sin(6 * u + q[2]) + .035 * math.sin(17 * u + q[3]) + .16 * b) - caso.uniform(0, .05) * l * (caso.random() < .4)
+        p.blocco((f - s, largo / n * 1.12, .010 + .012 * (1 - b) * (.7 + .3 * math.sin(23 * u + q[4]))), "giallo", dove @ T(((s + f) / 2, y, z)), .003)
 # Il pavimento: fusione lavorata attorno al bullone, nervature a raggiera, viti piu piccole che tengono il coperchio.
 p = Pezzo("bull_piano"); p.tornito([(2.05, -.6), (2.05, -.02), (2.12, .05), (4.6, .05), (4.72, -.02), (4.9, -.10), (10.9, -.10), (10.9, -.6)], "alluminio", 120)
 p.tornito([(3.2, .05), (3.2, .062), (4.4, .062), (4.4, .05)], "acciaio", 120)
@@ -39,10 +42,10 @@ fatto(p, 1)
 # La chiave ad anello, lunga quasi otto metri: anello a dodici punte, stelo a doppia T, impugnatura consumata.
 p = Pezzo("bull_chiave"); p.tornito([(1.80, -.27), (2.42, -.27), (2.56, -.16), (2.56, .16), (2.42, .27), (1.80, .27)], "acciaio", 72, T((0, 0, .74)), chiuso=True)
 for k in range(12): p.blocco((.16, .30, .52), "metallo", giro(30 * k + 15) @ T((1.83, 0, .74)), .04)
-g = T((2.3, 0, .74)) @ giro(-4.2, 'Y'); p.blocco((5.7, .74, .24), "acciaio", g @ T((2.75, 0, 0)), .10); [p.blocco((5.2, .13, .40), "acciaio", g @ T((2.75, s * .33, 0)), .05) for s in (-1, 1)]
+g = T((2.3, 0, .74)) @ giro(-2.0, 'Y'); p.blocco((5.7, .74, .24), "acciaio", g @ T((2.75, 0, 0)), .10); [p.blocco((5.2, .13, .40), "acciaio", g @ T((2.75, s * .33, 0)), .05) for s in (-1, 1)]
 p.blocco((1.0, 1.2, .46), "acciaio", g @ T((.1, 0, 0)), .20); [p.blocco((.6, .05, .012), "metallo", g @ T((1.6 + .5 * k, 0, .125)) @ giro(28), .004) for k in range(4)]
-p.tornito([(.44, 0), (.50, .08), (.50, 1.86), (.44, 1.94)], "gomma", 28, g @ T((3.75, 0, 0)) @ X, chiuso=False); [p.tornito([(.50, 0), (.535, .03), (.535, .09), (.50, .12)], "gomma", 28, g @ T((3.95 + .2 * k, 0, 0)) @ X) for k in range(8)]
-p.tornito([(.0, .22), (.38, .20), (.47, .08), (.47, 0), (0, 0)], "acciaio", 28, g @ T((5.68, 0, 0)) @ X); fatto(p, 1)
+p.tornito([(.28, 0), (.33, .08), (.33, 1.86), (.28, 1.94)], "gomma", 28, g @ T((3.75, 0, 0)) @ X, chiuso=False); [p.tornito([(.33, 0), (.356, .03), (.356, .09), (.33, .12)], "gomma", 28, g @ T((3.95 + .2 * k, 0, 0)) @ X) for k in range(8)]
+p.tornito([(.0, .20), (.26, .18), (.32, .08), (.32, 0), (0, 0)], "acciaio", 28, g @ T((5.68, 0, 0)) @ X); fatto(p, 1)
 # Dodici pareti attorno: fusione con nervature, un condotto dell'olio, le viti.
 for n in (0, 1):
     p = Pezzo(f"bull_parete_{n}"); p.blocco((5.7, .5, 13), "alluminio", T((0, .25, 5.9)), .05); [p.blocco((.36, .46, 12.6), "alluminio", T((x, -.05, 5.9)), .12) for x in (-2.2, 2.2)]; [p.blocco((5.4, .34, .30), "alluminio", T((0, -.02, z)), .10) for z in (.4, 4.6, 8.8)]

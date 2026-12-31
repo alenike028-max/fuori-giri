@@ -776,6 +776,11 @@ void ACapitoloGameMode::SuoniRiparazioni(float Delta)
 	}
 }
 
+void ACapitoloGameMode::TintaCielo(const FLinearColor& Colore)
+{
+	for (TActorIterator<AExponentialHeightFog> N(GetWorld()); N; ++N) { N->GetComponent()->SetFogInscatteringColor(Colore); }
+}
+
 void ACapitoloGameMode::Titoli(int32 Quale)
 {
 	Epilogo = Quale;

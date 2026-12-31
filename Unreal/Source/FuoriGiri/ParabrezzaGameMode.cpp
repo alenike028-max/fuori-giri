@@ -118,11 +118,11 @@ void AParabrezzaGameMode::Costruisci()
 	Sara = AGigante::Nasci(GetWorld(), TEXT("sara"), 45.f);
 	// Dentro: la luce del quadro sui visi. Fuori: il cielo grigio, da davanti e dall'alto.
 	// Il quadro strumenti li illumina dal basso, sui visi: non sulla camicia.
-	Faro(FVector(2620.f, -1060.f, 830.f), FVector(3700.f, -1350.f, 640.f), Quadro, 3000.f, 40.f, 3200.f, 0.f);
-	Faro(FVector(2620.f, 1080.f, 800.f), FVector(3700.f, 1350.f, 560.f), Quadro, 3000.f, 40.f, 3200.f, 0.f);
-	Faro(FVector(2750.f, -2150.f, 1500.f), FVector(3700.f, -1350.f, 600.f), Nuvole, 3600.f, 34.f, 3600.f, 0.f);
-	Faro(FVector(2750.f, 2150.f, 1450.f), FVector(3700.f, 1350.f, 540.f), Nuvole, 3600.f, 34.f, 3600.f, 0.f);
-	for (const float Y : { -1700.f, 1200.f }) { Faro(FVector(-1300.f, Y, 2600.f), Vetro(1100.f, Y), Nuvole, 22000.f, 56.f, 6000.f, 0.15f); }
+	Faro(FVector(3080.f, -1880.f, 520.f), FVector(3700.f, -1350.f, 580.f), Quadro, 120.f, 40.f, 2200.f, 0.f);
+	Faro(FVector(3080.f, 1880.f, 480.f), FVector(3700.f, 1350.f, 520.f), Quadro, 120.f, 40.f, 2200.f, 0.f);
+	Faro(FVector(3060.f, -900.f, 1500.f), FVector(3700.f, -1350.f, 600.f), Nuvole, 230.f, 34.f, 3000.f, 0.f);
+	Faro(FVector(3060.f, 900.f, 1450.f), FVector(3700.f, 1350.f, 540.f), Nuvole, 230.f, 34.f, 3000.f, 0.f);
+	for (const float Y : { -1700.f, 1200.f }) { Faro(FVector(-1300.f, Y, 2600.f), Vetro(1100.f, Y), Nuvole, 7000.f, 56.f, 6000.f, 0.15f); }
 	Chiarore(FVector(3300.f, 0.f, 1000.f), Nuvole, 160.f, 3200.f);
 
 	// Gli abeti lungo la strada, lontani e grandi, che scorrono.
@@ -340,7 +340,7 @@ void AParabrezzaGameMode::AggiornaMondo(float Delta)
 		Bruno->Viso = FVector(3700.f, -1350.f, 560.f + 6.f * FMath::Sin(1.7f * Ora));
 		Bruno->Verso = FRotator(0.f, 180.f, 0.f);
 		Bruno->Osserva(bCerca ? Occhi : FVector(-9000.f, -900.f, 900.f), bCerca);
-		Bruno->Allunga(FVector(2950.f, -1150.f, 40.f), FVector(-0.3f, 0.f, -0.95f), 1.f);
+		Bruno->Allunga(FVector(2280.f, -1060.f, -820.f), FVector(-0.75f, 0.f, -0.45f), 1.f); // la mano sul volante, sotto il cruscotto
 		Bruno->Stringi(0.8f);
 	}
 	if (Sara)

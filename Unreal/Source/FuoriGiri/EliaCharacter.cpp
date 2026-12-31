@@ -194,7 +194,7 @@ void AEliaCharacter::Tick(float DeltaSeconds)
 		Posto.Z = PostoPrima.Z + AlzaLavoro;
 		SetActorLocation(FMath::VInterpTo(GetActorLocation(), Posto, DeltaSeconds, 7.f), false);
 		// Gli occhi vanno sul dado da soli, un po' sopra per vedere anche le mani.
-		if (Controller) { Controller->SetControlRotation(FMath::RInterpTo(Controller->GetControlRotation(), (DadoAttuale + FVector(0.f, 0.f, 6.f) - Occhi()).Rotation(), DeltaSeconds, 7.f)); }
+		if (Controller) { Controller->SetControlRotation(FMath::RInterpTo(Controller->GetControlRotation(), ((GuardaLavoro.IsZero() ? DadoAttuale + FVector(0.f, 0.f, 6.f) : GuardaLavoro) - Occhi()).Rotation(), DeltaSeconds, 7.f)); }
 		// Il manico passa al centro del pugno: la media delle dita che lo avvolgono, come in crea_gesti.py.
 		FVector Pugno = FVector::ZeroVector;
 		for (const TCHAR* Dito : { TEXT("middle"), TEXT("ring") })
@@ -600,6 +600,7 @@ void AEliaCharacter::LavoraSu(const FVector* Dado, EGesto Come, const FVector* F
 	if (bLavora)
 	{
 		GestoOra = Come;
+		GuardaLavoro = FVector::ZeroVector;
 		if (!bTorna) { PostoPrima = GetActorLocation(); }
 		bTorna = false;
 		const FGesto& G = TuttiGesti[static_cast<int32>(Come)];

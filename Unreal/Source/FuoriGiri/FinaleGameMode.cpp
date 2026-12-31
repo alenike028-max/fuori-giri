@@ -82,7 +82,7 @@ void AFinaleGameMode::Costruisci()
 			for (int32 j = 0; j < 5; ++j)
 			{
 				const float A = Caso.FRandRange(7.5f, 15.f);
-				Schiera(*FString::Printf(TEXT("vero_abete%d"), Caso.RandRange(0, 3)), FTransform(FRotator(0.f, Caso.FRandRange(0.f, 360.f), 0.f), FVector(X + Caso.FRandRange(-400.f, 400.f), L * Caso.FRandRange(820.f, 3000.f), -20.f), FVector(A / 10.f)));
+				Schiera(*FString::Printf(TEXT("vero_abete%d"), Caso.RandRange(0, 3)), FTransform(FRotator(0.f, Caso.FRandRange(0.f, 360.f), 0.f), FVector(X + Caso.FRandRange(-400.f, 400.f), L * Caso.FRandRange(950.f + 260.f * j, 1200.f + 330.f * j), -150.f), FVector(A, A, A * Caso.FRandRange(0.9f, 1.2f))));
 			}
 		}
 	}
@@ -104,11 +104,12 @@ void AFinaleGameMode::Costruisci()
 		{
 			D->GetLightComponent()->SetMobility(EComponentMobility::Movable);
 			D->GetLightComponent()->SetLightColor(Sole);
-			D->GetLightComponent()->SetIntensity(9.f);
+			D->GetLightComponent()->SetIntensity(3.2f);
 			D->GetLightComponent()->SetVolumetricScatteringIntensity(2.f);
 		}
-		for (TActorIterator<AExponentialHeightFog> N(GetWorld()); N; ++N) { N->GetComponent()->SetFogInscatteringColor(FLinearColor(1.15f, 0.70f, 0.48f)); N->GetComponent()->SetVolumetricFogAlbedo(FColor(255, 214, 178)); }
-		for (int32 k = 0; k < 5; ++k) { Chiarore(FVector(600.f + 1700.f * k, 0.f, 900.f), FLinearColor(0.74f, 0.80f, 1.f), 60.f, 2600.f); }
+		TintaCielo(FLinearColor(0.36f, 0.225f, 0.165f));
+		for (TActorIterator<AExponentialHeightFog> N(GetWorld()); N; ++N) { N->GetComponent()->SetVolumetricFogAlbedo(FColor(255, 214, 178)); }
+		for (int32 k = 0; k < 5; ++k) { Chiarore(FVector(600.f + 1700.f * k, 0.f, 900.f), FLinearColor(0.74f, 0.80f, 1.f), 14.f, 2600.f); }
 	}
 	else
 	{
@@ -124,7 +125,7 @@ void AFinaleGameMode::Costruisci()
 	AutoX = bAlba ? Parte + 5200.f : Parte + 15000.f;
 	AutoY = bAlba ? 150.f : 120.f;
 	Auto = Vera(TEXT("vera_berlina"), FVector(AutoX, AutoY, 0.f), 0.f);
-	for (int32 k = 0; k < 2; ++k) { Fari.Add(Faro(FVector(AutoX - 245.f, AutoY, 68.f), FVector(AutoX - 2000.f, AutoY, 0.f), Abbaglia, 0.f, 24.f, 9000.f, bAlba ? 1.f : 4.f)); }
+	for (int32 k = 0; k < 2; ++k) { Fari.Add(Faro(FVector(AutoX - 245.f, AutoY, 68.f), FVector(AutoX - 2000.f, AutoY, 0.f), Abbaglia, 0.f, 24.f, 9000.f, 0.8f)); }
 	Riverbero = Chiarore(FVector(AutoX - 330.f, AutoY, 80.f), Abbaglia, 0.f, 1600.f);
 }
 
@@ -159,7 +160,7 @@ void AFinaleGameMode::Scappato(float Prima, float Delta)
 	const float Manca = AutoX - Qui.X;
 	AutoX -= 1750.f * Delta;
 	AutoY = FMath::FInterpTo(AutoY, FMath::Clamp(Qui.Y, -330.f, 330.f), Delta, Manca < 5200.f ? 0.9f : 0.2f);
-	MuoviAuto(AutoX, AutoY, FMath::Clamp((AutoY - Qui.Y) * 0.02f, -5.f, 5.f) + 1.4f * FMath::Sin(5.f * Tempo), 3200.f * FMath::Clamp(1.f - Manca / 15000.f, 0.12f, 1.f));
+	MuoviAuto(AutoX, AutoY, FMath::Clamp((AutoY - Qui.Y) * 0.02f, -5.f, 5.f) + 1.4f * FMath::Sin(5.f * Tempo), 1500.f * FMath::Square(FMath::Clamp(1.f - Manca / 15000.f, 0.25f, 1.f)));
 	if (SuonoAuto) { SuonoAuto->SetVolumeMultiplier(0.f); } // il motore e spento: si sentono solo le gomme sull'acqua
 	if (!bDetta && Manca < 13500.f) { bDetta = true; Obiettivo.Empty(); Recita({ { 0.f, TEXT("SARA: Bruno, si è spento il motore!"), 1.8f }, { 0.1f, TEXT("BRUNO: Lo sterzo… non gira!"), 1.8f } }); }
 	const float Soglie[] = { 5600.f, 4700.f, 3800.f };

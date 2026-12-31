@@ -44,7 +44,8 @@ void ADistribuzioneGameMode::StartPlay()
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_motore"), 0.45f); S->Ciclo(TEXT("ciclo_aria"), 0.15f); }
 	Adesso(TEXT("Raggiungi la prima guida della cinghia"), TEXT("I carrelli rossi corrono sulle rotaie, spinti dalle curve.|In curva a destra tutto cade a sinistra, e il contrario: ascolta chi guida, lo dice un attimo prima.|Sali sul carrello quando è fermo dalla tua parte e aspetta la curva che lo porta di là."));
-	Nebbia(0.6f);
+	Nebbia(0.22f);
+	TintaCielo(FLinearColor(0.020f, 0.028f, 0.050f));
 	Aria(EAria::Vapore, 0.7f);
 	Consiglia(TEXT("Ascolta chi guida: dice dove cadrà il mondo"), 10.f);
 	Recita({ { 1.4f, TEXT("SARA: Perché prendi la statale?") }, { 0.8f, TEXT("BRUNO: È la più dritta.") }, { 0.8f, TEXT("ELIA: Non la statale.") } });
@@ -74,7 +75,8 @@ void ADistribuzioneGameMode::Costruisci()
 			Schiera(TEXT("distr_parete"), FTransform(FRotator(0.f, 180.f, 0.f), FVector(400.f + 800.f * k, -1000.f, 800.f * z)));
 		}
 	}
-	for (const float Y : { -600.f, 200.f }) { for (int32 z = -1; z < 4; ++z)
+	Forma(Cubo, FVector(2700.f, 0.f, -790.f), FVector(5700.f, 2100.f, 40.f), FLinearColor(0.012f, 0.011f, 0.010f)); // in fondo, l'olio
+	for (const float Y : { -600.f, 200.f, 1000.f }) { for (int32 z = -1; z < 4; ++z)
 	{
 		Schiera(TEXT("distr_parete"), FTransform(FRotator(0.f, 90.f, 0.f), FVector(-10.f, Y, 800.f * z)));
 		Schiera(TEXT("distr_parete"), FTransform(FRotator(0.f, -90.f, 0.f), FVector(5400.f, Y, 800.f * z)));
@@ -256,7 +258,7 @@ void ADistribuzioneGameMode::AggiornaBruno(float Delta)
 	{
 		const FVector Da = Bruno->DoveGuarda() + FVector(260.f, 260.f, 120.f);
 		Torcia->SetActorLocationAndRotation(Da, (FMath::Lerp(FVector(4860.f, 100.f, 1500.f), Qui, FMath::SmoothStep(4.8f, 6.2f, TempoBruno)) - Da).Rotation());
-		Torcia->SpotLightComponent->SetIntensity(22000.f * FMath::SmoothStep(1.6f, 2.6f, TempoBruno));
+		Torcia->SpotLightComponent->SetIntensity(4200.f * FMath::SmoothStep(1.6f, 2.6f, TempoBruno));
 	}
 	if (Dita > 0.97f && !Lui->InTrasporto() && FVector::Dist(Meta, Qui) < 190.f)
 	{
@@ -305,7 +307,7 @@ void ADistribuzioneGameMode::AggiornaFine(float Delta)
 		TempoBruno = 0.f;
 		Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
 		if (Bruno) { Bruno->SetActorHiddenInGame(true); Bruno->Accosto = 5.f; }
-		Torcia = Faro(FVector(4200.f, 700.f, 3700.f), FVector(4860.f, 100.f, 1500.f), FLinearColor(0.92f, 0.96f, 1.f), 0.f, 13.f, 5200.f, 3.f);
+		Torcia = Faro(FVector(4200.f, 700.f, 3700.f), FVector(4860.f, 100.f, 1500.f), FLinearColor(0.92f, 0.96f, 1.f), 0.f, 13.f, 5200.f, 0.5f);
 		Faro(FVector(3300.f, -700.f, 3900.f), FVector(3950.f, 420.f, 3560.f), Fredda, 26000.f, 46.f, 3200.f, 0.f);
 	}
 	if (TempoBruno > 3.f && !bUscita)

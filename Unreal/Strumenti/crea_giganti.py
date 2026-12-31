@@ -147,7 +147,25 @@ def crea(chi):
     vicino = lambda z: min(testa, key=lambda i: abs(P[i, 0]) * 3 + abs(P[i, 2] - z) - .8 * (occhi[1] - P[i, 1]))
     naso, mento = cammina([vicino(occhi[2] - .045)], vicini, testa), cammina([vicino(occhi[2] - .105)], vicini, testa)
     lontano_ = np.array([(naso.get(k, .3) - mento.get(k, .3)) for k in unico]); r = V - G["mandibola"]
-    labbra = gradino(lontano_, -.010, .010)
+    # Dove si toccano le labbra e quanto e larga la bocca: gli angoli restano fermi, il centro scende.
+    esce = (V[:, 1] < occhi[1] - .005) & (V[:, 2] < occhi[2] - .050) & (V[:, 2] > occhi[2] - .090) & np.isin(np.arange(len(V)), pezzi["pelle"])
+    from mathutils.bvhtree import BVHTree
+    albero = BVHTree.FromPolygons([tuple(v) for v in V], [tuple(f.vertices) for f in me.polygons if f.material_index == pelle])
+    # L'interno della bocca: punti nascosti a chi guarda di fronte, uniti tra loro partendo da dietro le labbra.
+    # Camminando non si passa mai da fuori: cosi restano esclusi gola e naso, nascosti anche loro.
+    def nascosto(p):
+        colpo = albero.ray_cast(Vector((p[0], p[1] - .3, p[2])), Vector((0, 1, 0)))[0]; return colpo is not None and p[1] - colpo.y > .0025
+    zona = {k for k in range(len(P)) if vicini[k] and abs(P[k, 0]) < .045 and P[k, 1] < occhi[1] + .09 and occhi[2] - .115 < P[k, 2] < occhi[2] - .012 and nascosto(P[k])}
+    coda_ = [k for k in zona if abs(P[k, 0]) < .015 and occhi[2] - .076 < P[k, 2] < occhi[2] - .058]; dentro_bocca = set(coda_)
+    while coda_:
+        for k in vicini[coda_.pop()]:
+            if k in zona and k not in dentro_bocca: dentro_bocca.add(k); coda_.append(k)
+    interno = np.isin(unico, list(dentro_bocca))
+    mezzo = esce & ~interno & (abs(V[:, 0]) < .004); linea = float((V[mezzo & (lontano_ < 0), 2].min() + V[mezzo & (lontano_ > 0), 2].max()) / 2)
+    angolo = float(np.percentile(abs(V[interno & (abs(V[:, 2] - linea) < .006), 0]), 96))
+    print("BOCCA", chi, "linea", round(linea, 4), "mezza larghezza", round(angolo, 4), "punti interni", int(interno.sum()))
+    largo = abs(V[:, 0]) / angolo; giu_ = linea - V[:, 2]
+    labbra = gradino(lontano_, -.010, .010) * (1 - .92 * gradino(largo, .35, 1.02) * (1 - gradino(giu_, .003, .024)))
     giu = np.degrees(np.arctan2(-r[:, 2], -r[:, 1]))                       # sotto la linea tra l'orecchio e la bocca
     guancia = gradino(giu, 14, 34) * (1 - gradino(giu, 74, 100))
     bocca_ = np.linalg.norm((V - occhi - [0, -.012, -.070]) * [.8, .7, 1.], axis=1); q_ = 1 - gradino(bocca_, .020, .040)
@@ -173,6 +191,7 @@ def crea(chi):
         for i in np.nonzero(W[:, K[n]] > .002)[0]: g.add([int(i)], float(W[i, K[n]]), 'REPLACE')
     corpo.parent = ossa; corpo.modifiers.new("ossa", 'ARMATURE').object = ossa
     corpo.name = me.name = f"gigante_{chi}"
+    denti(chi, scena, corpo, linea, angolo, float(V[esce & (abs(V[:, 0]) < .003) & ~interno, 1].min()), interno)
     if ARG: fotografa(chi, scena, corpo, ossa, G)
 
     # --- esportazione in centimetri
@@ -182,6 +201,69 @@ def crea(chi):
     file = os.path.join(USCITA, f"gigante_{chi}.fbx")
     bpy.ops.export_scene.fbx(filepath=file, use_selection=True, object_types={'ARMATURE', 'MESH'}, axis_forward='Y', axis_up='Z', add_leaf_bones=False, bake_anim=False, mesh_smooth_type='FACE', path_mode='STRIP')
     print("GIGANTE", chi, "vertici", len(V), "ossa", len(nomi), round(os.path.getsize(file) / 1e6, 1), "MB")
+
+
+def denti(chi, scena, corpo, linea, angolo, fuori, interno):
+    """Dentro la bocca e buio, e ci sono i denti: usano il bianco degli occhi, cosi non serve un materiale nuovo."""
+    me = corpo.data; uv = me.uv_layers.active
+    def immagine(parte):
+        i = bpy.data.images.load(os.path.join(MODELLI, "tex", f"{chi}_{parte}_colore.png"), check_existing=True); w, h = i.size
+        return np.array(i.pixels[:], dtype=np.float32).reshape(h, w, 4)[::max(1, h // 256), ::max(1, w // 256), :3]
+    def cerca(foto, voto):
+        # Il punto migliore, ma largo: attorno deve esserci lo stesso colore, altrimenti da lontano si mescola.
+        v = voto(foto); k = 3; m = sum(np.roll(v, (a, b), (0, 1)) for a in range(-k, k + 1) for b in range(-k, k + 1)); y, x = np.unravel_index(m.argmax(), m.shape)
+        return (x + .5) / v.shape[1], (y + .5) / v.shape[0]
+    scarpe, occhi_, pelle = immagine("scarpe"), immagine("occhi"), immagine("pelle")
+    rosso, voto_rosso = (0, 0), -9.
+    scuro = cerca(scarpe, lambda f: -f.sum(2)); bianco = cerca(occhi_, lambda f: f.min(2) - 3 * (f.max(2) - f.min(2)))
+    numero = next(i for i, m in enumerate(me.materials) if m.name.split(".")[0].endswith("pelle")); bulbo, cuoio = (next(i for i, m in enumerate(me.materials) if m.name.split(".")[0].endswith(n)) for n in ("occhi", "scarpe"))
+    for f in me.polygons:
+        if f.material_index == numero and sum(interno[v] for v in f.vertices) >= len(f.vertices) - 1:
+            f.material_index = cuoio  # il cuoio scuro delle scarpe: opaco, e la luce non ci si specchia
+            for l in f.loop_indices:
+                u, w = uv.data[l].uv; r, g, a = pelle[int(w % 1 * (pelle.shape[0] - 1)), int(u % 1 * (pelle.shape[1] - 1))]
+                if r - g - a * .3 - .5 * r > voto_rosso: rosso, voto_rosso = (u, w), r - g - a * .3 - .5 * r
+                uv.data[l].uv = scuro
+    punti, facce, gruppo = [], [], []
+    for alto, osso in ((True, "head"), (False, "mandibola")):
+        L = [.0084, .0068, .0076, .0070, .0070] if alto else [.0054, .0058, .0066, .0068, .0070]
+        for s in (1, -1):
+            x0 = .0002
+            for n, l in enumerate(L):
+                l *= angolo / .027; x1 = x0 + l
+                if x1 > angolo * 1.25: break
+                H = (.0105 - .0007 * n) if alto else .0085; cima = linea + (.0085 if alto else -.0030); base = len(punti)
+                for r in range(5):
+                    for c in range(5):
+                        a, z = c / 4, r / 4; x = x0 + .00012 + (l - .00024) * a; tondo = 1 - (2 * a - 1) ** 4; orlo = 1 - max(0, (z if alto else 1 - z) - .78) * 4.5 * (1 - tondo * .55)
+                        y = fuori + (.0128 if alto else .0148) + 21 * x * x * (.027 / angolo) + .0012 * (1 - tondo) + .0016 * (1 - orlo)
+                        punti.append((s * x, y, cima - H * z)); gruppo.append(osso)
+                for r in range(4):
+                    for c in range(4):
+                        q = [base + r * 5 + c, base + r * 5 + c + 1, base + r * 5 + c + 6, base + r * 5 + c + 5]; facce.append(q if s < 0 else q[::-1])
+                x0 = x1
+    # La lingua: riposa sui denti di sotto e scende con la mandibola. Colore: la carne che c'era dentro la bocca.
+    base, primi, quante_facce = len(punti), len(facce), 10
+    for r in range(quante_facce + 1):
+        for c in range(quante_facce + 1):
+            a, z = 2 * c / quante_facce - 1, 2 * r / quante_facce - 1; x, y = a * np.sqrt(1 - z * z / 2), z * np.sqrt(1 - a * a / 2); alto_ = np.sqrt(max(0, 1 - x * x - y * y))
+            punti.append((x * angolo * .66, fuori + .040 + y * .022, linea - .0125 + .0075 * alto_ - .0016 * np.exp(-(x / .16) ** 2))); gruppo.append("mandibola")
+    for r in range(quante_facce):
+        for c in range(quante_facce): k = base + r * (quante_facce + 1) + c; facce.append([k, k + 1, k + quante_facce + 2, k + quante_facce + 1])
+    d = bpy.data.meshes.new("denti"); d.from_pydata(punti, [], facce); d.materials.clear()
+    for m in me.materials: d.materials.append(m)
+    d.polygons.foreach_set("material_index", [bulbo] * len(facce)); d.polygons.foreach_set("use_smooth", [True] * len(facce)); strato = d.uv_layers.new(name=uv.name)
+    for f in d.polygons:
+        lingua = f.index >= primi; f.material_index = numero if lingua else bulbo
+        for l in f.loop_indices: strato.data[l].uv = rosso if lingua else bianco
+    d.update()
+    if sum(f.normal.y for f in list(d.polygons)[:primi]) > 0: d.flip_normals()
+    if d.polygons[primi + 55].normal.z < 0:
+        for f in list(d.polygons)[primi:]: f.flip()
+    o = bpy.data.objects.new("denti", d); scena.collection.objects.link(o)
+    for osso in ("head", "mandibola"): o.vertex_groups.new(name=osso).add([i for i, g in enumerate(gruppo) if g == osso], 1., 'REPLACE')
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); corpo.select_set(True); bpy.context.view_layer.objects.active = corpo; bpy.ops.object.join()
+    print("DENTI", chi, primi // 16, "lingua", [round(float(v), 2) for v in pelle[int(rosso[1] % 1 * (pelle.shape[0] - 1)), int(rosso[0] % 1 * (pelle.shape[1] - 1))]], "buio", [round(float(v), 2) for v in scarpe[int(scuro[1] * scarpe.shape[0]), int(scuro[0] * scarpe.shape[1])]], "bianco", [round(float(v), 3) for v in bianco])
 
 
 def fotografa(chi, scena, corpo, ossa, G):
@@ -203,7 +285,7 @@ def fotografa(chi, scena, corpo, ossa, G):
     viso = (G["occhio_l"] + G["occhio_r"]) / 2; m = (G["medio_1_l"] + G["hand_l"]) / 2
     scatta(0, viso + [0, -.45, 0], viso + [0, 0, -.02], 50)
     if os.environ.get("GIGANTI_BOCCA"):
-        for k, (g, f) in enumerate(((5, 1), (11, 3), (17, 5))):
+        for k, (g, f) in enumerate(((3.5, 1), (8.5, 3), (13, 3))):
             gira("mandibola", (1, 0, 0), g); gira("fronte", (1, 0, 0), -f)
             scatta(f"bocca{k}", viso + [0, -.36, -.05], viso + [0, 0, -.05], 50); scatta(f"lato{k}", viso + [.30, -.22, -.05], viso + [0, 0, -.05], 50)
         for b in ossa.pose.bones: b.rotation_quaternion = (1, 0, 0, 0)

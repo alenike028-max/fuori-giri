@@ -138,7 +138,7 @@ void ARaffreddamentoGameMode::Costruisci()
 	UMaterialInterface* Onde = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Motore/Sala/MI_caustica.MI_caustica"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	auto Increspa = [Onde](ASpotLight* L) { if (L && Onde) { L->SpotLightComponent->SetLightFunctionMaterial(Onde); } };
 	for (int32 k = 0; k < 5; ++k) { Increspa(Faro(FVector(200.f + 800.f * k, 0.f, 1300.f), FVector(260.f + 800.f * k, k % 2 ? 60.f : -60.f, 0.f), Verde, 460.f, 34.f, 1900.f, 4.f)); }
-	for (int32 k = 0; k < 4; ++k) { Mette(FVector(600.f + 900.f * k, 0.f, 420.f), Verde, 9.f, 1100.f); }
+	for (int32 k = 0; k < 4; ++k) { Mette(FVector(600.f + 900.f * k, 0.f, 420.f), Verde, 26.f, 1200.f); }
 	Mette(FVector(4300.f, 0.f, 380.f), Azzurro, 10.f, 1500.f);
 	for (const float X : { 4500.f, 5400.f }) { Increspa(Faro(FVector(X, 180.f, 1080.f), FVector(X + 40.f, -40.f, 0.f), Azzurro, 520.f, 50.f, 1700.f, 1.5f)); }
 	Mette(FVector(5500.f, 0.f, 380.f), Azzurro, 10.f, 1500.f);

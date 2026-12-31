@@ -44,7 +44,9 @@ AEffettiSala::AEffettiSala()
 	Bagliore->SetIntensity(0.f);
 	Bagliore->SetLightColor(FLinearColor(1.f, 0.55f, 0.2f));
 	Bagliore->SetAttenuationRadius(500.f);
-	Bagliore->SetSourceRadius(3.f);
+	Bagliore->SetSourceRadius(12.f);
+	Bagliore->SetSoftSourceRadius(40.f);
+	Bagliore->SetSpecularScale(0.15f);
 	Bagliore->SetCastShadows(false);
 	Bagliore->SetVolumetricScatteringIntensity(0.2f);
 	Bagliore->SetVisibility(false);
@@ -74,7 +76,7 @@ void AEffettiSala::Scintille(const FVector& Punto, const FVector& Verso, int32 Q
 	if (GraniScintille.Num() == 0) { return; }
 	FHitResult Sotto;
 	const bool bTerra = GetWorld()->LineTraceSingleByChannel(Sotto, Punto + Verso * 15.f, Punto + Verso * 15.f - FVector(0.f, 0.f, 600.f), ECC_Visibility);
-	Bagliore->SetWorldLocation(Punto + Verso * 12.f);
+	Bagliore->SetWorldLocation(Punto + Verso * 62.f + FVector(0.f, 0.f, 34.f)); // da vicino al metallo diventerebbe una macchia bianca
 	Fiamma = FMath::Min(1.f, Fiamma + 0.09f * Quante);
 	for (int32 i = 0; i < Quante; ++i)
 	{
@@ -163,7 +165,7 @@ void AEffettiSala::Tick(float DeltaSeconds)
 	FormeScintille->MarkRenderInstancesDirty();
 	Fiamma = FMath::FInterpTo(Fiamma, 0.f, DeltaSeconds, 9.f);
 	Bagliore->SetVisibility(Fiamma > 0.02f);
-	Bagliore->SetIntensity(1.6f * Fiamma * FMath::FRandRange(0.6f, 1.f));
+	Bagliore->SetIntensity(0.55f * Fiamma * FMath::FRandRange(0.6f, 1.f));
 
 	const APlayerCameraManager* Vista = UGameplayStatics::GetPlayerCameraManager(this, 0);
 	if (!Vista) { return; }

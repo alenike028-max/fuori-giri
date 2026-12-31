@@ -121,6 +121,7 @@ protected:
 	enum class EAria : uint8 { Vapore, Gocce, Braci };
 	void Aria(EAria Cosa, float Quanta = 1.f);
 	void Nebbia(float Quanta); // moltiplica quella della mappa
+	void TintaCielo(const FLinearColor& Colore); // il colore in fondo, dove finiscono le cose
 	// Dietro ai luoghi aperti c'e la stanza vera, ingrandita: mai un colore piatto.
 	void Fondale(const FVector& Origine, float Yaw, float Alzata, bool bAuto = true);
 

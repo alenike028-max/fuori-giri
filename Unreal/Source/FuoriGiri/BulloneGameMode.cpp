@@ -107,11 +107,13 @@ void ABulloneGameMode::Costruisci()
 	// Dall'alto, dove il coperchio e aperto, entra la luce dell'officina: di taglio sul bullone.
 	Faro(FVector(760.f, -420.f, 2100.f), FVector(-60.f, 40.f, 0.f), Calda, 5200.f, 26.f, 4200.f, 1.6f);
 	Faro(FVector(260.f, 820.f, 1700.f), FVector(-300.f, -260.f, 0.f), Fredda, 1500.f, 34.f, 3600.f, 0.8f);
-	Chiarore(FVector(-520.f, -420.f, 560.f), Fredda, 20.f, 1500.f);
-	Chiarore(FVector(420.f, 300.f, 620.f), Calda, 24.f, 1600.f);
+	Chiarore(FVector(-520.f, -420.f, 560.f), Fredda, 58.f, 1700.f);
+	Chiarore(FVector(420.f, 300.f, 620.f), Calda, 70.f, 1800.f);
+	Chiarore(FVector(-560.f, 470.f, 420.f), Calda, 26.f, 1200.f);
 	Aria(EAria::Vapore, 0.6f);
 	Aria(EAria::Braci, 0.4f);
-	Nebbia(0.7f);
+	Nebbia(0.4f);
+	TintaCielo(FLinearColor(0.016f, 0.022f, 0.040f));
 }
 
 // La punta della chiave, e da che parte la si spinge: in senso orario, visto da sopra.
@@ -120,7 +122,7 @@ void ABulloneGameMode::MettiChiave()
 	const float A = Parte + 90.f * Giro;
 	const FVector Braccio = FRotator(0.f, A, 0.f).Vector(), Verso(-Braccio.Y, Braccio.X, 0.f);
 	if (Attrezzo) { Attrezzo->SetActorRotation(FRotator(0.f, A, 0.f)); }
-	Punti[Chiave] = Braccio * (Leva - 70.f) + FVector(0.f, 0.f, 122.f) - Verso * 40.f;
+	Punti[Chiave] = Braccio * (Leva - 70.f) + FVector(0.f, 0.f, 104.f) - Verso * 34.f;
 	Uscite[Chiave] = -Verso;
 	if (Guasti[Chiave]) { Guasti[Chiave]->SetActorLocation(Punti[Chiave] + FVector(0.f, 0.f, 70.f)); }
 }
@@ -134,7 +136,12 @@ void ABulloneGameMode::AggiornaChiave(float Delta)
 	if (Giro <= Prima) { return; }
 	MettiChiave();
 	AEliaCharacter* Lui = Elia();
-	if (InRiparazione == Chiave) { Lui->SpingeVerso(-Uscite[Chiave]); }
+	if (InRiparazione == Chiave)
+	{
+		// Guarda avanti, oltre il manico, con il bullone in un angolo dell'occhio: si vede tutto girare.
+		const FVector Verso = -Uscite[Chiave];
+		Lui->SpingeVerso(Verso, Punti[Chiave] + Verso * 560.f - FRotator(0.f, Parte + 90.f * Giro, 0.f).Vector() * 330.f + FVector(0.f, 0.f, 26.f));
+	}
 	const USuoni* S = USuoni::Di(this);
 	AttesaPasso -= Delta;
 	if (AttesaPasso <= 0.f && S)
