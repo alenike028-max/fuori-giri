@@ -133,7 +133,8 @@ void ACapitoloGameMode::AggiornaTurno(float Delta)
 		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("scintille"), Punti[Prossimo], 0.8f, 0.05f, 0.9f); }
 		Effetti->Scintille(Punti[Prossimo], Uscite[Prossimo], 40);
 	}
-	if (const FCompito* C = Compiti.Find(Prossimo)) { Adesso(C->Cosa, C->Come); }
+	// Anche se il titolo e gia quello, valgono gli aiuti del compito: sono loro a dire dove tenere premuto E.
+	if (const FCompito* C = Compiti.Find(Prossimo)) { AiutiPer.Empty(); Adesso(C->Cosa, C->Come); }
 }
 
 void ACapitoloGameMode::Aria(EAria Cosa, float Quanta) { Arie.Add({ Cosa, Quanta, 0.f }); }
@@ -752,6 +753,8 @@ void ACapitoloGameMode::Finito(int32 i)
 		return;
 	}
 	Riparato(i);
+	// Fatto: se il capitolo non ne ha dato un altro, il vecchio obiettivo sparisce invece di restare scritto.
+	if (const FCompito* C = Compiti.Find(i)) { if (Obiettivo == C->Cosa) { Obiettivo.Empty(); } }
 }
 
 void ACapitoloGameMode::EffettiRiparazioni(float Delta, bool bVapore)

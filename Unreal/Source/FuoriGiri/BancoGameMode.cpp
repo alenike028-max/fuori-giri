@@ -131,7 +131,7 @@ void ABancoGameMode::Costruisci()
 	Punto(Telefono + FVector(128.f, 0.f, 392.f), -FVector::ForwardVector, 2.4f, TEXT("solleva la cornetta"), true);
 	for (const TObjectPtr<APointLight>& G : Guasti) { if (G) { G->PointLightComponent->SetLightColor(Calda); } } // sono ricordi, non guasti: niente rosso
 	Compito(Chiave, TEXT("Fagli vedere la dinamometrica"), TEXT("È nella custodia aperta, in fondo a sinistra, contro la parete.|Passa dietro le bussole e lo straccio: lui vede solo chi si muove allo scoperto. Poi tieni premuto E per spingerla."));
-	Compito(Filo, TEXT("Spegni la lampada: strappa il filo"), TEXT("Con la luce spenta non potrà cercarti.|Oltre il catalogo, contro la parete, il filo della lampada è scoperto. Il catalogo si aggira, o si scavalca salendo sulla scatola dei fiammiferi."));
+	Compito(Filo, TEXT("Spegni la lampada: strappa il filo"), TEXT("Con la luce spenta non potrà cercarti.|Oltre il catalogo, contro la parete, il filo della lampada è scoperto. Il catalogo si aggira, o si scavalca salendo sulla scatola dei fiammiferi. Al filo tieni premuto E."));
 	Compito(Cornetta, TEXT("Rispondi tu"), TEXT("Il telefono squilla in fondo al banco.|Sali sui tasti come su una scala e tieni premuto E davanti alla cornetta."));
 
 	// Le cose piccole: a ogni colpo saltano, e nei ricordi si alzano da sole.
