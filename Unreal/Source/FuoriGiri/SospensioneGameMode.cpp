@@ -323,7 +323,7 @@ void ASospensioneGameMode::AggiornaElia()
 void ASospensioneGameMode::Riparato(int32 Quale)
 {
 	if (Quale == 0) { Recita({ { 0.6f, TEXT("ELIA: La biella tiene. Adesso più su.") } }); TempoEvento = -1.5f; Evento = 0; }
-	else if (Quale == 1) { TempoSosta = 0.f; }
+	else if (Quale == 1) { TempoSosta = 0.f; TempoEvento = -1.5f; Evento = 0; } // quando ripartono, la prima buca ha di nuovo la sua voce
 	else
 	{
 		bUscita = true;
