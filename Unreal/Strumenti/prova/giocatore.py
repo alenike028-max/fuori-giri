@@ -66,6 +66,9 @@ class G:
             ok=yield from s.finche(lambda: s.riparati()>n0,t*.4+16); esito(ok,f"riparato {n0} ({n or ''})"+("" if ok else f": {s.obiettivo()[:80]} {s.pos().to_tuple()}")); yield from s.aspetta(.2)
         else: yield from s.aspetta(t*.4+.3)
         s.cmd("Input.-key E")
+    def zitti(s,t=22):
+        """Aspetta che nessuno parli: solo allora si accende il guasto dopo e si apre lo sbarramento."""
+        ok=yield from s.finche(lambda: not s.gm_parla(),t); return ok
     def gm_parla(s): return GS.get_game_mode(s.e).parla_prova()
     def obiettivo(s): return str(GS.get_game_mode(s.e).obiettivo_prova())
     def riparati(s): return GS.get_game_mode(s.e).riparati_prova()

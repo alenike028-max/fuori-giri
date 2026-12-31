@@ -13,7 +13,7 @@ def capitolo():
                 a=angolo(w); dt=g.ora()-t
                 if dt>.05:
                     om=((a-a0+math.pi)%(2*math.pi)-math.pi)/dt; a0=a; t=g.ora()
-                    if om<.6 and not any(colpisce(a+om*(rit+.22+(x+300)/620),verso*x,0,z) for rit in (0,.12) for x in range(-130,140,20) for z in (30,95,165,225)): via=True; break
+                    if om<.6 and not any(colpisce(a+om*(rit+.12+max(0,x-(g.pos().x-posto)*verso)/650),verso*x,0,z) for rit in (0,.12) for x in range(-130,140,20) for z in (30,95,165,225)): via=True; break
                 yield
             if not via: log(nome,'nessun varco'); continue
             x0=g.pos().x; t=g.ora()
@@ -34,7 +34,8 @@ def capitolo():
     g.guarda(0,0); yield from g.finche(lambda:ist(4)>4.3,6); g.foto("04_rovente"); yield from scudo(1050,1850,4,"secondo scudo"); g.guarda(180,25)
     for n in "abcd": yield from g.aspetta(1.7); g.foto(f"05{n}_mano")
     yield from scudo(1850,2650,6,"terzo scudo"); g.guarda(-90,0); yield from g.finche(lambda:.05<ist(6)<.5,7); yield from g.cammina(2600,-230,30,3); yield from g.tieni(2.3,"06_fascetta")
-    log("riparati",1); yield from g.finche(lambda:not g.cade(),4); g.guarda(0,5); yield from g.cammina(2650,0,40,3); yield from g.aspetta(1); g.foto("07_girante")
+    # Finito di riparare si e a terra, di fianco allo scudo: per risalirci si salta. Lo sbarramento si apre quando smettono di parlare.
+    log("riparati",1); yield from g.finche(lambda:not g.cade(),4); g.guarda(0,5); yield from g.salta(2650,0,False); yield from g.zitti(); yield from g.aspetta(1); g.foto("07_girante")
     yield from passa("turbina_girante",2950,1); g.guarda(5,8); yield from g.cammina(3250,-60); yield from g.scatto("08_albero"); yield from g.cammina(3700,0); g.guarda(90,0); yield from g.scatto("09_scarico"); g.guarda(0,5); yield from g.scatto("10_fredda")
     yield from passa("turbina_compressore",4450,1); g.guarda(0,8); yield from g.scatto("11_gelo"); t=g.ora()
     while math.hypot(6340-g.pos().x,300-g.pos().y)>45 and g.ora()<t+45:

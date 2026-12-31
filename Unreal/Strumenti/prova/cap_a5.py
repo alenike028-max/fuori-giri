@@ -7,12 +7,15 @@ def capitolo():
             if g.piedi()>zmin: return esito(True,f"{nome} al tentativo {n+1}")
             yield from g.aspetta(.8)
         return esito(False,f"{nome}: {g.pos().to_tuple()}")
+    # Ogni sette secondi la pompa spinge indietro per due e mezzo: si aspetta dietro una canna, poi si va.
+    def al_riparo(x,y): yield from g.cammina(x,y,40,14); yield from g.finche(lambda:g.ora()%7<1,8)
     yield from g.cammina(520,120,50); g.guarda(20,25); yield from g.aspetta(.6); yield from g.scatto("02_bolle"); yield from g.cammina(1050,-60,50,12); g.guarda(0,0); yield from g.scatto("03_canne")
-    yield from g.cammina(1500,-270,40,12); g.guarda(-90,0); yield from g.scatto("04_tappo"); yield from g.tieni(3.1,"05_preme"); yield from g.aspetta(.5); g.guarda(0,8); yield from g.cammina(1700,190,50,10); yield from g.aspetta(2)
-    yield from g.cammina(2150,120,50,12); yield from salto(2620,250,190,"primo ripiano",(2380,230)); g.guarda(-40,15); yield from g.scatto("06_ripiani"); 
+    yield from g.cammina(850,170,40,6); yield from g.zitti(); yield from al_riparo(850,170)
+    yield from g.cammina(1500,-270,40,12); g.guarda(-90,0); yield from g.scatto("04_tappo"); yield from g.tieni(3.1,"05_preme"); yield from g.aspetta(.5); g.guarda(0,8); yield from g.cammina(1700,190,50,10); yield from g.aspetta(2); yield from al_riparo(1900,-180)
+    yield from salto(2620,250,190,"primo ripiano",(2380,230)); g.guarda(-40,15); yield from g.scatto("06_ripiani"); 
     def secondo(k):
         alto=0
-        if g.piedi()<190: yield from g.cammina(2150,120,50,14); yield from salto(2620,200,190,f"primo ripiano {k}",(2380,230))
+        if g.piedi()<190: yield from al_riparo(1900,-180); yield from salto(2620,200,190,f"primo ripiano {k}",(2380,230))
         yield from g.cammina(2680,185,25,2); yield from g.salta(2980,-215,True,6); yield from g.finche(lambda:not g.cade(),5)
         return esito(g.piedi()>320,f"secondo ripiano {k}: {g.pos().to_tuple()}")
     for k in range(5):

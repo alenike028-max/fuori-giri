@@ -15,7 +15,8 @@ def capitolo():
                 if not ok or g.piedi()<-320: break
             else:
                 yield from g.finche(lambda:g.piedi()>-90,5); ok=yield from g.salta(dopo,y)
-                if ok and g.piedi()>-20: return esito(True,f"{nome}: attraversata al tentativo {giro+1}")
+                if ok and g.piedi()>-20: yield from g.cammina(dopo+30,y,40,2) # dall'ultimo piattello alla terra ferma
+                if ok and g.piedi()>-20 and g.pos().x>dopo-50: return esito(True,f"{nome}: attraversata al tentativo {giro+1}")
             yield from g.finche(lambda:g.piedi()>-20 and not g.cade(),8); yield from g.aspetta(.4)
         return esito(False,f"{nome}: non attraversata, fermo a {g.pos().to_tuple()}")
     # cadere: la molla riporta su
@@ -24,7 +25,7 @@ def capitolo():
     b=yield from g.finche(lambda:g.pos().z<-560,4); g.foto("02_fondo"); yield from g.aspetta(.9); g.foto("03_risale")
     ok=yield from g.finche(lambda:g.piedi()>-20 and not g.cade() and g.pos().x<620,8); esito(b and ok,"chi cade viene riportato sul cavalletto")
     yield from attraversa([800,1200,1600,2000],1,2260,"04_piattelli")
-    yield from g.cammina(2500,-560); g.guarda(-90,-5); yield from g.aspetta(.5); g.foto("05_cappello"); yield from g.tieni(3.2,"06_stringe"); yield from g.aspetta(1)
+    yield from g.cammina(2500,-560); g.guarda(-90,-5); yield from g.aspetta(.5); g.foto("05_cappello"); yield from g.tieni(3.2,"06_stringe"); yield from g.zitti(); yield from g.aspetta(.5) # finche parlano la strada e sbarrata a x 2800
     g.guarda(0,0)
     for giro in range(6):
         yield from g.cammina(2765,-318)
@@ -45,7 +46,7 @@ def capitolo():
         log("NOTA lancio mancato, piedi a",round(g.piedi())); yield from g.finche(lambda:g.piedi()>-20 and not g.cade(),8)
     if not esito(g.piedi()>380,f"sulla canalina alta al tentativo {giro+1}"): g.e.set_actor_location(V(3860,-590,500),False,True); yield from g.aspetta(.5)
     yield from g.cammina(3890,-600,30); g.guarda(-90,-5); yield from g.aspetta(.4); g.foto("08_registro"); yield from g.tieni(3.2,"09_quarto"); yield from g.aspetta(.6)
-    g.guarda(0,-5); yield from g.scatto("10_canalina"); yield from g.cammina(4600,-560); yield from g.finche(lambda:not g.cade(),3); yield from g.cammina(4700,0)
+    g.guarda(0,-5); yield from g.scatto("10_canalina"); yield from g.cammina(4600,-560); yield from g.finche(lambda:not g.cade(),3); yield from g.cammina(4520,-300); yield from g.cammina(4560,0); yield from g.cammina(4700,0) # attorno alla gamba del cavalletto
     g.guarda(0,38); t=g.ora()
     for n,q in (("a",3),("b",8),("c",10.5),("d",12.4),("e",14),("f",16)):
         while g.ora()<t+q: yield
