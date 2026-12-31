@@ -259,7 +259,7 @@ void ATurbinaGameMode::AggiornaPiastre(float Delta)
 		{
 			// Scotta: un salto all'indietro, sull'ultimo scudo.
 			float X = 420.f, Z = 100.f;
-			for (const float Q : Scudi) { if (Qui.X > Q) { X = Q; Z = 155.f; } }
+			for (const float Q : Scudi) { if (Qui.X > Q - 116.f) { X = Q; Z = 155.f; } } // vale anche di fianco allo scudo: la fascetta e a x 2600, l'ultimo scudo a 2650
 			Lui->Lampo(0.35f);
 			Respinto(FVector(X, 0.f, Z), TEXT("scintille"));
 			if (++Vampate == 1) { Di(TEXT("ELIA: Scotta! Devo stare sugli scudi."), 2.f); }

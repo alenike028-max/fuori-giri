@@ -323,7 +323,11 @@ void ACapitoloGameMode::AggiornaGetti(float Delta)
 				Effetti->Sbuffo(Dove, FVector(0.f, 0.f, FMath::FRandRange(300.f, 460.f)), 105.f, 1.05f, 0.42f);
 			}
 		}
-		if (FMath::Abs(Da.X) < Meta.X + 95.f && FMath::Abs(Da.Y) < Meta.Y + 95.f && !G.Perche.IsEmpty() && TempoConsiglio <= 0.f && Suggerimento.IsEmpty()) { Consiglia(G.Perche, 3.5f); }
+		if (FMath::Abs(Da.X) < Meta.X + 95.f && FMath::Abs(Da.Y) < Meta.Y + 95.f && !G.Perche.IsEmpty() && TempoConsiglio <= 0.f && Suggerimento.IsEmpty())
+		{
+			// Gia riparato, ma qualcuno parla ancora: come davanti all'uscita, si dice solo di ascoltare.
+			if (bFatto) { Consiglia(TEXT("ascolta"), 0.6f); } else { Consiglia(G.Perche, 3.5f); }
+		}
 	}
 }
 
