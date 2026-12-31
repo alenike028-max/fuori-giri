@@ -26,7 +26,7 @@ public:
 protected:
 	virtual void Riparato(int32 Quale) override;
 	virtual bool SognaConVera() const override { return false; }
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 1 ? EGesto::Stringe : EGesto::Tocca; }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == PuntoDado ? EGesto::Stringe : EGesto::Tocca; }
 
 private:
 	void Costruisci();
@@ -78,5 +78,6 @@ private:
 	int32 Passate = 0;
 	int32 Urti = 0;
 	int32 Voli = 0;
+	int32 PuntoDado = -1, PuntoVetro = -1; // nascono con l'auto di Vera, dopo il foglietto del ricordo: il numero non e fisso
 	bool bUscita = false;
 };

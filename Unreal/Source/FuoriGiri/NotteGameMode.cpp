@@ -174,7 +174,7 @@ void ANotteGameMode::Costruisci()
 	Pezzo(TEXT("notte_sos"), Sos);
 	Squilla = Chiarore(Sos + FVector(-70.f, 0.f, 150.f), FLinearColor(1.f, 0.55f, 0.35f), 6.f, 330.f);
 	Punto(Sos + FVector(-40.f, 5.f, 122.f), -FVector::ForwardVector, 2.4f, TEXT("rispondi"), true);
-	Compito(0, TEXT("Rispondi al telefono"), TEXT("Squilla una colonnina, sul ciglio della strada.|È quella arancione, accesa: avvicinati e tieni premuto E."));
+	Compito(0, TEXT("Rispondi al telefono"), TEXT("Squilla una colonnina, sul ciglio della strada.|È quella arancione, accesa: avvicinati e tieni premuto E.|È prima del punto dove la strada manca: se l'hai passata, torna indietro."));
 
 	if (AStaticMeshActor* M = Pezzo(TEXT("notte_specchio"), Sospeso, 180.f)) { M->SetActorRotation(FRotator(0.f, 180.f, 0.f)); }
 	Specchio = Chiarore(Sospeso + FVector(-150.f, 0.f, 10.f), FLinearColor(1.f, 0.72f, 0.42f), 0.f, 700.f);
@@ -345,10 +345,10 @@ void ANotteGameMode::AggiornaVera(float Delta)
 	Chiarore(Ferma + FVector(-230.f, 60.f, 210.f), Luna, 22.f, 620.f);
 	const FVector Dado = Ferma + FVector(-112.f, 128.f, 46.f);
 	Pezzo(TEXT("guasto_ruota"), Dado, 0.f);
-	Punto(Dado, -FVector::ForwardVector, 3.f, TEXT("stringi il dado"), true);
-	Punto(Ferma + FVector(-135.f, -20.f, 128.f), -FVector::ForwardVector, 1.8f, TEXT("guarda dentro"), true);
-	Compito(1, TEXT("Va' alla macchina: stringi il dado"), TEXT("È ferma di traverso, più avanti.|La ruota davanti ha un dado allentato: luce rossa, tieni premuto E."));
-	Compito(2, TEXT("Guarda dentro"), TEXT("Il finestrino è acceso.|Accostati al vetro dalla parte di chi guida e tieni premuto E."));
+	PuntoDado = Punto(Dado, -FVector::ForwardVector, 3.f, TEXT("stringi il dado"), true);
+	PuntoVetro = Punto(Ferma + FVector(-135.f, -20.f, 128.f), -FVector::ForwardVector, 1.8f, TEXT("guarda dentro"), true);
+	Compito(PuntoDado, TEXT("Va' alla macchina: stringi il dado"), TEXT("È ferma di traverso, più avanti.|La ruota davanti ha un dado allentato: luce rossa, tieni premuto E."));
+	Compito(PuntoVetro, TEXT("Guarda dentro"), TEXT("Il finestrino è acceso.|Accostati al vetro dalla parte di chi guida e tieni premuto E."));
 }
 
 void ANotteGameMode::AggiornaFine(float Delta)
@@ -394,9 +394,13 @@ void ANotteGameMode::AggiornaFine(float Delta)
 
 void ANotteGameMode::Riparato(int32 Quale)
 {
-	if (Quale == 0) { Recita({ { 0.6f, TEXT("VERA: Provo a chiamarla. Sarà tardi. Lascio un messaggio.") }, { 1.4f, TEXT("ELIA: L'ho sentito squillare. Ero lì. Ero lì accanto.") } }); }
-	else if (Quale == 1) { Di(TEXT("ELIA: Adesso è stretto. Adesso. Tre anni dopo."), 1.f); }
-	else if (Quale == 2) { Di(TEXT("ELIA: È vuota."), 0.8f); }
+	if (Quale == 0)
+	{
+		Recita({ { 0.6f, TEXT("VERA: Provo a chiamarla. Sarà tardi. Lascio un messaggio.") }, { 1.4f, TEXT("ELIA: L'ho sentito squillare. Ero lì. Ero lì accanto.") } });
+		Adesso(TEXT("Attraversa il vuoto e prosegui in discesa"), TEXT("Dove la strada manca restano sospesi i pezzi dell'auto.|Scendono solo mentre ti muovi: un salto sul pezzo dopo, poi fermati e guarda dove andare.|Dall'altra parte la strada ricomincia: vai avanti."));
+	}
+	else if (Quale == PuntoDado) { Di(TEXT("ELIA: Adesso è stretto. Adesso. Tre anni dopo."), 1.f); }
+	else if (Quale == PuntoVetro) { Di(TEXT("ELIA: È vuota."), 0.8f); }
 	if (Riparati >= 3)
 	{
 		TempoFine = 0.f;
