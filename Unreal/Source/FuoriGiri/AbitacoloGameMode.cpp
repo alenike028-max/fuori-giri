@@ -97,7 +97,7 @@ void AAbitacoloGameMode::Costruisci()
 	Punto(FVector(4140.f, -300.f, 122.f), -FVector::ForwardVector, 1.6f, TEXT("premi le quattro frecce"), true);
 	Punto(FVector(5450.f, -712.f, 132.f), FVector::RightVector, 7.f, TEXT("scrivi sul vetro"), true);
 	Compito(0, TEXT("Fatti sentire: gira la manopola della radio"), TEXT("È al centro del cruscotto, sul lato della radio.|Aspetta dietro la bocchetta che le torce si allontanino, poi corri alla manopola e tieni premuto E."));
-	Compito(1, TEXT("Nasconditi, poi premi le quattro frecce"), TEXT("Il rumore li ha attirati: scappa dietro la radio.|Quando si calmano, prosegui: il tasto rosso con il triangolo è più avanti. Tieni premuto E."));
+	Compito(1, TEXT("Premi le quattro frecce"), TEXT("Il tasto rosso con il triangolo è più avanti, sul cruscotto.|Aspetta al riparo che le torce si allontanino, poi corri al tasto rosso e tieni premuto E."));
 	Compito(2, TEXT("Scrivi sul vetro appannato"), TEXT("Il parabrezza è appannato, in fondo a sinistra.|Tieni premuto E a tratti: se una torce si avvicina, molla e nasconditi. Le lettere già scritte restano."));
 	const TCHAR* Quali[] = { TEXT("b"), TEXT("u"), TEXT("l"), TEXT("l"), TEXT("o"), TEXT("n"), TEXT("e") };
 	for (int32 k = 0; k < UE_ARRAY_COUNT(Quali); ++k)
@@ -164,7 +164,7 @@ void AAbitacoloGameMode::AggiornaTorce(float Delta)
 	if (TempoMano >= 0.f || TempoFine >= 0.f || Elia()->InTrasporto()) { return; }
 	const bool bUno = InLuce(0), bDue = InLuce(1);
 	Visto = FMath::Clamp(Visto + (bUno || bDue ? Delta / 0.95f : -0.8f * Delta), 0.f, 1.f);
-	if (!bUno && !bDue && Visto <= 0.f && Elia()->GetVelocity().Size() < 60.f) { Sicuro = Qui; }
+	if (!bUno && !bDue && Visto <= 0.f && Qui.Z < 130.f && Elia()->GetVelocity().Size() < 60.f) { Sicuro = Qui; } // solo a terra: si torna sempre al pavimento, mai dentro un oggetto
 	if (Visto >= 1.f) { ChiVede = bUno ? 0 : 1; TempoMano = 0.f; Schiaffo = Qui; if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("soffio"), Qui + FVector(0.f, 400.f, 300.f), 0.7f, 0.05f, 0.6f); } }
 }
 
@@ -319,6 +319,7 @@ void AAbitacoloGameMode::Riparato(int32 Quale)
 		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("sintonia"), Radio, 1.f, 0.f); SuonoRadio = S->Ciclo(TEXT("ciclo_radio_1"), 0.f, &Radio); }
 		TempoRadio = 0.f;
 		Recita({ { 1.6f, TEXT("RADIO: Non partite. Il bullone. Non partite.") }, { 0.7f, TEXT("SARA (davanti): Quella è la voce di Elia!") }, { 0.7f, TEXT("BRUNO (davanti): È una radio, Sara. Dice quello che vuole.") } });
+		Adesso(TEXT("Nasconditi dietro la radio"), TEXT("Il rumore li ha attirati: cercano proprio lì davanti.|Vai dietro la radio, fuori dalla luce delle torce, e aspetta che si calmino."));
 		Consiglia(TEXT("Il rumore li attira: scappa dietro la radio"), 6.f);
 	}
 	else if (Quale == 1)
