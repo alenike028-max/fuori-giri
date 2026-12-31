@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Containers/Ticker.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Suoni.generated.h"
 
@@ -16,6 +17,7 @@ class FUORIGIRI_API USuoni : public UGameInstanceSubsystem
 
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+	virtual void Deinitialize() override;
 
 	static USuoni* Di(const UObject* Contesto);
 
@@ -25,7 +27,7 @@ public:
 	// Un suono del menu: si sente anche a gioco fermo.
 	void Tocco(const TCHAR* Nome, float Volume = 1.f, float Tono = 1.f) const;
 
-	// Un suono continuo: con il punto si sente da li, senza si sente ovunque.
+	// Un suono continuo: con il punto si sente da li, senza si sente ovunque. Si abbassa da solo mentre qualcuno parla.
 	UAudioComponent* Ciclo(const TCHAR* Nome, float Volume, const FVector* Punto = nullptr) const;
 
 	// Una battuta: il file si trova dal testo. Chi parla interrompe se stesso, non gli altri. Rende la durata, zero se la voce manca.
@@ -48,4 +50,11 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<USoundAttenuation> Distanza;
+
+	// Ogni rumore continuo, quanto e forte il suo file e di quanto e abbassato adesso. Il volume scelto dai capitoli non si tocca.
+	struct FCiclo { TWeakObjectPtr<UAudioComponent> Suono; float Livello = 0.f; float Ora = 1.f; };
+	mutable TArray<FCiclo> Cicli;
+	FTSTicker::FDelegateHandle Orologio;
+	float Silenzio = 10.f;
+	bool Abbassa(float Delta);
 };

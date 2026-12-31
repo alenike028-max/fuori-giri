@@ -26,6 +26,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
+#include "Ricordi.h"
 #include "Schizzo.h"
 #include "Suoni.h"
 #include "UObject/UObjectIterator.h"
@@ -111,6 +112,7 @@ bool ACapitoloGameMode::TocaA(int32 Quale) const
 	if (bTutti && Quale != PuntoVarco) { return true; }
 #endif
 	if (Quale == PuntoVarco) { return !StaRecitando() || AttesaUscita > 16.f; }
+	if (Quale == PuntoRicordo) { return true; }
 	return Attivo(Quale) && (!Guasti[Quale] || !InOrdine() || Quale == AccesoOra);
 }
 
@@ -347,6 +349,7 @@ void ACapitoloGameMode::Tick(float DeltaSeconds)
 	AggiornaAiuto(DeltaSeconds);
 	if (!InUscita()) { AggiornaAria(DeltaSeconds); }
 	AggiornaSogno(DeltaSeconds);
+	AggiornaRicordo(DeltaSeconds);
 	if (!InUscita())
 	{
 		// I primi istanti di una mappa sono a scatti: si resta al buio finche non e tutto pronto.
@@ -702,7 +705,7 @@ void ACapitoloGameMode::AggiornaRiparazioni(float Delta)
 	AggiornaGetti(Delta);
 	TempoConsiglio -= Delta;
 	if (Suggerimento.IsEmpty() && TempoConsiglio > 0.f) { Suggerimento = Consiglio; }
-	const EGesto Come = InRiparazione < 0 ? EGesto::Niente : InRiparazione == PuntoVarco ? EGesto::Aggrappa : GestoPer(InRiparazione);
+	const EGesto Come = InRiparazione < 0 ? EGesto::Niente : InRiparazione == PuntoVarco ? EGesto::Aggrappa : InRiparazione == PuntoRicordo ? EGesto::Tocca : GestoPer(InRiparazione);
 	Lui->LavoraSu(Come != EGesto::Niente ? &Punti[InRiparazione] : nullptr, Come, InRiparazione >= 0 ? &Uscite[InRiparazione] : nullptr);
 }
 
@@ -710,6 +713,17 @@ void ACapitoloGameMode::Finito(int32 i)
 {
 	AEliaCharacter* Lui = Elia();
 	if (!Lui) { return; }
+	if (i == PuntoRicordo)
+	{
+		// Non e un guasto: si legge, resta nella raccolta, e il capitolo non se ne accorge.
+		RicordoLetto = Ricordi::Numero(GetWorld()->GetMapName());
+		TempoRicordo = 0.f;
+		GConfig->SetInt(TEXT("FuoriGiri"), TEXT("Ricordi"), RicordiTrovati() | (1 << RicordoLetto), GGameUserSettingsIni);
+		GConfig->Flush(false, GGameUserSettingsIni);
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("carta"), Punti[i], 0.9f, 0.04f); }
+		if (Foglietto) { Foglietto->SetActorHiddenInGame(true); }
+		return;
+	}
 	if (Guasti[i])
 	{
 		++Riparati;
@@ -779,6 +793,52 @@ void ACapitoloGameMode::SuoniRiparazioni(float Delta)
 void ACapitoloGameMode::TintaCielo(const FLinearColor& Colore)
 {
 	for (TActorIterator<AExponentialHeightFog> N(GetWorld()); N; ++N) { N->GetComponent()->SetFogInscatteringColor(Colore); }
+}
+
+int32 ACapitoloGameMode::RicordiTrovati()
+{
+	int32 Bit = 0;
+	GConfig->GetInt(TEXT("FuoriGiri"), TEXT("Ricordi"), Bit, GGameUserSettingsIni);
+	return Bit;
+}
+
+// Il foglietto si mette da solo, quando il capitolo ha finito di costruirsi: vicino a dove si comincia, ma non sulla strada.
+void ACapitoloGameMode::MettiRicordo()
+{
+	bRicordoMesso = true;
+	const int32 k = Ricordi::Numero(GetWorld()->GetMapName());
+	AEliaCharacter* Lui = Elia();
+	if (k == INDEX_NONE || !Lui) { return; }
+	const FVector Qui = Lui->GetActorLocation();
+	const FRotator Dritto(0.f, Lui->GetControlRotation().Yaw, 0.f);
+	const FVector Vuole = Qui + Dritto.RotateVector(FVector(Ricordi::Tutti[k].Scarto.X, Ricordi::Tutti[k].Scarto.Y, 0.f));
+	FCollisionQueryParams Io(NAME_None, false, Lui);
+	for (int32 n = 0; n < 60; ++n)
+	{
+		// A spirale attorno al punto voluto, finche c'e terra sotto e posto per chi si china a prenderlo.
+		const FVector P = Vuole + FRotator(0.f, 137.5f * n, 0.f).Vector() * 26.f * FMath::Sqrt(static_cast<float>(n));
+		FHitResult Terra;
+		if (!GetWorld()->LineTraceSingleByChannel(Terra, P + FVector(0.f, 0.f, 60.f), P - FVector(0.f, 0.f, 330.f), ECC_Pawn, Io) || Terra.ImpactNormal.Z < 0.8f) { continue; }
+		const FVector Su = Terra.ImpactPoint + FVector(0.f, 0.f, 100.f);
+		if (GetWorld()->OverlapBlockingTestByChannel(Su, FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(34.f, 88.f), Io)) { continue; }
+		const bool bPreso = (RicordiTrovati() >> k) & 1;
+		Foglietto = Pezzo(TEXT("sala_foglietto"), Terra.ImpactPoint + FVector(0.f, 0.f, 1.f), (Qui - P).Rotation().Yaw);
+		if (Foglietto && bPreso) { Foglietto->SetActorScale3D(FVector(0.8f)); }
+		LuceRicordo = Chiarore(Terra.ImpactPoint + FVector(0.f, 0.f, 70.f), FLinearColor(1.f, 0.78f, 0.46f), bPreso ? 0.25f : 1.3f, 260.f);
+		PuntoRicordo = Punto(Terra.ImpactPoint + FVector(0.f, 0.f, 46.f), FVector::ZeroVector, 0.45f, bPreso ? TEXT("rileggi il ricordo") : TEXT("raccogli il ricordo"), false);
+		return;
+	}
+	UE_LOG(LogTemp, Warning, TEXT("RICORDO: nessun posto libero in %s"), *GetWorld()->GetMapName());
+}
+
+void ACapitoloGameMode::AggiornaRicordo(float Delta)
+{
+	if (!bRicordoMesso && GetWorld()->GetTimeSeconds() > 1.f && Elia() && !Elia()->InTrasporto()) { MettiRicordo(); }
+	if (LuceRicordo && RicordoLetto < 0) { LuceRicordo->PointLightComponent->SetVolumetricScatteringIntensity(1.f); }
+	if (RicordoLetto < 0) { return; }
+	TempoRicordo += Delta;
+	if (LuceRicordo) { LuceRicordo->PointLightComponent->SetIntensity(FMath::Max(0.f, 1.3f - 0.6f * TempoRicordo)); }
+	if (TempoRicordo > 11.f) { RicordoLetto = -1; }
 }
 
 void ACapitoloGameMode::Titoli(int32 Quale)

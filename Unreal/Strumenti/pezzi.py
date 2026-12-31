@@ -10,7 +10,7 @@ scena = bpy.context.scene
 COLORI = {"metallo": (.55, .57, .6), "ottone": (.75, .5, .2), "scuro": (.12, .12, .14), "rame": (.7, .32, .16), "bianco": (.9, .88, .82), "luce": (1, .9, .7),
           "gomma": (.05, .05, .055), "carta": (.8, .62, .36), "alluminio": (.62, .64, .67), "plastica": (.03, .03, .035), "azzurro": (.05, .22, .5), "ghisa": (.2, .2, .21), "tela": (.45, .42, .36), "rosso": (.5, .05, .03),
           "acciaio": (.6, .61, .63), "nylon": (.04, .04, .045), "acqua": (.05, .07, .08), "pietra": (.3, .26, .22), "foglia": (.35, .17, .05), "olio": (.55, .28, .04), "ghiaccio": (.6, .8, .95), "brina": (.85, .9, .95),
-          "legno": (.42, .27, .15), "pelle": (.05, .05, .055), "foglio": (.93, .92, .88), "verniciato": (.07, .08, .09), "giallo": (.80, .50, .02), "blu": (.02, .07, .28), "pelle_grande": (.06, .06, .065), "condensa": (.35, .42, .48), "rosso_plastica": (.48, .03, .02)}
+          "legno": (.42, .27, .15), "pelle": (.05, .05, .055), "foglio": (.93, .92, .88), "verniciato": (.07, .08, .09), "giallo": (.80, .50, .02), "blu": (.02, .07, .28), "pelle_grande": (.06, .06, .065), "condensa": (.35, .42, .48), "goccia": (.55, .68, .78), "rosso_plastica": (.48, .03, .02)}
 
 def mat(nome):
     m = bpy.data.materials.get(nome) or bpy.data.materials.new(nome)

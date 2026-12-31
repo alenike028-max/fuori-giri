@@ -509,7 +509,7 @@ void ABancoGameMode::AggiornaTelefono(float Delta)
 		bUscita = true;
 		Pezzo(TEXT("varco_plastica"), Uscita + FVector(4.f, 0.f, 0.f), 0.f);
 		Adesso(TEXT("La voce viene dalla cornetta"), TEXT("La cornetta è in piedi accanto al telefono, con una luce dentro.|Accostati al bordo e tieni premuto E."));
-		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/c4_abitacolo"));
+		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/d6_blocchetto"));
 	}
 }
 

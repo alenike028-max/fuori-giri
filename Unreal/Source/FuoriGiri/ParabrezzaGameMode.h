@@ -45,7 +45,7 @@ private:
 	UPROPERTY() TObjectPtr<AGigante> Sara;
 
 	TArray<float> Asciutto; // da quanti secondi la spazzola e passata su ogni spicchio
-	FVector Sicuro = FVector(330.f, -2450.f, 100.f);
+	FVector Sicuro = FVector(330.f, 2450.f, 100.f);
 	FVector Bersaglio = FVector::ZeroVector;
 	// Le due spazzole vanno per conto loro: la seconda e bloccata finche c'e il rametto.
 	float Angoli[2] = { 6.f, 6.f };

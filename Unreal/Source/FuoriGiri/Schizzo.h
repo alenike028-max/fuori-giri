@@ -23,6 +23,7 @@ namespace Schizzo
 		{ TEXT("f1_radio"), TEXT("la radio"), 0.385f, 0.150f },
 		{ TEXT("a9_autostrada"), TEXT("quella notte"), 0.500f, -0.075f },
 		{ TEXT("d4_il_banco"), TEXT("il banco, tre anni fa"), 0.640f, -0.075f },
+		{ TEXT("d6_blocchetto"), TEXT("la chiave"), 0.445f, 0.135f },
 		{ TEXT("c4_abitacolo"), TEXT("sotto i sedili"), 0.530f, 0.205f },
 		{ TEXT("d1_cambio"), TEXT("il cambio"), 0.365f, 0.235f },
 		{ TEXT("d2_freni"), TEXT("il freno davanti"), 0.190f, 0.255f },
@@ -60,7 +61,7 @@ namespace Schizzo
 	}
 
 	// Fin dove il gioco e costruito: i luoghi dopo esistono solo sullo schizzo.
-	constexpr int32 Costruiti = 20;
+	constexpr int32 Costruiti = 21;
 
 	inline int32 Numero(const FString& Mappa)
 	{

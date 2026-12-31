@@ -10,7 +10,7 @@ from pezzi import *
 
 caso = random.Random(58); pezzi = []; X, Y = giro(90, 'Y'), giro(90, 'X')
 def fatto(p, cubo=2.0): pezzi.append(p.salva(cubo))
-def goccia(p, x, y, r, m="acqua", lungo=1.0): p.tornito([(0, r * .42), (r * .45, r * .37), (r * .8, r * .2), (r, 0)], m, 14, T((x, y, 0)) @ Matrix.Diagonal((lungo, 1, 1, 1)))
+def goccia(p, x, y, r, m="goccia", lungo=1.0): p.tornito([(0, r * .42), (r * .45, r * .37), (r * .8, r * .2), (r, 0)], m, 14, T((x, y, 0)) @ Matrix.Diagonal((lungo, 1, 1, 1)))
 # La griglia sotto il vetro: sei metri per sei, feritoie vere, viti e nervature.
 p = Pezzo("vetro_griglia"); p.blocco((6.0, 6.0, .3), "nylon", T((0, 0, -.42)), .03)
 for k in range(12): p.blocco((5.9, .26, .34), "plastica", T((0, -2.75 + .5 * k, -.17)), .06)

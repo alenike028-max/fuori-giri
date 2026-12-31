@@ -90,7 +90,7 @@ for j in range(15):
 fatto(p, 2)
 
 # Il sogno che torna negli altri luoghi: una goccia ferma a mezz'aria e una candelina di compleanno. Quella sera Nina compiva sette anni.
-p = Pezzo("notte_sospesa"); p.tornito([(0, -.0135), (.0070, -.0118), (.0112, -.0060), (.0118, .0005), (.0098, .0070), (.0058, .0135), (.0022, .0200), (0, .0245)], "acqua", 24); fatto(p, .3)
+p = Pezzo("notte_sospesa"); p.tornito([(0, -.0135), (.0070, -.0118), (.0112, -.0060), (.0118, .0005), (.0098, .0070), (.0058, .0135), (.0022, .0200), (0, .0245)], "goccia", 24); fatto(p, .3)
 p = Pezzo("notte_candelina"); p.tornito([(0, -.075), (.0078, -.075), (.0082, -.072), (.0080, .066), (.0066, .073), (0, .071)], "bianco", 28)
 for s in (0, math.pi):          # le righe a spirale
     bm = bmesh.new(); f = []

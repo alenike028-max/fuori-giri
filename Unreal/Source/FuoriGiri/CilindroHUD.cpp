@@ -13,6 +13,7 @@
 #include "GlobalRenderResources.h"
 #include "Kismet/GameplayStatics.h"
 #include "LogicaMovenze.h"
+#include "Ricordi.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Rendering/SlateRenderer.h"
 #include "Schizzo.h"
@@ -598,9 +599,13 @@ void ACilindroHUD::Strada(ACilindroController& Regia, const FVector2D& O, float 
 
 void ACilindroHUD::Capitoli(ACilindroController& Regia, float X, float Y, float S, float Passo)
 {
+	const FString Raccolta = FString::Printf(TEXT("RICORDI TROVATI  %d DI %d"), FMath::CountBits(static_cast<uint64>(ACapitoloGameMode::RicordiTrovati())), Ricordi::Quanti);
+	Scrivi(Raccolta, X - 26.f * S, Y - 22.f * S, 7.f * S, Con(Ambra, 0.9f), TEXT("Bold"), 2.f * S);
 	Accese.SetNumZeroed(Regia.Voci.Num());
 	const float Ora = GetWorld()->GetRealTimeSeconds(), Parte = Regia.Partenza();
-	const float Larga = 372.f * S, Alta = 54.f * S, Vuoto = 10.f * S;
+	// Piu capitoli, righe piu basse: l'ultima non deve finire sulle scritte in fondo.
+	const int32 File_ = FMath::Max(1, (Regia.Voci.Num() + 2) / 3);
+	const float Vuoto = FMath::Min(10.f, 60.f / File_) * S, Alta = FMath::Min(54.f * S, 392.f * S / File_ - Vuoto), Giu = (Alta - 54.f * S) / 2.f, Larga = 372.f * S;
 	for (int32 k = 0; k < Regia.Voci.Num(); ++k)
 	{
 		FVoceMenu& V = Regia.Voci[k];
@@ -618,11 +623,24 @@ void ACilindroHUD::Capitoli(ACilindroController& Regia, float X, float Y, float 
 		Quattro(L, FVector2D(FMath::Max(Qx, Px - 80.f * S), Qy), Niente, FVector2D(Px, Qy), Riflesso, FVector2D(Px, Qy + Alta), Riflesso, FVector2D(FMath::Max(Qx, Px - 80.f * S), Qy + Alta), Niente);
 		Stendi(L);
 		DrawRect(Con(bFatto ? Ambra : Fumo, (0.25f + 0.75f * Luce) * E), Qx, Qy, (3.f + 2.f * Luce) * S, Alta);
-		if (bLuogo) { Scrivi(V.Nota, Qx + 20.f * S, Qy + 11.f * S, 20.f * S, Con(FMath::Lerp(Fumo, Ambra, Luce), (0.6f + 0.4f * Luce) * E), TEXT("Light")); }
+		if (bLuogo) { Scrivi(V.Nota, Qx + 20.f * S, Qy + Giu + 11.f * S, 20.f * S, Con(FMath::Lerp(Fumo, Ambra, Luce), (0.6f + 0.4f * Luce) * E), TEXT("Light")); }
 		FString Nome = V.Testo;
 		if (!Nome.IsEmpty()) { Nome[0] = FChar::ToUpper(Nome[0]); }
-		Scrivi(Nome, Qx + (bLuogo ? 78.f : 22.f) * S + 6.f * S * Luce, Qy + 16.f * S, 13.f * S, Con(Latte, (0.72f + 0.28f * Luce) * E));
-		if (bLuogo && k == Regia.Capitolo) { Scrivi(TEXT("SEI QUI"), Qx + Larga - 62.f * S, Qy + 20.f * S, 7.f * S, Con(Ambra, E), TEXT("Bold"), 2.f * S); }
+		Scrivi(Nome, Qx + (bLuogo ? 78.f : 22.f) * S + 6.f * S * Luce, Qy + Giu + 16.f * S, 13.f * S, Con(Latte, (0.72f + 0.28f * Luce) * E));
+		if (bLuogo)
+		{
+			// Un foglietto accanto ai luoghi in cui il ricordo e stato trovato.
+			const int32 Suo = Ricordi::Numero(Schizzo::Luoghi[FMath::Clamp(V.Numero, 0, UE_ARRAY_COUNT(Schizzo::Luoghi) - 1)].Mappa);
+			if (Suo != INDEX_NONE && ((ACapitoloGameMode::RicordiTrovati() >> Suo) & 1))
+			{
+				const FVector2D O(Qx + Larga - 82.f * S, Qy + Alta / 2.f);
+				const FLinearColor Carta(0.80f, 0.72f, 0.57f, 0.9f * E);
+				TArray<FCanvasUVTri> F;
+				Quattro(F, O + FVector2D(-6.f, -7.f) * S, Carta, O + FVector2D(6.f, -5.f) * S, Carta, O + FVector2D(5.f, 7.f) * S, Con(Carta, 0.7f * E), O + FVector2D(-7.f, 6.f) * S, Con(Carta, 0.7f * E));
+				Stendi(F);
+			}
+		}
+		if (bLuogo && k == Regia.Capitolo) { Scrivi(TEXT("SEI QUI"), Qx + Larga - 62.f * S, Qy + Giu + 20.f * S, 7.f * S, Con(Ambra, E), TEXT("Bold"), 2.f * S); }
 	}
 }
 
@@ -817,6 +835,30 @@ void ACilindroHUD::DisegnaSchizzo(const ACapitoloGameMode& Gioco, float W, float
 	Scrivi(Nome, (W - Largo(Nome, Corpo, TEXT("Light"), Aria)) / 2.f, H * 0.76f, Corpo, Con(Latte, Alfa * FMath::Clamp((T - 1.9f) / 0.5f, 0.f, 1.f)), TEXT("Light"), Aria);
 }
 
+// Il ricordo appena raccolto: un foglietto storto, piegato in due, che resta il tempo di leggerlo.
+void ACilindroHUD::Foglietto(const ACapitoloGameMode& Gioco, float W, float H, float S)
+{
+	if (Gioco.RicordoLetto < 0 || Gioco.RicordoLetto >= Ricordi::Quanti) { return; }
+	const Ricordi::FFoglio& R = Ricordi::Tutti[Gioco.RicordoLetto];
+	const float T = Gioco.TempoRicordo, A = FMath::SmoothStep(0.f, 0.45f, T) * (1.f - FMath::SmoothStep(10.f, 11.f, T));
+	const float Mezza = 262.f * S, Alta = 84.f * S, G = FMath::DegreesToRadians(-1.4f + 1.6f * (1.f - A));
+	const FVector2D C(W / 2.f, H * 0.70f + (1.f - A) * 34.f * S);
+	auto P = [&](float X, float Y) { return FVector2D(C.X + X * FMath::Cos(G) - Y * FMath::Sin(G), C.Y + X * FMath::Sin(G) + Y * FMath::Cos(G)); };
+	auto Tinta = [A](float Q) { return FLinearColor(0.80f * Q, 0.72f * Q, 0.57f * Q, 0.97f * A); };
+	Disegna(Velo, C.X - Mezza * 1.35f, C.Y - Alta * 1.5f, Mezza * 2.7f, Alta * 3.3f, 0.62f * A, 0.f, FLinearColor::Black);
+	FLista L;
+	// Due meta con la piega in mezzo: una prende piu luce dell'altra; i bordi sono piu scuri.
+	Quattro(L, P(-Mezza, -Alta), Tinta(0.80f), P(-2.f * S, -Alta * 0.985f), Tinta(0.97f), P(-2.f * S, Alta), Tinta(0.92f), P(-Mezza * 0.995f, Alta * 1.01f), Tinta(0.70f));
+	Quattro(L, P(-2.f * S, -Alta * 0.985f), Tinta(0.78f), P(4.f * S, -Alta * 0.985f), Tinta(1.04f), P(4.f * S, Alta), Tinta(0.98f), P(-2.f * S, Alta), Tinta(0.72f));
+	Quattro(L, P(4.f * S, -Alta * 0.985f), Tinta(1.04f), P(Mezza, -Alta * 0.96f), Tinta(0.90f), P(Mezza * 0.99f, Alta * 0.98f), Tinta(0.78f), P(4.f * S, Alta), Tinta(0.98f));
+	Stendi(L);
+	const FLinearColor Inchiostro(0.055f, 0.045f, 0.075f, A), Stampa(0.30f, 0.17f, 0.08f, A);
+	const FString Sopra = FString(R.Cosa).ToUpper(), Conto_ = FString::Printf(TEXT("RICORDO %d DI %d"), FMath::CountBits(static_cast<uint64>(ACapitoloGameMode::RicordiTrovati())), Ricordi::Quanti);
+	Scrivi(Sopra, C.X - Mezza + 26.f * S, C.Y - Alta + 18.f * S, 7.f * S, Stampa, TEXT("Bold"), 1.8f * S);
+	Paragrafo(R.Testo, C.X - Mezza + 26.f * S, C.Y - Alta + 46.f * S, 2.f * Mezza - 52.f * S, 14.5f * S, Inchiostro, TEXT("Italic"));
+	Scrivi(Conto_, C.X + Mezza - 26.f * S - Largo(Conto_, 6.f * S, TEXT("Bold"), 1.8f * S), C.Y + Alta - 22.f * S, 6.f * S, Con(Stampa, 0.8f * A), TEXT("Bold"), 1.8f * S);
+}
+
 void ACilindroHUD::OcchioInAlto(const ACapitoloGameMode& Gioco, float W, float S, float Delta)
 {
 	const float Ora = GetWorld()->GetTimeSeconds(), Quanto = Gioco.InPassaggio() ? 0.f : Gioco.Attenzione();
@@ -910,6 +952,7 @@ void ACilindroHUD::DrawHUD()
 	if (Gioco->InvitoAttivo < 0) { Disegna(PuntoTondo, W / 2.f - 5.f * S, H / 2.f - 5.f * S, 10.f * S, 10.f * S, 0.55f); }
 	Invito(*Gioco, W, H, S, Delta);
 	OcchioInAlto(*Gioco, W, S, Delta);
+	Foglietto(*Gioco, W, H, S);
 
 	// Un consiglio, in basso: compare e svanisce piano.
 	const FString Consiglio = Gioco->InvitoAttivo < 0 ? Gioco->Suggerimento : FString();

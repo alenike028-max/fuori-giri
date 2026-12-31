@@ -44,6 +44,10 @@ public:
 	bool bTitolo = false;
 	int32 Epilogo = 0;       // quale dei tre finali: 1 scappi, 2 ripari, 3 racconti
 	int32 FinaliVisti = 0;   // un bit per ciascuno
+	// Il foglietto nascosto in questo luogo (Ricordi.h): quale si sta leggendo, da quanto, e quali sono gia stati trovati.
+	int32 RicordoLetto = -1;
+	float TempoRicordo = 0.f;
+	static int32 RicordiTrovati();
 	float Battito = 0.f, Fulmine = 0.f; // il menu iniziale: i colpi fanno saltare la lancetta, i lampi schiariscono
 	virtual bool HaVetrina() const { return false; } // il menu iniziale ha una ripresa sua, e il gioco non si ferma
 
@@ -179,6 +183,12 @@ protected:
 
 private:
 	void Finito(int32 Quale);
+	void MettiRicordo();
+	void AggiornaRicordo(float Delta);
+	int32 PuntoRicordo = -1;
+	bool bRicordoMesso = false;
+	UPROPERTY() TObjectPtr<AStaticMeshActor> Foglietto;
+	UPROPERTY() TObjectPtr<APointLight> LuceRicordo;
 	struct FGetto { int32 Quale; FVector Centro, Misure; FString Perche; bool bSubito, bScintille; float Attesa, Pausa; };
 	TArray<FGetto> Getti;
 	UPROPERTY()

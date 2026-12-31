@@ -31,7 +31,7 @@ p = Pezzo("abit_sbrina"); p.blocco((8.0, 1.5, .1), "plastica", T((0, 0, .03)), .
 p = Pezzo("abit_vetro"); inc = giro(-58, 'X')
 p.blocco((8.0, .12, 24), "condensa", inc @ T((0, 0, 12)), .02)
 for k in range(230):  # gocce vere: quasi tutte minuscole, le piu pesanti allungate
-    r = .012 + .055 * caso.random() ** 3; p.tornito([(0, -.02), (r, -.02), (r * .92, r * .35), (r * .6, r * .62), (0, r * .74)], "acqua", 12, inc @ T((caso.uniform(-3.9, 3.9), -.06, caso.uniform(.3, 13))) @ giro(90, 'X') @ Matrix.Diagonal((1, 1 + 14 * r, 1, 1)))
+    r = .012 + .055 * caso.random() ** 3; p.tornito([(0, -.02), (r, -.02), (r * .92, r * .35), (r * .6, r * .62), (0, r * .74)], "goccia", 12, inc @ T((caso.uniform(-3.9, 3.9), -.06, caso.uniform(.3, 13))) @ giro(90, 'X') @ Matrix.Diagonal((1, 1 + 14 * r, 1, 1)))
 fatto(p)
 # Le lettere scritte col dito: il vetro pulito, piu scuro. Alte quasi tre metri.
 def lettera(nome, tratti):

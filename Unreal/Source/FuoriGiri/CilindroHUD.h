@@ -53,6 +53,7 @@ private:
 	void Penna(const FVector2D& Da, const FVector2D& A, float Peso, const FLinearColor& Colore);
 	void Invito(const ACapitoloGameMode& Gioco, float W, float H, float S, float Delta);
 	void OcchioInAlto(const ACapitoloGameMode& Gioco, float W, float S, float Delta);
+	void Foglietto(const ACapitoloGameMode& Gioco, float W, float H, float S);
 
 	TArray<float> Accese;  // quanto e illuminata ogni riga del menu
 	int32 PaginaPrima = -1;

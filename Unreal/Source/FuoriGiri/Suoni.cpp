@@ -1,5 +1,7 @@
 #include "Suoni.h"
 
+#include "LogicaSordina.h"
+
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Components/AudioComponent.h"
 #include "Engine/Engine.h"
@@ -9,6 +11,28 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundBase.h"
+
+namespace
+{
+	// Le voci suonano un poco piu forti di come sono registrate: il margine c'e, il picco piu alto e 0,71.
+	constexpr float VolumeVoci = 1.25f;
+
+	// Quanto e forte ogni file dove stanno le parole, misurato sui suoni veri. Un suono nuovo va aggiunto qui.
+	float LivelloDi(const FString& Nome)
+	{
+		static const TMap<FString, float> Misure = {
+			{ TEXT("ciclo_aria"), -14.5f }, { TEXT("ciclo_olio"), -15.f }, { TEXT("ciclo_pioggia"), -18.5f }, { TEXT("ciclo_acqua"), -23.f },
+			{ TEXT("ciclo_vapore"), -25.f }, { TEXT("ciclo_fondo"), -27.f }, { TEXT("ciclo_motore"), -30.5f }, { TEXT("canzone_vera"), -17.f },
+			{ TEXT("ciclo_radio_0"), -18.f }, { TEXT("ciclo_radio_1"), -25.f }, { TEXT("ciclo_radio_2"), -21.5f } };
+		const float* Misura = Misure.Find(Nome);
+		return Misura ? *Misura : -20.f;
+	}
+
+	float LivelloVoce(const FString& Chi)
+	{
+		return Sordina::Decibel(VolumeVoci) + (Chi.StartsWith(TEXT("VERA")) ? -22.3f : Chi.StartsWith(TEXT("SARA")) ? -19.5f : -21.f);
+	}
+}
 
 void USuoni::Initialize(FSubsystemCollectionBase& Collection)
 {
@@ -30,6 +54,44 @@ void USuoni::Initialize(FSubsystemCollectionBase& Collection)
 	Distanza = NewObject<USoundAttenuation>(this);
 	Distanza->Attenuation.AttenuationShapeExtents = FVector(300.f, 0.f, 0.f);
 	Distanza->Attenuation.FalloffDistance = 2200.f;
+	Orologio = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateUObject(this, &USuoni::Abbassa), 0.1f);
+}
+
+void USuoni::Deinitialize()
+{
+	FTSTicker::GetCoreTicker().RemoveTicker(Orologio);
+	Super::Deinitialize();
+}
+
+bool USuoni::Abbassa(float Delta)
+{
+	float Voce = 0.f;
+	bool bParla = false;
+	for (const TPair<FString, TObjectPtr<UAudioComponent>>& P : Parlano)
+	{
+		if (!IsValid(P.Value) || !P.Value->IsPlaying()) { continue; }
+		Voce = bParla ? FMath::Min(Voce, LivelloVoce(P.Key)) : LivelloVoce(P.Key);
+		bParla = true;
+	}
+	Silenzio = bParla ? 0.f : Silenzio + Delta;
+	Cicli.RemoveAll([](const FCiclo& C) { return !C.Suono.IsValid(); });
+	if (!bParla && Silenzio < Sordina::Pausa) { return true; }
+	const APlayerCameraManager* Vista = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	for (FCiclo& C : Cicli)
+	{
+		UAudioComponent* Suono = C.Suono.Get();
+		if (!Suono->IsPlaying() || Suono->GetPlayState() == EAudioComponentPlayState::FadingOut) { continue; } // chi sta sfumando non va riacceso
+		float Meta = 1.f;
+		if (bParla)
+		{
+			const float Vicino = Suono->bAllowSpatialization && Vista ? Distanza->Attenuation.Evaluate(Suono->GetComponentTransform(), Vista->GetCameraLocation()) : 1.f;
+			Meta = Sordina::Quanto(C.Livello, Suono->VolumeMultiplier * Vicino, Voce);
+		}
+		if (FMath::Abs(Meta - C.Ora) < 0.03f && (Meta < 1.f || C.Ora >= 1.f)) { continue; }
+		Suono->AdjustVolume(Meta < C.Ora ? Sordina::Scende : bParla ? 0.4f : Sordina::Risale, Meta);
+		C.Ora = Meta;
+	}
+	return true;
 }
 
 USuoni* USuoni::Di(const UObject* Contesto)
@@ -58,7 +120,7 @@ UAudioComponent* USuoni::Ciclo(const TCHAR* Nome, float Volume, const FVector* P
 	UAudioComponent* C = Punto
 		? UGameplayStatics::SpawnSoundAtLocation(GetWorld(), *Suono, *Punto, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Distanza, nullptr, false)
 		: UGameplayStatics::SpawnSound2D(GetWorld(), *Suono, 1.f, 1.f, 0.f, nullptr, false, false);
-	if (C) { C->SetVolumeMultiplier(Volume); }
+	if (C) { C->SetVolumeMultiplier(Volume); Cicli.Add({ C, LivelloDi(Nome), 1.f }); }
 	return C;
 }
 
@@ -77,8 +139,8 @@ float USuoni::Parla(const FString& Battuta, const FVector* Verso)
 	// Vicino o lontano e gia nel file; qui conta solo la direzione, quindi il punto resta dentro la zona a volume pieno.
 	const APlayerCameraManager* Vista = UGameplayStatics::GetPlayerCameraManager(this, 0);
 	Parlano.Add(Chi, Verso && Vista
-		? UGameplayStatics::SpawnSoundAtLocation(GetWorld(), *Voce, Vista->GetCameraLocation() + Verso->GetSafeNormal() * 250.f, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Distanza)
-		: UGameplayStatics::SpawnSound2D(GetWorld(), *Voce, 1.f));
+		? UGameplayStatics::SpawnSoundAtLocation(GetWorld(), *Voce, Vista->GetCameraLocation() + Verso->GetSafeNormal() * 250.f, FRotator::ZeroRotator, VolumeVoci, 1.f, 0.f, Distanza)
+		: UGameplayStatics::SpawnSound2D(GetWorld(), *Voce, VolumeVoci));
 	return (*Voce)->GetDuration();
 }
 

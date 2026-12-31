@@ -2,6 +2,7 @@
 import glob
 import os
 import unreal
+import attiva_nanite
 import importa_ambienti as ia
 
 MEL, P = unreal.MaterialEditingLibrary, unreal.MaterialProperty
@@ -37,6 +38,7 @@ MOTORE = {
     "pietra": ("fusa", (.30, .25, .20), .75, .98, .0, .4, .0, 90),
     "foglia": ("fibrosa", (.33, .16, .055), .55, .85, .0, .5, .0, 120),
     "condensa": ("stampata", (.12, .14, .16), .05, .60, .0, .0, .0, 300),
+    "goccia": ("stampata", (.02, .03, .04), .03, .05, .0, .0, .0, 900),
 }
 # Superfici fotografate (Strumenti/prepara_superfici.py): superficie, tinta, ruvido minimo e massimo, sporco, usura, centimetri, vernice che salta.
 # L'alluminio e la carta del filtro restano quelli dell'aspirazione, che al proprietario piacciono (30/12/2026).
@@ -70,7 +72,7 @@ for k in ("metallo", "ottone", "rame", "alluminio", "acciaio", "ghisa", "gomma",
     MOTORE[k + "_fine"] = MOTORE[k][:-1] + (38,)
 # Quanto si vede la grana fine da vicino: i liquidi e il ghiaccio non ne hanno, la carta e la gomma poca.
 GRANA = {"olio": 0.0, "acqua": 0.0, "ghiaccio": .15, "brina": .4, "foglio": .25, "carta": .5, "gomma": .6, "nylon": .5, "plastica": .5, "bianco": .3, "tela": .5, "pelle": .5, "foglia": .5}
-FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco", "abit", "cambio", "freni", "vetro", "ingresso", "garage", "guasto", "distr", "bull", "sosp")
+FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco", "abit", "cambio", "freni", "vetro", "ingresso", "garage", "guasto", "distr", "bull", "sosp", "bloc")
 # Questi si toccano per come sono fatti: la collisione e la loro forma (ABancoGameMode::Vero e simili).
 TOCCABILI = {"banco_" + k for k in ("batteria", "bussole", "foto", "tazza", "straccio", "oliatore", "nastro", "morsa", "scatola", "fiammiferi", "radiolina", "pennarello")}
 SPECIALI = {("sala_parete", "metallo"): "canna", ("sala_pistone", "metallo"): "pistone"}
@@ -249,7 +251,7 @@ def motore(nome):
     esce(misto(m, -500, 500, "return metallo;", F1, ing), "", P.MP_METALLIC)
     # Calore, da 0 a 1: il metallo si accende, rosso cupo e poi arancio. Lo muove il gioco (turbina, freni, scarico).
     caldo = {**ing, "Calore": (numero(m, "Calore", 0.0, 1650), "")}
-    esce(misto(m, -500, 750, "float h = saturate(saturate(Calore) * 1.30 - (1.0 - nuv) * 0.42 - (1.0 - Masc.b) * 0.16 - s * 0.25); return float3(1.0, 0.045, 0.003) * h * h * 4.6 + float3(1.0, 0.30, 0.04) * pow(h, 4.0) * 4.2;", F3, caldo), "", P.MP_EMISSIVE_COLOR)
+    esce(misto(m, -500, 750, "float h = saturate(saturate(Calore) * 1.16 - (1.0 - nuv) * 0.13 - (1.0 - mb) * 0.17 - s * 0.22); return float3(1.0, 0.050, 0.004) * h * h * 1.7 + float3(1.0, 0.27, 0.035) * pow(h, 4.0) * 1.25;", F3, caldo), "", P.MP_EMISSIVE_COLOR)
     esce(ma, "R", P.MP_AMBIENT_OCCLUSION)
     foro(m)
     e = nodo(m, unreal.MaterialExpressionCustom, -500, -450, code="return normalize(float3(0.6 * A.xy + 0.4 * B.xy + 0.85 * M.xy * V * G, 1.0));", output_type=F3, description="Rilievo")
@@ -352,8 +354,25 @@ return float3(1, 1, 1) * lerp(0.05, 1.0, r);""", unreal.CustomMaterialOutputType
     return ia.finisci(m)
 
 
+def goccia(nome):
+    """Una goccia vera: al centro si vede attraverso, il bordo riflette, e in basso raccoglie la luce come una lente."""
+    m = ia.nuovo_materiale(nome)
+    ia.imposta(m, used_with_instanced_static_meshes=True)
+    m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_TRANSLUCENT)
+    m.set_editor_property("translucency_lighting_mode", unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
+    F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
+    f = nodo(m, unreal.MaterialExpressionFresnel, -900, 0, exponent=2.4, base_reflect_fraction=.03)
+    n = nodo(m, unreal.MaterialExpressionVertexNormalWS, -900, 250)
+    esce(colore(m, "Colore", (.018, .026, .034), 500), "", P.MP_BASE_COLOR)
+    esce(conto(m, -450, 0, "return saturate(0.05 + 0.80 * F);", F1, F=(f, "")), "", P.MP_OPACITY)
+    esce(conto(m, -450, 250, "float b = saturate(0.5 - 0.5 * N.z); return float3(0.62, 0.78, 1.0) * Lume * pow(b, 3.0) * (0.25 + 0.75 * F);", F3, F=(f, ""), N=(n, ""), Lume=(numero(m, "Lume", .10, 700), "")), "", P.MP_EMISSIVE_COLOR)
+    esce(numero(m, "Ruvido", .04, 850), "", P.MP_ROUGHNESS)
+    esce(numero(m, "Riflesso", 1.0, 950), "", P.MP_SPECULAR)
+    return ia.finisci(m)
+
+
 # Pezzi con un materiale tutto loro: non i metalli e le plastiche del motore.
-PROPRI = {"condensa": "M_sala_condensa"}
+PROPRI = {"condensa": "M_sala_condensa", "goccia": "M_sala_goccia"}
 # Dentro, bordo, onda, velo d'arcobaleno, ruvido.
 LIQUIDI = {"olio": ((.016, .0065, .0012), (.38, .135, .014), .16, .55, .03), "acqua": ((.004, .007, .008), (.040, .060, .064), .40, 0.0, .02)}
 
@@ -555,7 +574,7 @@ def pronto(percorso):
 def materiali():
     base = "/Game/Motore/Materiali/"
     for nome, crea in (("sala_motore", lambda: motore("sala_motore")), ("sala_mondo", lambda: metallo("sala_mondo", True)),
-                       ("sala_luce", lambda: luminoso("sala_luce", False)), ("sala_liquido", lambda: liquido("sala_liquido")), ("sala_condensa", lambda: condensa("sala_condensa")), ("sala_caustica", lambda: caustica("sala_caustica")), ("sala_scintilla", lambda: luminoso("sala_scintilla", True)), ("sala_nuvola", lambda: nuvola("sala_nuvola")), ("sala_polvere", lambda: nuvola("sala_polvere", False)), ("sala_visione", lambda: visione("sala_visione")), ("sala_quadrante", lambda: quadrante("sala_quadrante"))):
+                       ("sala_luce", lambda: luminoso("sala_luce", False)), ("sala_liquido", lambda: liquido("sala_liquido")), ("sala_condensa", lambda: condensa("sala_condensa")), ("sala_caustica", lambda: caustica("sala_caustica")), ("sala_goccia", lambda: goccia("sala_goccia")), ("sala_scintilla", lambda: luminoso("sala_scintilla", True)), ("sala_nuvola", lambda: nuvola("sala_nuvola")), ("sala_polvere", lambda: nuvola("sala_polvere", False)), ("sala_visione", lambda: visione("sala_visione")), ("sala_quadrante", lambda: quadrante("sala_quadrante"))):
         # FUORIGIRI_MATERIALI="nuvola visione" rifa solo quei materiali.
         if not pronto(base + "M_" + nome) or nome[5:] in os.environ.get("FUORIGIRI_MATERIALI", "").split():
             crea()
@@ -615,6 +634,8 @@ def modelli(mat):
             if slot.startswith("ricordo_") and slot not in mat:
                 mat[slot] = immagine(slot)
             m.set_material(i, mat[SPECIALI.get((nome, slot), slot)])
+        if m.get_num_triangles(0) >= 60:
+            attiva_nanite.nanite(m)
         if nome in TOCCABILI:
             m.get_editor_property("body_setup").set_editor_property("collision_trace_flag", unreal.CollisionTraceFlag.CTF_USE_COMPLEX_AS_SIMPLE)
         ia.EAL.save_loaded_asset(m)
