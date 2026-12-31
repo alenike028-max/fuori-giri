@@ -1,4 +1,4 @@
-#include "CilindroGameMode.h"
+﻿#include "CilindroGameMode.h"
 
 #include "CilindroHUD.h"
 #include "Components/PointLightComponent.h"
@@ -70,10 +70,11 @@ bool ACilindroGameMode::Modello(const TCHAR* Nome, const FVector& Posizione, AAc
 APointLight* ACilindroGameMode::Luce(const FVector& Posizione, const FLinearColor& Colore, float Intensita)
 {
 	APointLight* Attore = GetWorld()->SpawnActor<APointLight>(Posizione, FRotator::ZeroRotator);
-	Attore->PointLightComponent->SetMobility(EComponentMobility::Movable);
-	Attore->PointLightComponent->SetLightColor(Colore);
-	Attore->PointLightComponent->SetIntensity(Intensita);
-	Attore->PointLightComponent->SetAttenuationRadius(2500.f);
+	ULightComponent* Componente = Attore->GetLightComponent();
+	Componente->SetMobility(EComponentMobility::Movable);
+	Componente->SetLightColor(Colore);
+	Componente->SetIntensity(Intensita);
+	CastChecked<UPointLightComponent>(Componente)->SetAttenuationRadius(2500.f);
 	return Attore;
 }
 
@@ -156,7 +157,7 @@ void ACilindroGameMode::AggiornaRiparazioni(float Delta)
 		if (Progresso[i] >= 1.f)
 		{
 			++Riparati;
-			Guasti[i]->PointLightComponent->SetLightColor(FLinearColor(0.2f, 1.f, 0.4f));
+			Guasti[i]->GetLightComponent()->SetLightColor(FLinearColor(0.2f, 1.f, 0.4f));
 		}
 	}
 	Obiettivo = FString::Printf(TEXT("Riparazioni: %d / %d"), Riparati, Cilindro::RiparazioniTotali);

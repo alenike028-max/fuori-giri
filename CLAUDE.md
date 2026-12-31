@@ -3,7 +3,7 @@
 Gioco narrativo in Unreal Engine 5, per Windows, destinato a un portfolio. Rispondi in italiano, con parole semplici: chi guida il progetto non è programmatore.
 
 ## Stato
-- Il gioco completo (17 capitoli, 3 finali) esiste come versione web, già impacchettata in `FuoriGiri_Setup.exe`. È il riferimento per storia, regole e atmosfera; il suo sorgente non è in questa repository.
+- Il gioco completo (17 capitoli, 3 finali) esiste come versione web, già impacchettata in `FuoriGiri_Setup.exe`. È il riferimento per storia, regole e atmosfera. Il suo codice è in `riferimento_web/`: `capitoli.js` ha obiettivi, dialoghi e regole di ogni capitolo, `gigante.js` il comportamento di chi ti nota, `prove.js` i minigiochi, `ricordi.js` i 48 ricordi, `gioco.js` movimento e Battito. Da lì si porta in Unreal.
 - `Unreal/` contiene il prototipo giocabile del cilindro in C++ e l'importatore di 20 mappe. **Non è mai stato compilato né aperto in Unreal**: ci si aspettano errori.
 - Le mappe si generano con `Unreal/Content/Python/importa_ambienti.py` da `modelli/` e `dati/`. `Content/Mappe` e `Content/Motore` sono esclusi da Git: prima di modificarli a mano, decidere come salvarli (Git LFS).
 

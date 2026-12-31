@@ -188,7 +188,14 @@ def metti(modello, etichetta, pos, giro=0, scala=1, cofano=0):
 
 
 def crea_mappa(codice, d, pezzi, modelli, veri):
-    LIVELLI.new_level(f"/Game/Mappe/{codice}_{''.join(c if c.isalnum() and c.isascii() else '_' for c in d['nome'].lower())}")
+    percorso = f"/Game/Mappe/{codice}_{''.join(c if c.isalnum() and c.isascii() else '_' for c in d['nome'].lower())}"
+    if EAL.does_asset_exist(percorso):  # gia importata: si svuota e si rifa, senza doppioni
+        if not LIVELLI.load_level(percorso):
+            raise RuntimeError(f"Non riesco ad aprire {percorso}")
+        for vecchio in ATTORI.get_all_level_actors():
+            ATTORI.destroy_actor(vecchio)
+    elif not LIVELLI.new_level(percorso):
+        raise RuntimeError(f"Non riesco a creare {percorso}")
     mondo = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     dose = d.get("dose", 1)
     if codice != "a3":  # nel cilindro stanza e luci le crea il codice del gioco
@@ -244,6 +251,8 @@ def leggi(nome):
 
 
 def tutto():
+    # Dalla 5.5 gli FBX passano da un importatore nuovo che ignora le nostre opzioni: usiamo quello classico
+    unreal.SystemLibrary.execute_console_command(None, "Interchange.FeatureFlags.Import.FBX 0")
     livelli, veri = leggi("atmosfera"), leggi("veri")
     pezzi = {c: leggi({"b1": "a1", "c3": "a9", "b2": "a9"}.get(c, c)) for c in livelli}
     # L'auto principale puo mancare (licenza da chiarire): al suo posto va la coupe
