@@ -49,6 +49,13 @@ namespace
 		Dove = Meta + (D + T) * E;
 	}
 
+	// La parete dei ricordi: da dove si guarda, dove si guarda, quanto scorre in basso lo sguardo, per quanti secondi, che cosa dice.
+	struct FRicordo { FVector Dove, Mira; float Gradi, Scorre, Quanto; const TCHAR* Frase; };
+	const FRicordo Ricordi[] = {
+		{ FVector(-97.f, 440.f, 197.f), FVector(-98.5f, 499.f, 198.f), 53.f, 0.f, 5.6f, TEXT("ELIA: Primo al Passo. Con una come quella là, sul ponte. Identica.") },
+		{ FVector(-46.f, 449.f, 207.f), FVector(-45.5f, 499.f, 206.f), 50.f, -14.f, 8.6f, TEXT("ELIA: Il meccanico che sente i motori. Una volta.") },
+		{ FVector(-5.f, 424.f, 171.f), FVector(0.f, 481.f, 171.f), 50.f, -13.f, 6.4f, TEXT("ELIA: È ancora fermo a ottobre. Tre anni, e nessuno l'ha più girato.") } };
+
 	const FVector Fonti[] = { { 262.f, 50.f, 60.f }, { 160.f, 380.f, 80.f }, { -190.f, -10.f, 110.f } };
 }
 
@@ -61,7 +68,20 @@ void AOfficinaGameMode::StartPlay()
 	Punto(FVector(-150.f, 30.f, 121.f), Indietro, 3.f, TEXT("Controllare la candela"), true);
 	Punto(FVector(-140.f, -21.f, 121.f), Indietro, 3.f, TEXT("Controllare la bobina"), true);
 	Punto(FVector(-156.f, -10.f, 118.f), Indietro, 1.5f, TEXT("Toccare il segno giallo"), false);
+	Punto(FVector(-98.f, 484.f, 176.f), -FVector::YAxisVector, 0.5f, TEXT("Guardare la fotografia"), false);
+	Punto(FVector(-45.f, 484.f, 180.f), -FVector::YAxisVector, 0.5f, TEXT("Leggere il ritaglio"), false);
+	Punto(FVector(0.f, 470.f, 160.f), -FVector::YAxisVector, 0.5f, TEXT("Guardare il calendario"), false);
 	DistanzaRiparazione = 185.f;
+	// Chi era Elia, prima: le coppe, il casco, le fotografie con questa macchina. E la dinamometrica, mai tolta dalla custodia.
+	if (Pezzo(TEXT("garage_ricordi"), FVector::ZeroVector))
+	{
+		Solido(FVector(-95.f, 488.f, 110.f), FVector(136.f, 28.f, 220.f));
+		Faro(FVector(-88.f, 372.f, 306.f), FVector(-92.f, 500.f, 172.f), FLinearColor(1.f, 0.80f, 0.56f), 26.f, 44.f, 520.f, 0.4f);
+	}
+	for (const auto& [Nome, Dove, Gira] : { TTuple<const TCHAR*, FVector, float>(TEXT("banco_custodia"), FVector(-484.f, 466.f, 96.2f), 7.f), TTuple<const TCHAR*, FVector, float>(TEXT("banco_pennarello"), FVector(-322.f, 432.f, 96.4f), 62.f) })
+	{
+		if (AStaticMeshActor* P = Pezzo(Nome, Dove, Gira)) { P->SetActorScale3D(FVector(0.036f)); }
+	}
 
 	TrovaAuto();
 	// Luce di servizio, finche non si rifa l'illuminazione: calda sul banco, fredda sul ponte.
@@ -194,6 +214,7 @@ void AOfficinaGameMode::AggiornaAuto(float Delta)
 
 void AOfficinaGameMode::Riparato(int32 Quale)
 {
+	if (Quale >= PrimoRicordo) { Ricordo = Quale - PrimoRicordo; Comincia(EScena::Ricordo); return; }
 	Passo = Quale + 1;
 	const USuoni* S = USuoni::Di(this);
 	switch (Quale)
@@ -227,6 +248,14 @@ void AOfficinaGameMode::Riparato(int32 Quale)
 		break;
 	default: break;
 	}
+}
+
+bool AOfficinaGameMode::Guardato(int32 Quale) const
+{
+	const AEliaCharacter* Lui = Elia();
+	if (!Lui || Scena != EScena::Nessuna) { return false; }
+	const FVector Verso = Punti[Quale] - Lui->Occhi();
+	return Verso.Size() < 230.f && (Verso.GetSafeNormal() | Lui->GetControlRotation().Vector()) > 0.94f;
 }
 
 void AOfficinaGameMode::EntraDallaPorta(float Prima)
@@ -276,8 +305,9 @@ void AOfficinaGameMode::Comincia(EScena Quale)
 			{ 1.7f, FVector(Soglia.X - 80.f, Soglia.Y, Z), Vetro + FVector(0.f, 0.f, 8.f), 80.f, 0.f },
 			{ 2.6f, FVector(Soglia.X - 68.f, Soglia.Y, Z - 5.f), Vetro + FVector(0.f, 0.f, -20.f), 82.f, 0.f },
 			{ 4.3f, FVector(Soglia.X - 2.f, Soglia.Y - 10.f, Z - 1.f), Auto_ + FVector(0.f, -60.f, 30.f), 88.f, 0.f },
-			{ 5.6f, FVector(Soglia.X + 80.f, Soglia.Y - 6.f, Z), FVector(-250.f, 260.f, 120.f), 90.f, 0.f },
-			{ 7.4f, FVector(Soglia.X + 118.f, Soglia.Y, Z), Auto_, 95.f, 0.f } };
+			{ 5.8f, FVector(Soglia.X + 84.f, Soglia.Y - 6.f, Z), FVector(-110.f, 480.f, 168.f), 66.f, 0.f },
+			{ 7.2f, FVector(Soglia.X + 96.f, Soglia.Y - 4.f, Z), FVector(-98.f, 480.f, 172.f), 58.f, 0.f },
+			{ 9.0f, FVector(Soglia.X + 118.f, Soglia.Y, Z), Auto_ + FVector(0.f, 0.f, 60.f), 95.f, 0.f } };
 	}
 	else if (Quale == EScena::Foglio)
 	{
@@ -295,6 +325,15 @@ void AOfficinaGameMode::Comincia(EScena Quale)
 			{ 2.9f, FVector(-268.f, 30.f, 172.f), FVector(-155.f, 8.f, 114.f), 64.f, 125.f },
 			{ 4.6f, FVector(-236.f, -22.f, 158.f), FVector(-158.f, -14.f, 114.f), 52.f, 88.f },
 			{ 5.8f, Da, FVector(-160.f, 0.f, 118.f), 95.f, 0.f } });
+	}
+	else if (Quale == EScena::Ricordo)
+	{
+		// Gli occhi si avvicinano alla parete, restano il tempo di leggere, e tornano dov'erano.
+		const FRicordo& R = Ricordi[Ricordo];
+		const float Fuoco = FVector::Dist(R.Dove, R.Mira);
+		const FVector Giu(0.f, 0.f, R.Scorre);
+		Riprese.Append({ { 1.2f, R.Dove, R.Mira, R.Gradi, Fuoco }, { 1.9f, R.Dove, R.Mira, R.Gradi, Fuoco },
+			{ 1.2f + R.Quanto, R.Dove + Giu + (R.Mira - R.Dove) * 0.05f, R.Mira + Giu, R.Gradi - 3.f, Fuoco * 0.95f }, { 2.4f + R.Quanto, Da, Da + Avanti * 100.f, 95.f, 0.f } });
 	}
 	else
 	{
@@ -369,6 +408,7 @@ void AOfficinaGameMode::AggiornaScena(float Delta)
 	{
 		PrendiFoglio(Dove, Verso, Prima);
 	}
+	if (Scena == EScena::Ricordo && Prima < 1.7f && TempoScena >= 1.7f) { Di(Ricordi[Ricordo].Frase, 3.f); }
 	if (Scena == EScena::Cofano)
 	{
 		// Le due mani entrano sotto il bordo, sollevano, e appena le molle a gas lo reggono lasciano la presa.

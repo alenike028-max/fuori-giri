@@ -126,7 +126,9 @@ void ATestataGameMode::Costruisci()
 	Compito(Filtrino, TEXT("Strappa il fango dal foro dell'olio"), TEXT("È in fondo alla navata, sulla parete di destra.|Sull'ultimo cavalletto, a destra: tieni premuto E finché il fango si stacca."));
 	Sbarra(Cappello, FVector(2830.f, 0.f, 330.f), FVector(60.f, 1360.f, 660.f), TEXT("il cappello sfiata: prima stringilo"));
 	Sbarra(Registro, FVector(4780.f, 0.f, 330.f), FVector(60.f, 1360.f, 660.f), TEXT("prima la punteria, sulla mensola"));
-	for (int32 i = 0; i < 3; ++i) { Pezzo(TEXT("sala_guasto"), Punti[i], i == 2 ? 90.f : -90.f); }
+	for (int32 i = 0; i < 2; ++i) { Pezzo(TEXT("sala_guasto"), Punti[i], -90.f); }
+	Fango = Pezzo(TEXT("testata_fango"), Punti[Filtrino] + FVector(0.f, 14.f, 0.f), 90.f);
+	Pezzo(TEXT("testata_filtrino"), Punti[Filtrino] + FVector(0.f, 34.f, 0.f), 90.f);
 
 	// Luce: calda sui cavalletti, come da lampade; fredda dai fori delle pareti; dal basso il riflesso dell'olio.
 	for (const float X : Cavalletti)
@@ -159,6 +161,7 @@ void ATestataGameMode::Riparato(int32 Quale)
 	else
 	{
 		bRicordo = true;
+		if (Fango) { Fango->SetActorHiddenInGame(true); }
 		Obiettivo.Empty();
 		// Il motore tace: restano due voci di tre anni fa.
 		Recita({ { 2.2f, TEXT("VERA: Lei sente i motori, vero? Mi hanno detto che li sente.") }, { 1.6f, TEXT("ELIA: Li sentivo.") } });

@@ -34,7 +34,8 @@ public:
 	bool StaRiparando() const { return bRipara; }
 
 	// Si mette davanti al punto e ci lavora: con la chiave, con un dito, con due mani; nullo per smettere.
-	void LavoraSu(const FVector* Dado, EGesto Come = EGesto::Stringe);
+	// Fuori: da che parte guarda il pezzo. Se ci arriva di lato, fa un passo e gli si mette davanti; se e basso si china, se e alto si allunga.
+	void LavoraSu(const FVector* Dado, EGesto Come = EGesto::Stringe, const FVector* Fuori = nullptr);
 	// Durante una scena guidata le braccia si vedono solo se richieste: gesto, istante in secondi, quanto sono alzate (0 fuori vista).
 	void ManiInScena(const TCHAR* Gesto, float Secondi, float Quanto);
 	static UAnimSequenceBase* CaricaGesto(const TCHAR* Nome);
@@ -124,7 +125,9 @@ private:
 	TMap<FName, TObjectPtr<UAnimSequenceBase>> Gesti;
 	EGesto GestoOra = EGesto::Niente;
 	FVector PostoPrima = FVector::ZeroVector; // da dove si e sporto: li torna, se intanto e finito dentro qualcosa
-	bool bSporto = false;
+	FVector PostoTorna = FVector::ZeroVector;
+	FVector VersoLavoro = FVector::ForwardVector;
+	float AlzaLavoro = 0.f;
 	bool bTorna = false;
 
 	UPROPERTY()

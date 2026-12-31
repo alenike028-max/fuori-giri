@@ -84,7 +84,7 @@ void AAbitacoloGameMode::Costruisci()
 
 	Manopola = Pezzo(TEXT("abit_manopola"), Radio + FVector(-310.f, 120.f, 130.f));
 	if (Manopola) { Manopola->SetActorRotation(FRotationMatrix::MakeFromZX(FVector::RightVector, FVector::ForwardVector).Rotator()); }
-	Punto(Radio + FVector(-310.f, 214.f, 128.f), FVector::RightVector, 2.6f, TEXT("gira la manopola"), true);
+	Punto(Radio + FVector(-310.f, 176.f, 128.f), FVector::RightVector, 2.6f, TEXT("gira la manopola"), true);
 	// Le quattro frecce: il tasto sta su un fianco del cruscotto, davanti a Elia.
 	if (AStaticMeshActor* T = Pezzo(TEXT("abit_frecce"), FVector(4180.f, -300.f, 118.f))) { T->SetActorRotation(FRotationMatrix::MakeFromZX(-FVector::ForwardVector, FVector::RightVector).Rotator()); }
 	Riparo(TEXT("abit_moneta"), FVector(4230.f, -300.f, -40.f), 0.f, FVector(10.f, 0.f, 150.f), FVector(60.f, 240.f, 230.f));

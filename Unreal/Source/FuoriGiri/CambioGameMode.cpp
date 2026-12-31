@@ -20,7 +20,7 @@ namespace
 		{ FVector(795.f, 0.f, 0.f), 24.f, 1 }, { FVector(1665.f, -230.f, 0.f), -28.f, 1 },
 		{ FVector(2935.f, -130.f, 0.f), 30.f, 1 }, { FVector(3805.f, 100.f, 0.f), -32.f, 1 }, { FVector(5075.f, 50.f, 0.f), 38.f, 2 } };
 	const FVector Isole[] = { FVector(160.f, 0.f, 0.f), FVector(2300.f, -230.f, 0.f), FVector(4440.f, 100.f, 0.f), FVector(5710.f, 0.f, 0.f) };
-	const FVector Uscita(5866.f, 120.f, 107.f);
+	const FVector Uscita(5866.f, 140.f, 107.f);
 	const FLinearColor Calda(1.f, 0.74f, 0.44f);
 	const FLinearColor Fredda(0.55f, 0.72f, 1.f);
 }
@@ -83,9 +83,9 @@ void ACambioGameMode::Costruisci()
 	Punto(FVector(2268.f, -385.f, 122.f), -FVector::ForwardVector, 2.8f, TEXT("stringi la forcella"), true);
 	Scheggia = Pezzo(TEXT("cambio_scheggia"), FVector(4350.f, -70.f, -30.f), 18.f);
 	Punto(FVector(4370.f, -22.f, 105.f), FVector::RightVector, 3.f, TEXT("strappa la scheggia"), true);
-	Pezzo(TEXT("cambio_forcella"), FVector(5800.f, -110.f, 0.f));
-	Solido(FVector(5800.f, -110.f, 120.f), FVector(80.f, 120.f, 240.f));
-	Punto(FVector(5705.f, -110.f, 124.f), -FVector::ForwardVector, 3.f, TEXT("metti in folle"), true);
+	Pezzo(TEXT("cambio_forcella"), FVector(5800.f, -165.f, 0.f));
+	Solido(FVector(5800.f, -165.f, 120.f), FVector(80.f, 120.f, 240.f));
+	Punto(FVector(5705.f, -165.f, 124.f), -FVector::ForwardVector, 3.f, TEXT("metti in folle"), true);
 	Compito(0, TEXT("Stringi la forcella"), TEXT("È sulla prima isola ferma, a sinistra.|Attraversa le prime due giostre, sali sull'isola e tieni premuto E davanti alla luce rossa."));
 	Compito(1, TEXT("Strappa la scheggia dall'ingranaggio"), TEXT("È sulla seconda isola, dopo altre due giostre.|La leva scende dove eri: via da lì. Sulla seconda isola guarda a sinistra: tieni premuto E."));
 	Compito(2, TEXT("Metti in folle"), TEXT("L'ultima forcella è sull'isola in fondo.|L'ultima giostra ha due bracci e corre di più: aspetta il cambio di marcia, poi attraversala."));

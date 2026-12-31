@@ -7,15 +7,15 @@ Spuntare le voci fatte, con commit e push frequenti sul ramo di lavoro.
 **Lavoro in corso (31/12, dalle 13:05):** ci lavora la sessione avviata in automatico ("A Quarter Turn: riprendi il lavoro"). Il codice e gia tornato tutto in `Unreal/Source/FuoriGiri`; gli script di prova stanno in `Unreal/Saved/strumenti_prova` e non usano piu cartelle temporanee. Un'altra sessione non tocchi gli stessi file finche questa e attiva.
 
 ## Regole per tutto il gioco
-- [ ] **Una cosa per volta.** Si vede solo l'obiettivo da fare adesso, mai quelli dopo. Chi corre non deve saltare eventi, dialoghi o scene: ogni passo si apre solo quando il precedente e finito (varchi chiusi, riparazioni e inviti spenti finche non tocca a loro).
-- [ ] **Entrate e uscite.** Il cunicolo in cui ci si infila piace. A volte pero la cavita e coperta da materiali o da altri pezzi: controllare ogni varco, che si veda bene e sia libero.
-- [ ] **Corpo di Elia.** In certi punti il braccio si gira o si muove male: controllare tutti i gesti in ogni capitolo e raddrizzarli.
-- [ ] **Suggerimenti nel menu.** Una sezione da aprire quando si vuole, con che cosa fare in quel momento. Ogni tanto se ne puo avere uno nuovo. Base gia pronta: `AggiornaAiuto` in `CapitoloGameMode.cpp`, da completare per tutti i capitoli.
-- [ ] **Menu piu esagerato (31/12 mattina).** Quello di adesso gli piace molto: tenerne l'identita, ma renderlo molto piu spettacolare e particolare.
+- [x] **Una cosa per volta.** (Fatto il 31/12: `Adesso`, `Compito`, `Sbarra` in `CapitoloGameMode`; tutti i capitoli convertiti. Da riguardare quando Banco, Parabrezza e Notte saranno rifatti.) Si vede solo l'obiettivo da fare adesso, mai quelli dopo. Chi corre non deve saltare eventi, dialoghi o scene: ogni passo si apre solo quando il precedente e finito (varchi chiusi, riparazioni e inviti spenti finche non tocca a loro).
+- [x] **Entrate e uscite.** (Fatto il 31/12: la parete passava dentro il cunicolo in dieci capitoli. Ora `ApriParete` la ritaglia con i materiali `MI_<nome>_foro`, il bordo compare da solo se manca, il cunicolo curva con la luce in fondo.) Il cunicolo in cui ci si infila piace. A volte pero la cavita e coperta da materiali o da altri pezzi: controllare ogni varco, che si veda bene e sia libero.
+- [ ] **Corpo di Elia.** (31/12: ora si mette davanti al pezzo, si china o si allunga alla sua altezza; da riguardare nelle foto di `visita.ps1`.) In certi punti il braccio si gira o si muove male: controllare tutti i gesti in ogni capitolo e raddrizzarli.
+- [x] **Suggerimenti nel menu.** (Fatto il 31/12: pagina "Suggerimenti" nella pausa, da uno a tre per ogni compito, in tutti i capitoli.) Una sezione da aprire quando si vuole, con che cosa fare in quel momento. Ogni tanto se ne puo avere uno nuovo. Base gia pronta: `AggiornaAiuto` in `CapitoloGameMode.cpp`, da completare per tutti i capitoli.
+- [x] **Menu piu esagerato (31/12 mattina).** (Fatto: ripresa viva dell'officina, contagiri, bullone che fa un quarto di giro, temporale, tre colpi.) Quello di adesso gli piace molto: tenerne l'identita, ma renderlo molto piu spettacolare e particolare.
 - [ ] Controllo generale di tutti gli elementi; ambiente grafico bello e curato.
 
 ## Capitolo per capitolo
-- [ ] **Officina:** l'auto e in alto ma i bracci del ponte restano in basso: devono salire con lei e toccarla. Piu dettagli che raccontino la storia a chi arriva senza saperla: oggetti in giro, foto di quella macchina, lui che ha vinto qualcosa con quella macchina.
+- [ ] **Officina:** (31/12: bracci, carrelli e fondo dell'auto da `crea_ponte.py` salgono con lei; parete dei ricordi da `crea_foto.py`, `crea_ricordi.ps1`, `crea_ricordi.py`; da provare in gioco e generare le tre battute nuove.) l'auto e in alto ma i bracci del ponte restano in basso: devono salire con lei e toccarla. Piu dettagli che raccontino la storia a chi arriva senza saperla: oggetti in giro, foto di quella macchina, lui che ha vinto qualcosa con quella macchina.
 - [ ] **Aspirazione (reazione):** piace. Vale la regola di una cosa per volta.
 - [ ] **Cilindro (pistone):** va bene; correggere entrata e uscita.
 - [ ] **Scarico (Turbina):** piace; migliorare estetica e grafica.
@@ -42,3 +42,9 @@ Spuntare le voci fatte, con commit e push frequenti sul ramo di lavoro.
 5. Installer nuovo; poi Distribuzione, finali e capitoli in piu.
 
 L'installer con menu nuovo e porta (commit e450ccd) non e stato completato: il PC e stato spento. Le correzioni al menu sono compilate ma da riguardare con `-menuprova`.
+
+## Appunti di lavoro (31/12 pomeriggio)
+- **Prove:** `Unreal/Saved/strumenti_prova/visita.ps1 "a2 a3 ..."` percorre i capitoli da solo e fotografa arrivi, gesti e uscite (`Saved/Visita/insieme_<cap>.png`). `importa_e_visita.ps1 -pezzi "..." -materiali "motore mondo" -capitoli "..."` compila, importa e prova. `rifai_pezzi.sh` rifa i pezzi di Blender. `SKM_Elia.fbx` in quella cartella serve a `crea_foto.py`.
+- **Voci nuove da generare** (poi `crea_voci.py`, `genera_voci.py`, `crea_voci.py`): le tre dell'officina davanti a fotografia, ritaglio, calendario; quelle del Banco e del Parabrezza rifatti.
+- **Banco, progetto nuovo:** banco lungo 96 metri e profondo 45 (oggi 60 x 18). Niente ombra ne righello. L'Elia di allora cammina lungo il banco, nota, si china a guardare, alza un martello e lo sbatte: tutto rimbalza, anche Elia, che vola via e atterra. Chi sta fermo o al riparo non viene visto. Tre compiti: spingere la dinamometrica fuori dalla custodia, strappare il filo della lampada, sollevare la cornetta. Oggetti che si alzano e galleggiano quando parla Vera, come nel sogno. Tra gli oggetti la fotografia della vittoria.
+- **Storia aggiunta:** la macchina sul ponte e quella con cui Elia vinse la Salita del Passo; la vendette con il suo segno giallo. Il calendario e fermo al 24 ottobre di tre anni fa, "macchina scura: consegna".

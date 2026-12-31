@@ -148,9 +148,9 @@ fatto(p)
 # La morchia: olio cotto, a croste, che tappa lo scarico.
 p = Pezzo("turbina_morchia")
 for k in range(46):
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1); r = caso.uniform(.10, .34)
-    for v in bm.verts: v.co *= 1 + caso.uniform(-.16, .16)
-    y, z = caso.uniform(-.72, .72), caso.uniform(-.50, .50); p.unisci(bm, "scuro" if k % 4 else "olio", T((caso.uniform(-.10, .16), y, z)) @ giro(caso.uniform(0, 360)) @ Matrix.Diagonal((r * .8, r * 1.2, r, 1)))
+    r = caso.uniform(.12, .34); y, z = caso.uniform(-.74, .74), caso.uniform(-.52, .52)
+    grumo(p, "scuro" if k % 4 else "olio", T((caso.uniform(-.10, .16), y, z)) @ giro(caso.uniform(0, 360)) @ giro(caso.uniform(-40, 40), 'X'), r, (.8, 1.25, 1.0), k, .42)
+for k in range(9): y = caso.uniform(-.6, .6); p.tornito([(.0, .0), (.035, -.03), (.028, -.16), (.018, -.30), (.030, -.40), (.0, -.43)], "olio", 14, T((-.24 + caso.uniform(-.05, .05), y, caso.uniform(-.2, .35))))     # colature
 fatto(p, 1.0)
 
 # Lato freddo: alluminio tornito, brina sul fondo, lastre di ghiaccio, ghiaccioli.

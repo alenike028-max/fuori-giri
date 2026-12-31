@@ -33,9 +33,9 @@ namespace
 	constexpr float GradiPad = 60.f;
 
 	constexpr float LungaChiave = 26.7f; // dal pugno al centro del dado: Strumenti/crea_sala.py
-	// Per ogni gesto: il file, quanto sta lontano il punto dal corpo, se si ripete. Come in Strumenti/crea_gesti.py.
-	struct FGesto { const TCHAR* Nome; float Distanza; bool bCiclo; };
-	const FGesto TuttiGesti[] = { { TEXT(""), 60.f, false }, { TEXT("Ripara"), 47.f, true }, { TEXT("Preme"), 50.f, false }, { TEXT("Tocca"), 56.f, false }, { TEXT("Aggrappa"), 45.f, false }, { TEXT("Strappa"), 50.f, true }, { TEXT("Spinge"), 56.f, false } };
+	// Per ogni gesto: il file, quanto sta lontano il punto dal corpo, a che altezza da terra lavorano le mani, se si ripete. Come in Strumenti/crea_gesti.py.
+	struct FGesto { const TCHAR* Nome; float Distanza, Alto; bool bCiclo; };
+	const FGesto TuttiGesti[] = { { TEXT(""), 60.f, 120.f, false }, { TEXT("Ripara"), 47.f, 120.f, true }, { TEXT("Preme"), 50.f, 138.f, false }, { TEXT("Tocca"), 56.f, 118.f, false }, { TEXT("Aggrappa"), 45.f, 107.f, false }, { TEXT("Strappa"), 50.f, 122.f, true }, { TEXT("Spinge"), 56.f, 128.f, false } };
 }
 
 AEliaCharacter::AEliaCharacter()
@@ -178,10 +178,9 @@ void AEliaCharacter::Tick(float DeltaSeconds)
 	{
 		// Un passo fino al dado, poi fermo.
 		// Se davanti c'e un ostacolo, come il muso dell'auto, ci si sporge sopra: il busto passa, non si resta con le mani a mezz'aria.
-		const FVector Verso = (DadoAttuale - PostoPrima).GetSafeNormal2D();
-		FVector Posto = DadoAttuale - Verso * TuttiGesti[static_cast<int32>(GestoOra)].Distanza;
-		Posto.Z = GetActorLocation().Z;
-		if ((Posto - PostoPrima).Size2D() > 110.f) { Posto = PostoPrima + (Posto - PostoPrima).GetSafeNormal2D() * 110.f; }
+		FVector Posto = DadoAttuale - VersoLavoro * TuttiGesti[static_cast<int32>(GestoOra)].Distanza;
+		if ((Posto - PostoPrima).Size2D() > 240.f) { Posto = PostoPrima + (Posto - PostoPrima).GetSafeNormal2D() * 240.f; }
+		Posto.Z = PostoPrima.Z + AlzaLavoro;
 		SetActorLocation(FMath::VInterpTo(GetActorLocation(), Posto, DeltaSeconds, 7.f), false);
 		// Gli occhi vanno sul dado da soli, un po' sopra per vedere anche le mani.
 		if (Controller) { Controller->SetControlRotation(FMath::RInterpTo(Controller->GetControlRotation(), (DadoAttuale + FVector(0.f, 0.f, 6.f) - Occhi()).Rotation(), DeltaSeconds, 7.f)); }
@@ -197,8 +196,8 @@ void AEliaCharacter::Tick(float DeltaSeconds)
 	}
 	else if (bTorna)
 	{
-		SetActorLocation(FMath::VInterpConstantTo(GetActorLocation(), PostoPrima, DeltaSeconds, 320.f), false);
-		bTorna = FVector::Dist2D(GetActorLocation(), PostoPrima) > 1.f;
+		SetActorLocation(FMath::VInterpConstantTo(GetActorLocation(), PostoTorna, DeltaSeconds, 320.f), false);
+		bTorna = FVector::Dist(GetActorLocation(), PostoTorna) > 1.f;
 		if (!bTorna) { Mov->SetMovementMode(MOVE_Walking); }
 	}
 
@@ -581,7 +580,7 @@ void AEliaCharacter::ManiInScena(const TCHAR* Gesto, float Secondi, float Quanto
 	bComparsa = true;
 }
 
-void AEliaCharacter::LavoraSu(const FVector* Dado, EGesto Come)
+void AEliaCharacter::LavoraSu(const FVector* Dado, EGesto Come, const FVector* Fuori)
 {
 	const bool bAdesso = Dado && !InTrasporto() && (bLavora || GetCharacterMovement()->IsMovingOnGround());
 	if (bAdesso) { DadoAttuale = *Dado; }
@@ -592,14 +591,26 @@ void AEliaCharacter::LavoraSu(const FVector* Dado, EGesto Come)
 		GestoOra = Come;
 		if (!bTorna) { PostoPrima = GetActorLocation(); }
 		bTorna = false;
-		const FVector Verso = (DadoAttuale - PostoPrima).GetSafeNormal2D();
-		const FVector Posto = DadoAttuale - Verso * TuttiGesti[static_cast<int32>(Come)].Distanza;
-		FHitResult Urto;
+		const FGesto& G = TuttiGesti[static_cast<int32>(Come)];
+		const float Piedi = PostoPrima.Z - GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 		FCollisionQueryParams Io(NAME_None, false, this);
-		bSporto = GetWorld()->SweepSingleByChannel(Urto, PostoPrima, FVector(Posto.X, Posto.Y, PostoPrima.Z), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(30.f, 60.f), Io);
-		if (bSporto) { GetCharacterMovement()->DisableMovement(); } // sporto dentro un ostacolo, la fisica lo spingerebbe fuori
+		FHitResult Urto;
+		auto Libero = [&](const FVector& Dove) { return !GetWorld()->OverlapBlockingTestByChannel(FVector(Dove.X, Dove.Y, Piedi + 105.f), FQuat::Identity, ECC_Pawn, FCollisionShape::MakeCapsule(26.f, 60.f), Io); };
+		auto Terra = [&](const FVector& Dove) { return GetWorld()->LineTraceSingleByChannel(Urto, FVector(Dove.X, Dove.Y, Piedi + 60.f), FVector(Dove.X, Dove.Y, Piedi - 45.f), ECC_Pawn, Io); };
+		// Di fronte al pezzo le mani arrivano dritte; se li non c'e posto si lavora da dove si e.
+		VersoLavoro = (DadoAttuale - PostoPrima).GetSafeNormal2D();
+		if (Fuori && !Fuori->GetSafeNormal2D().IsNearlyZero())
+		{
+			const FVector Davanti = -Fuori->GetSafeNormal2D();
+			const FVector Li = DadoAttuale - Davanti * G.Distanza;
+			if ((Davanti | VersoLavoro) < 0.93f && Libero(Li) && Terra(Li)) { VersoLavoro = Davanti; }
+		}
+		AlzaLavoro = FMath::Clamp(DadoAttuale.Z - Piedi - G.Alto, -56.f, 30.f);
+		const FVector Posto = DadoAttuale - VersoLavoro * G.Distanza;
+		PostoTorna = Libero(Posto) && Terra(Posto) ? FVector(Posto.X, Posto.Y, PostoPrima.Z) : PostoPrima;
+		GetCharacterMovement()->DisableMovement(); // chino o sporto su un ostacolo, la fisica lo rimetterebbe dritto
 	}
-	else { bTorna = bSporto; }
+	else { bTorna = true; }
 	Chiave->SetVisibility(bLavora && GestoOra == EGesto::Stringe);
 	// La chiave passa dalla cintura alla mano.
 	const TArray<FName> Materiali = GetMesh()->GetMaterialSlotNames();

@@ -47,7 +47,7 @@ p = Pezzo("serb_calza"); bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segme
 for v in bm.verts: v.co = Vector((v.co.x * 1.9, v.co.y * 1.05, v.co.z * .55 + .05 * math.sin(9 * v.co.x) * math.cos(7 * v.co.y)))
 p.unisci(bm, "tela", T((0, 0, .6)))
 for k in range(-6, 7): h = math.sqrt(1 - (k / 7) ** 2); anello(p, .01, .001, "tela"); p.blocco((.03, 2.1 * h, 1.12 * h), "tela", T((1.9 * k / 7, 0, .6)), .01)
-for k in range(40): bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=caso.uniform(.06, .2)); a, b = caso.uniform(0, 6.28), caso.uniform(.2, 1.3); p.unisci(bm, "scuro", T((1.9 * math.cos(a) * math.cos(b), 1.05 * math.sin(a) * math.cos(b), .6 + .55 * math.sin(b))))
+for k in range(64): a, b = caso.uniform(0, 6.28), caso.uniform(-.1, 1.35); grumo(p, "ghisa" if k % 3 else "scuro", T((1.9 * math.cos(a) * math.cos(b), 1.05 * math.sin(a) * math.cos(b), .6 + .55 * math.sin(b))) @ giro(caso.uniform(0, 360)), caso.uniform(.05, .22), (1.2, 1, .55), k, .5)
 fatto(p, 1.0)
 # Il galleggiante: spugna nera, abbastanza larga da portare qualcuno, con le graffe di filo.
 p = Pezzo("serb_galleggiante"); p.blocco((6.0, 4.0, 1.6), "gomma", T((0, 0, -.8)), .3)

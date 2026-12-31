@@ -10,11 +10,11 @@ scena = bpy.context.scene
 COLORI = {"metallo": (.55, .57, .6), "ottone": (.75, .5, .2), "scuro": (.12, .12, .14), "rame": (.7, .32, .16), "bianco": (.9, .88, .82), "luce": (1, .9, .7),
           "gomma": (.05, .05, .055), "carta": (.8, .62, .36), "alluminio": (.62, .64, .67), "plastica": (.03, .03, .035), "azzurro": (.05, .22, .5), "ghisa": (.2, .2, .21), "tela": (.45, .42, .36), "rosso": (.5, .05, .03),
           "acciaio": (.6, .61, .63), "nylon": (.04, .04, .045), "acqua": (.05, .07, .08), "pietra": (.3, .26, .22), "foglia": (.35, .17, .05), "olio": (.55, .28, .04), "ghiaccio": (.6, .8, .95), "brina": (.85, .9, .95),
-          "legno": (.42, .27, .15), "pelle": (.05, .05, .055), "foglio": (.93, .92, .88), "verniciato": (.07, .08, .09)}
+          "legno": (.42, .27, .15), "pelle": (.05, .05, .055), "foglio": (.93, .92, .88), "verniciato": (.07, .08, .09), "giallo": (.80, .50, .02), "blu": (.02, .07, .28)}
 
 def mat(nome):
     m = bpy.data.materials.get(nome) or bpy.data.materials.new(nome)
-    m.diffuse_color = (*COLORI[nome], 1)
+    m.diffuse_color = (*COLORI.get(nome, (.8, .76, .66)), 1)
     return m
 
 def usura(me, stretto=.12):
@@ -74,6 +74,10 @@ class Pezzo:
         s.tornito([(0, 0), (r * 1.45, 0), (r * 1.45, r * .14), (r * 1.35, r * .24), (0, r * .24)], "metallo", 24, dove)
         bm = bmesh.new(); bmesh.ops.create_cone(bm, segments=6, cap_ends=True, radius1=r, radius2=r, depth=r * .8, matrix=Matrix.Translation((0, 0, r * .6)))
         bmesh.ops.bevel(bm, geom=bm.edges[:], offset=r * .12, segments=2, affect='EDGES', profile=.5); s.unisci(bm, m, dove)
+    def quadro(s, immagine, largo, alto, dove):
+        """Un rettangolo con un'immagine intera sopra (modelli/superfici/<immagine>.jpg): X a destra, Y in alto, Z verso chi guarda."""
+        bm = bmesh.new(); bm.faces.new([bm.verts.new((x * largo / 2, y * alto / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); s.unisci(bm, immagine, dove)
+        s.__dict__.setdefault("quadri", {})[immagine] = (dove.inverted(), largo, alto)
     def salva(s, cubo=4.0):
         me = bpy.data.meshes.new(s.nome); s.bm.to_mesh(me); s.bm.free()
         for m in s.mats: me.materials.append(mat(m))
@@ -84,6 +88,10 @@ class Pezzo:
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
         bpy.ops.uv.cube_project(cube_size=cubo, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
+        for f in me.polygons:  # le immagini riempiono il loro rettangolo
+            q = getattr(s, 'quadri', {}).get(s.mats[f.material_index])
+            if q:
+                for i in f.loop_indices: v = q[0] @ me.vertices[me.loops[i].vertex_index].co; me.uv_layers[0].data[i].uv = (v.x / q[1] + .5, v.y / q[2] + .5)
         passo = getattr(s, 'listone', 0)  # ogni asse di legno ha la sua venatura
         if passo:
             for f in me.polygons:
@@ -93,6 +101,14 @@ class Pezzo:
         bpy.ops.export_scene.fbx(filepath=os.path.join(USCITA, s.nome + ".fbx"), use_selection=True, object_types={'MESH'}, mesh_smooth_type='FACE', bake_anim=False, path_mode='STRIP', colors_type='LINEAR')
         print("SALA", s.nome, "facce", len(me.polygons), "misure", [round(x, 2) for x in o.dimensions])
         return o
+
+def grumo(p, m, dove, r, scala=(1, 1, 1), seme=0., ruvido=.34, liscio=3):
+    """Un grumo di sporco o di pietra: una palla deformata da un rumore a piu scale, mai a facce piatte."""
+    from mathutils import noise
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=liscio, radius=1); o = Vector((seme * 3.17, seme * 1.71, seme * .93))
+    for v in bm.verts:
+        d = v.co.normalized(); v.co = d * (1 + ruvido * noise.fractal(d * 1.25 + o, 1.0, 2.0, 4) + ruvido * .24 * noise.noise(d * 5.2 + o))
+    p.unisci(bm, m, dove @ Matrix.Diagonal((r * scala[0], r * scala[1], r * scala[2], 1)))
 
 T = Matrix.Translation
 def giro(g, asse='Z'): return Matrix.Rotation(math.radians(g), 4, asse)

@@ -113,8 +113,8 @@ void ASerbatoioGameMode::Costruisci()
 
 	Calza = Pezzo(TEXT("serb_calza"), FVector(3250.f, -330.f, 0.f), 90.f);
 	Punto(FVector(3150.f, -330.f, 112.f), -FVector::ForwardVector, 2.8f, TEXT("strappa lo sporco dal filtro"), true);
-	Pezzo(TEXT("serb_perno"), FVector(3300.f, -Meta + 45.f, 180.f));
-	Punto(FVector(3300.f, -Meta + 95.f, 230.f), FVector::RightVector, 3.f, TEXT("stringi il perno del galleggiante"), true);
+	Pezzo(TEXT("serb_perno"), FVector(3300.f, -Meta + 45.f, 82.f));
+	Punto(FVector(3300.f, -Meta + 112.f, 128.f), FVector::RightVector, 3.f, TEXT("stringi il perno del galleggiante"), true);
 	if (AStaticMeshActor* Perdita = Pezzo(TEXT("raffr_tappo"), FVector(2380.f, Meta - 20.f, 128.f))) { Perdita->SetActorRotation(FRotationMatrix::MakeFromZ(-FVector::RightVector).Rotator()); }
 	Punto(FVector(2380.f, Meta - 44.f, 128.f), -FVector::RightVector, 2.6f, TEXT("premi la guarnizione"), true);
 	Compito(0, TEXT("Trova la prima goccia: il filtro"), TEXT("Goccia più avanti, oltre le due pareti forate.|Batti con F e segui la goccia: è in fondo, un po' a sinistra. Tieni premuto E."));

@@ -20,16 +20,20 @@ public:
 	virtual bool HaVetrina() const override { return true; }
 
 protected:
-	virtual bool Attivo(int32 Quale) const override { return Quale == Passo && !bCerca; }
+	virtual bool Attivo(int32 Quale) const override { return Quale >= PrimoRicordo ? Guardato(Quale) : Quale == Passo && !bCerca; }
 	virtual void Riparato(int32 Quale) override;
 	virtual EGesto GestoPer(int32 Quale) const override { return Quale == Leva ? EGesto::Preme : Quale == Segno ? EGesto::Tocca : Super::GestoPer(Quale); }
 
 private:
 	// Nell'ordine in cui si fanno; i punti da toccare hanno gli stessi numeri.
 	enum EPasso { Foglio, Leva, Cofano, Candela, Bobina, Segno, Fatto };
+	// Sulla parete accanto al banco c'e chi era Elia: si guarda se si vuole, non fa parte dei compiti.
+	static constexpr int32 PrimoRicordo = 6;
+	bool Guardato(int32 Quale) const;
+	int32 Ricordo = 0;
 
 	// Una scena guidata: la vista passa da un'inquadratura all'altra senza stacchi.
-	enum class EScena { Nessuna, Ingresso, Foglio, Cofano, Motore };
+	enum class EScena { Nessuna, Ingresso, Foglio, Cofano, Motore, Ricordo };
 	struct FInquadratura { float Quando; FVector Dove; FVector Mira; float Gradi; float Fuoco; };
 
 	void Comincia(EScena Quale);

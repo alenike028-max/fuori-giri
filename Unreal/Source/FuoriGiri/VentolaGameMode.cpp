@@ -88,12 +88,12 @@ void AVentolaGameMode::Costruisci()
 	DaFoglia = Bocca - Lato * 45.f;
 	Foglia = Pezzo(TEXT("vent_foglia"), DaFoglia);
 	if (Foglia) { Foglia->SetActorRotation(FRotationMatrix::MakeFromYZ(FVector::UpVector, -Lato).Rotator()); }
-	Punto(DaFoglia - Lato * 15.f, -Lato, 2.6f, TEXT("strappa la foglia"), true);
+	Punto(DaFoglia - Lato * 52.f - FVector(0.f, 0.f, 22.f), -Lato, 2.6f, TEXT("strappa la foglia"), true);
 	// 2: la staffa del motorino, che balla.
 	const FVector Terza = Verso(Mensole[2].Angolo);
 	StaffaVera = Terza * 860.f + FVector(0.f, 0.f, Mensole[2].Quota + 140.f);
 	Staffa = Pezzo(TEXT("vent_staffa"), StaffaVera, Mensole[2].Angolo + 90.f);
-	Punto(StaffaVera - Terza * 25.f, -Terza, 3.f, TEXT("stringi la staffa"), true);
+	Punto(StaffaVera - Terza * 78.f - FVector(0.f, 0.f, 16.f), -Terza, 3.f, TEXT("stringi la staffa"), true);
 	Compito(0, TEXT("Rimetti lo spinotto della ventola"), TEXT("Sta sulla parete del pozzo, giù, dove sei adesso.|Cerca la luce rossa all'altezza degli occhi, accostati e tieni premuto E."));
 	Compito(1, TEXT("Sali con l'aria e strappa la foglia"), TEXT("Quando la ventola gira, le strisce d'aria salgono: entraci.|La prima corrente ti porta alla prima mensola. Da lì passa alla corrente vicina: la foglia tappa una bocchetta sopra la seconda mensola."));
 	Compito(2, TEXT("Stringi la staffa che trema"), TEXT("La bocchetta è libera: c'è una corrente nuova.|Porta alla terza mensola. La staffa è sulla parete: tieni premuto E, anche se trema."));

@@ -24,6 +24,7 @@
 #include "Misc/Parse.h"
 #include "Schizzo.h"
 #include "Suoni.h"
+#include "UObject/UObjectIterator.h"
 
 namespace
 {
@@ -251,7 +252,50 @@ void ACapitoloGameMode::Varco(const FVector& Bordo, const FVector& Avanti, const
 	MappaVarco = Mappa;
 	VarcoAvanti = Avanti.GetSafeNormal();
 	// Dentro la cavita si accende una luce: da lontano si vede che li c'e un buco, e che e quello giusto.
-	LuceVarco = Chiarore(Bordo + VarcoAvanti * 62.f + FVector(0.f, 0.f, 8.f), FLinearColor(1.f, 0.78f, 0.50f), 0.f, 300.f);
+	LuceVarco = Chiarore(Bordo + VarcoAvanti * 105.f + FVector(0.f, 0.f, 30.f), FLinearColor(1.f, 0.72f, 0.42f), 0.f, 280.f);
+	if (FString(Invito) != TEXT("infilati")) { return; } // qui si esce in un altro modo: niente bordo da afferrare
+	bool bBordo = false;
+	for (TActorIterator<AStaticMeshActor> It(GetWorld()); It; ++It)
+	{
+		const UStaticMesh* M = It->GetStaticMeshComponent()->GetStaticMesh();
+		if (M && M->GetName().StartsWith(TEXT("varco_")) && FVector::Dist(It->GetActorLocation(), Bordo) < 170.f) { bBordo = true; }
+	}
+	if (!bBordo) { Pezzo(TEXT("varco_acciaio"), Bordo, VarcoAvanti.Rotation().Yaw); }
+	ApriParete(Bordo, VarcoAvanti);
+}
+
+// Dove passa il cunicolo la parete non si disegna: ogni pezzo che lo attraversa prende la versione ritagliata del suo materiale
+// (MI_<nome>_foro, da importa_sala.py). Cosi la cavita si vede sempre libera, qualunque muro ci sia.
+void ACapitoloGameMode::ApriParete(const FVector& Bordo, const FVector& Avanti)
+{
+	const FVector A = Avanti.GetSafeNormal2D(), Lato(-A.Y, A.X, 0.f);
+	FBox Zona(ForceInit);
+	for (const float Da : { -92.f, 370.f }) { for (const float L : { -110.f, 110.f }) { Zona += Bordo + A * Da + Lato * L - FVector(0.f, 0.f, 28.f); Zona += Bordo + A * Da + Lato * L + FVector(0.f, 0.f, 140.f); } }
+	int32 Forati = 0;
+	for (TObjectIterator<UStaticMeshComponent> It; It; ++It)
+	{
+		UStaticMeshComponent* C = *It;
+		const UStaticMesh* Forma_ = C->GetStaticMesh();
+		if (C->GetWorld() != GetWorld() || !C->IsRegistered() || !Forma_ || Forma_->GetName().StartsWith(TEXT("varco_"))) { continue; }
+		if (C->GetOwner() == Effetti || Cast<APawn>(C->GetOwner()) || !C->Bounds.GetBox().Intersect(Zona)) { continue; }
+		for (int32 i = 0; i < C->GetNumMaterials(); ++i)
+		{
+			UMaterialInstanceDynamic* Mosso = Cast<UMaterialInstanceDynamic>(C->GetMaterial(i));
+			const UMaterialInterface* Suo = Mosso ? Mosso->Parent.Get() : C->GetMaterial(i);
+			const FString Nome = Suo ? Suo->GetName() : FString();
+			if (!Nome.StartsWith(TEXT("MI_")) || Nome.EndsWith(TEXT("_foro"))) { continue; }
+			UMaterialInterface* Ritagliato = LoadObject<UMaterialInterface>(nullptr, *FString::Printf(TEXT("/Game/Motore/Sala/%s_foro.%s_foro"), *Nome, *Nome), nullptr, LOAD_NoWarn | LOAD_Quiet);
+			if (!Ritagliato) { continue; }
+			UMaterialInstanceDynamic* Nuovo = UMaterialInstanceDynamic::Create(Ritagliato, C);
+			if (Mosso) { Nuovo->CopyInterpParameters(Mosso); }
+			Nuovo->SetVectorParameterValue(TEXT("ForoDove"), FLinearColor(Bordo.X, Bordo.Y, Bordo.Z, 1.f));
+			Nuovo->SetVectorParameterValue(TEXT("ForoVerso"), FLinearColor(A.X, A.Y, 0.f, 0.f));
+			Nuovo->SetScalarParameterValue(TEXT("Foro"), 1.f);
+			C->SetMaterial(i, Nuovo);
+			++Forati;
+		}
+	}
+	UE_LOG(LogTemp, Display, TEXT("VARCO aperto in %s: %d superfici forate"), *Bordo.ToCompactString(), Forati);
 }
 
 // Le mani tirano, la testa passa sotto il bordo, il buio e quello di un posto stretto.
@@ -261,7 +305,7 @@ void ACapitoloGameMode::AggiornaVarco(float Delta)
 	if (PuntoVarco >= 0 && TempoVarco < 0.f && Effetti)
 	{
 		// L'aria ci entra piano e porta con se un filo di polvere.
-		if (LuceVarco) { LuceVarco->PointLightComponent->SetIntensity(4.2f + 1.6f * FMath::Sin(2.2f * GetWorld()->GetTimeSeconds())); }
+		if (LuceVarco) { LuceVarco->PointLightComponent->SetIntensity(1.5f + 0.5f * FMath::Sin(2.2f * GetWorld()->GetTimeSeconds())); }
 		AttesaRichiamo -= Delta;
 		if (AttesaRichiamo <= 0.f)
 		{
@@ -510,7 +554,7 @@ void ACapitoloGameMode::AggiornaRiparazioni(float Delta)
 	TempoConsiglio -= Delta;
 	if (Suggerimento.IsEmpty() && TempoConsiglio > 0.f) { Suggerimento = Consiglio; }
 	const EGesto Come = InRiparazione < 0 ? EGesto::Niente : InRiparazione == PuntoVarco ? EGesto::Aggrappa : GestoPer(InRiparazione);
-	Lui->LavoraSu(Come != EGesto::Niente ? &Punti[InRiparazione] : nullptr, Come);
+	Lui->LavoraSu(Come != EGesto::Niente ? &Punti[InRiparazione] : nullptr, Come, InRiparazione >= 0 ? &Uscite[InRiparazione] : nullptr);
 }
 
 void ACapitoloGameMode::Finito(int32 i)
@@ -561,7 +605,7 @@ void ACapitoloGameMode::EffettiRiparazioni(float Delta, bool bVapore)
 		if (!bTocca) { Guasti[i]->PointLightComponent->SetIntensity(0.f); continue; }
 		// Da lontano chiama, da vicino si abbassa: a un palmo dagli occhi coprirebbe tutto di rosso.
 		const float Lontano = Elia() ? FVector::Dist(Elia()->Occhi(), Punti[i]) / 450.f : 1.f;
-		Guasti[i]->PointLightComponent->SetIntensity(FMath::Clamp(Lontano * Lontano, 0.05f, 1.f) * (5.5f + 3.5f * FMath::Sin(4.f * GetWorld()->GetTimeSeconds())));
+		Guasti[i]->PointLightComponent->SetIntensity(FMath::Clamp(Lontano * Lontano, i == InRiparazione ? 0.012f : 0.035f, 1.f) * (5.5f + 3.5f * FMath::Sin(4.f * GetWorld()->GetTimeSeconds())));
 		// Vapore dai guasti ancora aperti; non da quello che si sta stringendo, che coprirebbe la vista.
 		if (bSbuffa && i != InRiparazione) { Effetti->Sbuffo(Punti[i] + FVector(0.f, 0.f, 15.f), Uscite[i] * 70.f + FVector(0.f, 0.f, 90.f), 42.f, 1.3f, 0.6f); }
 	}

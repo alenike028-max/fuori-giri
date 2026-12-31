@@ -10,10 +10,9 @@ from pezzi import *
 MEZZA, ALTO = 4.0, 9.0
 caso = random.Random(21); pezzi = []; X = giro(90, 'Y')
 def fatto(p, cubo=2.0): pezzi.append(p.salva(cubo))
+_grumo = grumo; _quanti = [0]
 def grumo(p, m, dove, r, scala=(1, 1, .4), storto=.16):
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
-    for v in bm.verts: v.co *= 1 + caso.uniform(-storto, storto)
-    p.unisci(bm, m, dove @ giro(caso.uniform(0, 360)) @ Matrix.Diagonal((r * scala[0], r * scala[1], r * scala[2], 1)))
+    _quanti[0] += 1; _grumo(p, m, dove @ giro(caso.uniform(0, 360)), r, scala, _quanti[0], storto * 2.4)
 
 # Parete grezza di fonderia: ondulata dalla sabbia dell'anima, con le croste di calcare. Guarda verso -Y; combacia ogni quattro metri.
 for n in range(2):

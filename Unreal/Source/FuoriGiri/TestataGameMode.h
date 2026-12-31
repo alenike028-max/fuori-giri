@@ -63,6 +63,7 @@ private:
 
 	Testata::Albero Orologio;
 	float TempoSara = -1.f;
+	UPROPERTY() TObjectPtr<AStaticMeshActor> Fango; // tappa il foro finche Elia non lo strappa
 	float TempoFuori = -1.f; // da quando Elia e oltre la colata
 	float TempoFondo = 0.f;
 	float Versa = 0.f;       // da 0 a 1: quanto e larga la colata

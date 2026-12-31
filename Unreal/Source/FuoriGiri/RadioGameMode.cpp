@@ -31,7 +31,7 @@ namespace
 	const int32 Canzone[] = { 3, 0, 4, 5, 4, 0, 3, 2, 1, 0, 2, 3, 2, 0, 1, 0 };
 	const FVector Altoparlante(2800.f, 0.f, 2.f);
 	const FVector Pomello(Fine + 10.f, 0.f, 1330.f);
-	const FVector Uscita(Fine - 34.f, 0.f, Piano + 107.f);
+	const FVector Uscita(Fine - 34.f, -430.f, Piano + 107.f); // di fianco alla manopola, che al centro la coprirebbe
 	// Su ogni fila c'e sempre almeno una colonna su per lato: ogni due battute quella giu si sposta.
 	bool Su(int32 i, int32 j, int32 Passo) { return (i + j + Passo) % 3 != 0; }
 }

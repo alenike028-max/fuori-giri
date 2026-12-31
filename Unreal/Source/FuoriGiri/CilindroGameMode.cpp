@@ -146,6 +146,7 @@ void ACilindroGameMode::CostruisciStanza()
 		Fascia(226.f, 450.f);
 	}
 	Pezzo(TEXT("varco_alluminio"), Polare(GradiLato * LatoVarco, 656.f, PianoCamera + 107.f), GradiLato * LatoVarco);
+	for (const float Lato : { -1.f, 1.f }) { Forma(Cubo, Polare(GradiLato * LatoVarco + Lato * 14.6f, 672.f, PianoCamera + 163.f), FVector(50.f, 152.f, 128.f), Sicuro, GradiLato * LatoVarco + Lato * 14.6f); }
 	Luce(Polare(GradiLato * LatoVarco, 900.f, PianoCamera + 160.f), FLinearColor(1.f, 0.72f, 0.36f), 2.f);
 	Coperchio = Forma(Tondo, FVector(0.f, 0.f, PianoCamera + 475.f), FVector(1500.f, 1500.f, 50.f), Metallo);
 	Forma(Tondo, Polare(180.f, 560.f, PianoCamera + 17.f), FVector(230.f, 230.f, 34.f), Bordo)->SetActorEnableCollision(false);

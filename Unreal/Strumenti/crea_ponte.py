@@ -30,10 +30,10 @@ p = Pezzo("garage_ponte")
 CX = .10                                                  # le colonne: x .10, y +-1.75, faccia interna a y +-1.62
 for s in (-1, 1):
     # il carrello: piastra che scorre nella colonna, costole, cuscinetti di nylon, bulloni
-    p.blocco((.27, .05, .86), "azzurro", T((CX, s * 1.585, .50)), .008); p.blocco((.34, .035, .30), "azzurro", T((CX, s * 1.545, .24)), .008)
-    for x in (-.115, .115): p.blocco((.022, .10, .80), "azzurro", T((CX + x, s * 1.555, .50)), .005); [p.blocco((.05, .03, .10), "nylon", T((CX + x, s * 1.615, z)), .006) for z in (.16, .84)]
-    for z in (.42, .60, .78): p.blocco((.24, .055, .02), "azzurro", T((CX, s * 1.555, z)), .004); [p.bullone(.011, T((CX + x, s * 1.557, z + .07)) @ giro(s * 90, 'X'), "metallo") for x in (-.07, .07)]
-    p.blocco((.42, .26, .035), "azzurro", T((CX, s * 1.47, .165)), .008); p.blocco((.42, .26, .035), "azzurro", T((CX, s * 1.47, .045)), .008)   # le due piastre che stringono i perni
+    p.blocco((.27, .05, .86), "blu", T((CX, s * 1.585, .50)), .008); p.blocco((.34, .035, .30), "blu", T((CX, s * 1.545, .24)), .008)
+    for x in (-.115, .115): p.blocco((.022, .10, .80), "blu", T((CX + x, s * 1.555, .50)), .005); [p.blocco((.05, .03, .10), "nylon", T((CX + x, s * 1.615, z)), .006) for z in (.16, .84)]
+    for z in (.42, .60, .78): p.blocco((.24, .055, .02), "blu", T((CX, s * 1.555, z)), .004); [p.bullone(.011, T((CX + x, s * 1.557, z + .07)) @ giro(s * 90, 'X'), "metallo") for x in (-.07, .07)]
+    p.blocco((.42, .26, .035), "blu", T((CX, s * 1.47, .165)), .008); p.blocco((.42, .26, .035), "blu", T((CX, s * 1.47, .045)), .008)   # le due piastre che stringono i perni
     p.blocco((.16, .05, .085), "scuro", T((CX, s * 1.56, .105)), .008)
     # la catena e il tubo dell'olio che salgono nella colonna
     for k in range(16): p.blocco((.012, .016, .026), "acciaio", T((CX - .03, s * 1.622, .94 + .034 * k)) @ giro(90 * (k % 2)), .003)
@@ -41,11 +41,11 @@ for s in (-1, 1):
     for d in (-1, 1):
         P, Q = Vector((CX + d * .13, s * 1.45, .105)), Vector((d * .84 - (.03 if d < 0 else 0), s * .80, .105)); v = Q - P; L = v.length; M = T(P) @ giro(math.degrees(math.atan2(v.y, v.x)))
         p.tornito([(0, -.095), (.036, -.095), (.036, .092), (.03, .10), (0, .10)], "acciaio", 24, T(P)); p.tornito([(.052, .078), (.052, .088), (0, .088)], "metallo", 24, T(P))
-        p.tornito([(.085, -.040), (.085, .040), (.03, .040), (.03, -.040)], "azzurro", 32, T(P), True)
+        p.tornito([(.085, -.040), (.085, .040), (.03, .040), (.03, -.040)], "blu", 32, T(P), True)
         for k in range(11): p.blocco((.016, .013, .03), "acciaio", T(P) @ giro(math.degrees(math.atan2(v.y, v.x)) - 180 + (k - 5) * 11) @ T((.088, 0, 0)), .003)   # il settore dentato che blocca il braccio
-        p.blocco((L * .60, .115, .080), "azzurro", M @ T((L * .33, 0, 0)), .010); p.blocco((L * .56, .085, .012), "azzurro", M @ T((L * .32, 0, .044)), .003)
-        p.blocco((L * .56, .080, .056), "acciaio", M @ T((L * .70, 0, 0)), .007); p.blocco((.022, .128, .092), "azzurro", M @ T((L * .625, 0, 0)), .006)
-        for y in (-.052, .052): p.blocco((L * .30, .012, .052), "azzurro", M @ T((L * .17, y * 1.18, -.004)), .003)
+        p.blocco((L * .60, .115, .080), "blu", M @ T((L * .33, 0, 0)), .010); p.blocco((L * .56, .085, .012), "blu", M @ T((L * .32, 0, .044)), .003)
+        p.blocco((L * .56, .080, .056), "acciaio", M @ T((L * .70, 0, 0)), .007); p.blocco((.022, .128, .092), "blu", M @ T((L * .625, 0, 0)), .006)
+        for y in (-.052, .052): p.blocco((L * .30, .012, .052), "blu", M @ T((L * .17, y * 1.18, -.004)), .003)
         p.bullone(.010, M @ T((L * .56, 0, .050)), "metallo"); p.bullone(.010, M @ T((L * .44, 0, .050)), "metallo")
         for k in range(4): p.blocco((.020, .1165, .0815), "scuro" if k % 2 else "bianco", M @ T((L * .60 - .020 * k - .03, 0, 0)), .0105)       # fasce che segnano la fine del braccio
         # il tampone: vite, ghiera e disco di gomma, che toccano il longherone sotto la porta

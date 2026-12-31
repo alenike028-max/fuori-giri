@@ -53,7 +53,7 @@ def blocco(misure, m, dove, smusso=.0):
     return o
 def tubo(r, h, m, dove, lati=32):
     bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=h, vertices=lati); o = bpy.context.object; o.matrix_world = dove; o.data.materials.append(m); bpy.ops.object.shade_smooth_by_angle(angle=.6); return o
-def scritta(testo, alto, m, dove, spesso=.01, tipo="bahnschrift.ttf"):
+def scritta(testo, alto, m, dove, spesso=.01, tipo="arialbd.ttf"):
     c = bpy.data.curves.new("t", "FONT"); c.body = testo; c.size = alto; c.extrude = spesso; c.align_x = "CENTER"; c.align_y = "CENTER"; f = os.path.join("C:/Windows/Fonts", tipo)
     if os.path.exists(f): c.font = bpy.data.fonts.load(f, check_existing=True)
     o = bpy.data.objects.new("t", c); bpy.context.scene.collection.objects.link(o); o.matrix_world = dove @ giro(90, "X"); c.materials.append(m); return o
@@ -76,7 +76,7 @@ def elia(dove, giri):
 def pugno(l, g=62): return [(f"{d}_0{j}_{l}", (0, 1, 0), (g if l == "r" else -g) * (1 if j < 3 else .7)) for d in ("index", "middle", "ring", "pinky") for j in (1, 2, 3)]
 
 def scena():
-    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.samples = CAMPIONI; s.cycles.use_denoising = True; s.cycles.max_bounces = 6
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.samples = CAMPIONI; s.cycles.use_denoising = True; s.cycles.max_bounces = 6; s.cycles.transparent_max_bounces = 48
     try:
         q = bpy.context.preferences.addons["cycles"].preferences; q.compute_device_type = "OPTIX"; q.get_devices(); [setattr(d, "use", d.type == "OPTIX") for d in q.devices]; s.cycles.device = "GPU"
     except Exception as e: print("senza scheda video:", e)
@@ -116,7 +116,7 @@ def terreno(quota, m, lato=160, passi=90):
 
 def vittoria():
     """In cima alla salita: lui con la coppa in alto, la coupe che ha rifatto da solo, Bruno che applaude."""
-    s = scena(); cielo(s, 21, 238, .42)
+    s = scena(); cielo(s, 24, 238, .16)
     def quota(x, y): d = max(0, y - 5.2); return -.04 + (0 if d == 0 else .34 * d ** 1.12 * (1 + .25 * math.sin(x * .11)) + .5 * math.sin(x * .31 + y * .2)) if y > 0 else -.04 - .16 * max(0, -y - 9)
     terreno(quota, rumore(tinta("erba", (.090, .115, .035), .95), 1.4, .55, .8)); bosco(150, -60, 60, 11, 60, quota)
     blocco((70, 9.4, .08), rumore(tinta("asfalto", (.075, .075, .078), .86), 60, .35, .35), T((0, 0, -.03))); bianco = rumore(tinta("bianco", (.74, .73, .70), .6), 12, .2)
@@ -129,26 +129,26 @@ def vittoria():
     auto(T((.35, .35, 0)) @ giro(24))
     su = [("upperarm_r", (0, 1, 0), 112), ("upperarm_r", (1, 0, 0), 14), ("lowerarm_r", (0, 1, 0), 12), ("upperarm_l", (0, 1, 0), 22), ("upperarm_l", (1, 0, 0), 26), ("lowerarm_l", (1, 0, 0), 46), ("lowerarm_l", (0, 0, 1), -34), ("head", (0, 0, 1), 9), ("head", (1, 0, 0), -7), ("spine_03", (0, 0, 1), 5)]
     a = elia(T((-2.25, -1.35, 0)) @ giro(-62), su + pugno("r") + pugno("l", 30)); mano = a.matrix_world @ a.pose.bones["middle_02_r"].matrix.translation
-    coppa(T(mano) @ giro(-40) @ giro(9, "X") @ T((0, 0, -.13)), tinta("oro", **ORO), tinta("marmo", **MARMO), 1.25)
+    coppa(T(mano) @ giro(-40) @ giro(9, "X") @ T((0, 0, -.06)), tinta("oro", **ORO), tinta("marmo", **MARMO), 1.25)
     carica("vera_bruno_fermo", T((-.75, 2.05, 0)) @ giro(196)); carica("vera_bruno_fermo", T((4.6, 2.9, 0)) @ giro(200)); carica("vera_elia_banco", T((5.4, 3.5, 0)) @ giro(190)); carica("vera_bruno_fermo", T((5.9, -3.4, 0)) @ giro(150))
     colori = [tinta(f"c{k}", c, .6) for k, c in enumerate(((.9, .75, .1), (.1, .35, .8), (.85, .1, .1), (.9, .9, .9)))]                     # coriandoli
     for _ in range(170): blocco((.022, .016, .001), caso.choice(colori), T((caso.uniform(-4, 3.5), caso.uniform(-2.8, 3.2), caso.uniform(.2, 3.6))) @ giro(caso.uniform(0, 360), "X") @ giro(caso.uniform(0, 360), "Y"))
     for _ in range(150): blocco((.022, .016, .001), caso.choice(colori), T((caso.uniform(-5, 2), caso.uniform(-3, 3), .012)) @ giro(caso.uniform(0, 360)))
-    luce("AREA", (-7, -5, 3.2), 260, (1, .93, .82), 3, (-1.5, 0, 1))
-    scatta(s, "vittoria", (-6.6, -3.55, 1.42), (-.55, .15, 1.34), 36, (-2.25, -1.35, 1.5), 4.0, 1500, 1050, .35)
+    luce("AREA", (-7, -5, 3.2), 90, (1, .90, .76), 3, (-1.5, 0, 1))
+    scatta(s, "vittoria", (-6.6, -3.55, 1.42), (-.55, .15, 1.34), 36, (-2.25, -1.35, 1.5), 3.2, 1500, 1050, .15, (1., .965, .88), .035, .022)
 
 def inaugurazione():
     """Il primo giorno: due soci davanti alla serranda, l'insegna appena accesa."""
-    s = scena(); cielo(s, 38, 200, .34); muro = rumore(tinta("muro", (.52, .43, .30), .92), 3.2, .25, .25); terreno(lambda x, y: -.02, rumore(tinta("piazzale", (.17, .165, .155), .9), 7, .4, .4), 60, 4)
+    s = scena(); cielo(s, 34, 196, .13); muro = rumore(tinta("muro", (.52, .43, .30), .92), 3.2, .25, .25); terreno(lambda x, y: -.02, rumore(tinta("piazzale", (.17, .165, .155), .9), 7, .4, .4), 60, 4)
     blocco((16, .4, 5.4), muro, T((0, 4.2, 2.7))); blocco((16.2, .6, .28), tinta("cornice", (.30, .27, .22), .8), T((0, 4.1, 5.4))); lam = rumore(tinta("serranda", (.10, .17, .24), .45, .5), 5, .3)
     for k in range(20): tubo(.085, 4.4, lam, T((.5, 3.98, .10 + .165 * k)) @ giro(90, "Y"), 16)
     for x in (-1.78, 2.78): blocco((.14, .18, 3.5), tinta("guida", (.25, .26, .27), .4, .8), T((x, 3.93, 1.75)))
     blocco((5.4, .14, .82), tinta("insegna", (.012, .016, .022), .3), T((.5, 3.92, 4.18)), .02); scritta("SERRA GARAGE", .46, tinta("neon", (1, .52, .12), luce=3.2), T((.5, 3.835, 4.20)), .012)
     blocco((1.3, .10, 2.2), tinta("porta", (.05, .13, .16), .5), T((-4.0, 3.97, 1.1)), .01); blocco((.75, .04, .95), tinta("vetro", (.10, .13, .15), .05), T((-4.0, 3.91, 1.45))); [tubo(.33, .24, vero("auto_gomma"), T((5.0 + .05 * k, 3.45, .13 + .245 * k)), 40) for k in range(4)]
     auto(T((1.35, .95, 0)) @ giro(-157)); nastro = tinta("nastro", (.62, .02, .02), .35); blocco((4.7, .012, .09), nastro, T((.5, 3.72, 1.12)) @ giro(1.5, "Y"))
-    fianchi = [("upperarm_r", (0, 1, 0), -20), ("lowerarm_r", (0, 1, 0), 62), ("lowerarm_r", (1, 0, 0), 24), ("upperarm_l", (0, 1, 0), 26), ("lowerarm_l", (1, 0, 0), 18), ("head", (0, 0, 1), -6), ("head", (1, 0, 0), -4)]
+    fianchi = [("upperarm_r", (0, 1, 0), 4), ("upperarm_r", (1, 0, 0), -12), ("lowerarm_r", (0, 1, 0), -88), ("lowerarm_r", (1, 0, 0), 16), ("upperarm_l", (0, 1, 0), 30), ("lowerarm_l", (1, 0, 0), 14), ("head", (0, 0, 1), -6), ("head", (1, 0, 0), -4)]
     elia(T((-1.65, -1.35, 0)) @ giro(8), fianchi + pugno("r", 40) + pugno("l", 26)); carica("vera_bruno_fermo", T((-.72, -1.22, 0)) @ giro(-96))
-    scatta(s, "inaugurazione", (-1.5, -6.9, 1.42), (-.05, 1.2, 1.62), 34, (-1.2, -1.3, 1.4), 5.6, 1200, 900, .25, (1., .96, .86), .07)
+    scatta(s, "inaugurazione", (-1.5, -6.9, 1.42), (-.05, 1.2, 1.62), 34, (-1.2, -1.3, 1.4), 5.6, 1200, 900, .1, (1., .955, .84), .055, .024)
 
 def notte():
     """Le tre di notte: il cofano aperto, una lampada, lui dentro fino alle spalle."""
@@ -157,7 +157,7 @@ def notte():
     blocco((3.4, .03, 1.1), tinta("pannello", (.22, .15, .08), .8), T((-.6, 3.22, 1.75))); ferro = tinta("ferro", (.5, .51, .53), .3, 1.)
     for k in range(13): h = .20 + .035 * k; tubo(.011, h, ferro, T((-2.05 + .24 * k, 3.18, 2.12 - h / 2)), 10); tubo(.026, .018, ferro, T((-2.05 + .24 * k, 3.18, 2.13)) @ giro(90, "X"), 14)
     auto(T((.6, .2, 0)) @ giro(12), 50); carica("a1_dyn_motore", T((.6, .2, 0)) @ giro(12) @ T((0, 0, 0))); carica("vera_elia_cofano", T((-1.86, -.95, 0)) @ giro(38))
-    luce("POINT", (-.85, .35, 1.42), 26, (1, .70, .38), .04); luce("AREA", (-3.2, 2.7, 3.2), 34, (.62, .78, 1), .7, (-1, 0, .8)); luce("AREA", (2.6, -2.9, 2.6), 14, (1, .8, .6), .8, (0, 0, 1)); tubo(.030, .15, tinta("lampadina", (1, .75, .42), luce=22), T((-.85, .35, 1.42)) @ giro(80, "Y"), 20)
-    scatta(s, "notte", (-3.75, -2.85, 1.55), (-.55, .1, 1.02), 32, (-1.6, -.6, 1.2), 2.2, 1080, 1080, 1.1, (1., .93, .80), .06, .06, 2.5)
+    luce("POINT", (-.85, .35, 1.42), 70, (1, .70, .38), .04); luce("AREA", (-3.2, 2.7, 3.2), 110, (.62, .78, 1), .7, (-1, 0, .8)); luce("AREA", (2.6, -2.9, 2.6), 40, (1, .8, .6), .8, (0, 0, 1)); tubo(.030, .15, tinta("lampadina", (1, .75, .42), luce=22), T((-.85, .35, 1.42)) @ giro(80, "Y"), 20)
+    scatta(s, "notte", (-1.0, -4.1, 1.62), (-1.05, -.25, 1.08), 34, (-1.6, -.7, 1.3), 2.8, 1080, 1080, 1.0, (1., .93, .80), .05, .035, 2.5)
 
 for q in QUALI: globals()[q]()

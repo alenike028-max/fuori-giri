@@ -362,11 +362,11 @@ bool ACilindroController::Prova(float Delta)
 		Apri(Giro);
 		return false;
 	}
-	if (Giro == -2) // la scena della porta, una foto ogni otto decimi
+	if (Giro == -2) // la scena della porta, una foto ogni quattro decimi
 	{
 		static int32 Scatto = 0;
-		if (TempoProva < 0.5f + 0.8f * Scatto) { return true; }
-		if (Scatto > 10) { Esci(); return false; }
+		if (TempoProva < 0.5f + 0.42f * Scatto) { return true; }
+		if (Scatto > 23) { Esci(); return false; }
 		Foto(FString::Printf(TEXT("porta_%02d.png"), Scatto++));
 		return true;
 	}

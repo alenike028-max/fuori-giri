@@ -114,6 +114,21 @@ for a, b in zip(file, file[1:]):
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces); p.unisci(bm, "olio"); fatto(p)
 p = Pezzo("testata_pozza"); p.blocco((4.0, 2 * MEZZA, .06), "olio", T((0, 0, FONDO + .30)), .005); fatto(p)
 
+# Il filtrino dell'olio nella parete, e il fango che lo tappa: chi guarda sta dalla parte di -X.
+import random
+caso = random.Random(8); Q = giro(-90, 'Y')
+p = Pezzo("testata_filtrino"); p.tornito([(.34, 0), (.34, .05), (.38, .07), (.52, .07), (.56, .04), (.56, 0)], "alluminio", 64, Q); p.tornito([(.0, .012), (.34, .012), (.34, 0), (0, 0)], "scuro", 48, Q)
+for k in range(-7, 8):
+    h = 2 * math.sqrt(max(.001, .335 ** 2 - (k * .045) ** 2)); p.blocco((.012, h, .012), "ottone", Q @ T((k * .045, 0, .030)), .003); p.blocco((h, .012, .012), "ottone", Q @ T((0, k * .045, .034)), .003)
+for k in range(8): g = math.pi * (k + .5) / 4; p.bullone(.030, Q @ T((.45 * math.cos(g), .45 * math.sin(g), .07)), "acciaio")
+fatto(p, 1.0)
+p = Pezzo("testata_fango")
+for k in range(58):
+    d, g = .50 * caso.random() ** .6, caso.uniform(0, 6.283); r = caso.uniform(.07, .20) * (1.15 - .7 * d)
+    grumo(p, ("scuro", "pietra", "scuro", "olio")[k % 4], Q @ T((d * math.cos(g), d * math.sin(g), .02 + caso.uniform(0, .10) * (1 - d))) @ giro(caso.uniform(0, 360)), r, (1.3, 1, .8), k, .45)
+for k in range(11): y, l = caso.uniform(-.42, .42), caso.uniform(.25, .7); p.tornito([(0, 0), (.030, -.03), (.022, -.3 * l), (.013, -.75 * l), (.026, -.93 * l), (0, -l)], "olio" if k % 3 else "scuro", 14, T((-.07, y, caso.uniform(-.35, .05))))     # colature
+fatto(p, 1.0)
+
 if len(ARG) > 1:
     scena.render.engine = 'BLENDER_WORKBENCH'; d = scena.display.shading; d.light = 'STUDIO'; d.color_type = 'MATERIAL'; d.show_cavity = True; d.show_backface_culling = True; d.show_shadows = True
     scena.render.resolution_x, scena.render.resolution_y = 1280, 720; per = {o.name: o for o in pezzi}

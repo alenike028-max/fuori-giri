@@ -26,7 +26,7 @@ public:
 protected:
 	virtual void Riparato(int32 Quale) override;
 	virtual bool Attivo(int32 Quale) const override { return Quale != 2 || Riparati >= 2; }
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Stringe : Quale == 1 ? EGesto::Spinge : EGesto::Tocca; }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 2 ? EGesto::Tocca : EGesto::Spinge; }
 
 private:
 	void Costruisci();

@@ -173,6 +173,7 @@ private:
 	UPROPERTY()
 	TObjectPtr<APointLight> LuceVarco;
 	float AttesaRichiamo = 0.f;
+	void ApriParete(const FVector& Bordo, const FVector& Avanti);
 	void AggiornaVarco(float Delta);
 	void AggiornaArrivo(float Delta);
 	int32 PuntoVarco = -1;

@@ -19,9 +19,11 @@ def sezione(fuori, passi=9):
     return punti
 
 
+def scende(x): return -.19 * max(0, x - .95) ** 2
+
 def guaina(p, profilo, m):
-    """Una sequenza (x, quanto fuori) fatta scorrere lungo l'apertura."""
-    bm = bmesh.new(); file = [[bm.verts.new((x, y, z)) for y, z in sezione(f)] for x, f in profilo]
+    """Una sequenza (x, quanto fuori) fatta scorrere lungo l'apertura, che oltre un metro scende."""
+    bm = bmesh.new(); file = [[bm.verts.new((x, y, z + scende(x))) for y, z in sezione(f)] for x, f in profilo]
     for a, b in zip(file, file[1:]):
         for i in range(len(a)):
             j = (i + 1) % len(a); bm.faces.new((a[i], a[j], b[j], b[i]))
@@ -38,7 +40,7 @@ def varco(nome, bordo, dentro, vite):
         x = .10 + k * .24; s = -.012 - .012 * k
         profilo += [(x, s), (x + .15, s), (x + .17, s - .028), (x + .22, s - .028)]
     guaina(p, profilo, dentro)
-    p.blocco((.02, 1.1, .74), "luce", T((3.44, 0, ALTO / 2)), .008)
+    p.blocco((.02, 1.1, .74), "luce", T((3.44, 0, ALTO / 2 + scende(3.44))), .008)
     # Otto viti sulla flangia e due graffi di chi e gia passato: il metallo chiaro lo fa l'usura.
     for y, z in ((-.96, .22), (-.96, .90), (.96, .22), (.96, .90), (-.42, 1.31), (.42, 1.31), (-.42, -.19), (.42, -.19)):
         p.bullone(.042, T((-.06, y, z)) @ giro(-90, 'Y'), vite)

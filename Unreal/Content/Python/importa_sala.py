@@ -26,6 +26,8 @@ MOTORE = {
     "bianco": ("stampata", (.82, .80, .74), .10, .28, .0, .25, .0, 200),
     "azzurro": ("gommosa", (.020, .13, .36), .28, .55, .0, .20, .1, 150),
     "rosso": ("gommosa", (.36, .028, .020), .35, .60, .0, .35, .1, 300),
+    "giallo": ("gommosa", (.72, .42, .012), .30, .60, .0, .2, .1, 200),
+    "blu": ("gommosa", (.012, .045, .22), .28, .55, .0, .20, .1, 150),
     "tela": ("fibrosa", (.50, .45, .36), .8, .98, .0, .3, .0, 60),
     "olio": ("stampata", (.42, .17, .018), .02, .07, .25, .0, .0, 1200),
     "acqua": ("stampata", (.012, .014, .015), .015, .05, .0, .0, .0, 900),
@@ -50,6 +52,8 @@ FOTO = {
     "bianco": ("foto_plastica", (.78, .76, .70), .14, .42, .12, .0, 170, 0),
     "azzurro": ("foto_vernice", (.018, .11, .34), .14, .46, .14, .5, 330, 1),
     "rosso": ("foto_vernice", (.40, .022, .014), .14, .46, .14, .5, 330, 1),
+    "giallo": ("foto_vernice", (.74, .43, .010), .20, .50, .12, .5, 240, 1),
+    "blu": ("foto_vernice", (.012, .045, .22), .18, .48, .14, .5, 330, 1),
     "tela": ("foto_stoffa", (.50, .45, .36), .80, .98, .15, .0, 45, 0),
     "legno": ("foto_legno", (.36, .215, .115), .34, .72, .22, .3, 420, 0),
     "pelle": ("foto_pelle", (.034, .034, .037), .36, .60, .10, .2, 95, 0),
@@ -90,6 +94,42 @@ def colore(m, nome, valore, y):
     return nodo(m, unreal.MaterialExpressionVectorParameter, -1300, y, parameter_name=nome, default_value=unreal.LinearColor(*valore, 1))
 
 
+FORO = """// Dentro il cunicolo dell'uscita la parete non si disegna; davanti al bordo si libera anche lo spazio della flangia.
+float3 d = Posto - Dove; float avanti = dot(d.xy, Verso.xy), lato = dot(d.xy, float2(-Verso.y, Verso.x));
+float2 mezzo = avanti < -4.0 ? float2(88.0, 62.0) : float2(62.0, 40.0);
+float2 q = abs(float2(lato, d.z - 56.0)) - mezzo; float fuori = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 26.0;
+return (Aperto > 0.5 && avanti > -95.0 && avanti < 385.0 && fuori < 0.0) ? 0.0 : 1.0;"""
+
+
+def foro(m):
+    """L'apertura dell'uscita: conta solo nelle istanze MI_<nome>_foro, che sono ritagliate. Le altre restano opache e non costano di piu."""
+    e = nodo(m, unreal.MaterialExpressionCustom, -500, 2300, code=FORO, output_type=unreal.CustomMaterialOutputType.CMOT_FLOAT1, description="Foro")
+    ingressi = {"Posto": nodo(m, unreal.MaterialExpressionWorldPosition, -1300, 2300), "Dove": colore(m, "ForoDove", (0, 0, 0), 2400), "Verso": colore(m, "ForoVerso", (1, 0, 0), 2550), "Aperto": numero(m, "Foro", 0.0, 2700)}
+    voci = []
+    for k in ingressi:
+        v = unreal.CustomInput(); v.set_editor_property("input_name", k); voci.append(v)
+    e.set_editor_property("inputs", voci)
+    for k, da in ingressi.items():
+        lega(da, "", e, k)
+    esce(e, "", P.MP_OPACITY_MASK)
+
+
+def forate(nomi):
+    """Di ogni materiale la copia ritagliata, che il gioco usa solo attorno all'uscita (CapitoloGameMode::ApriParete)."""
+    for nome in nomi:
+        p = f"{CARTELLA}/MI_{nome}_foro"
+        if ia.EAL.does_asset_exist(p) and not RIFAI:
+            continue
+        i = unreal.load_asset(p) if ia.EAL.does_asset_exist(p) else ia.AT.create_asset(f"MI_{nome}_foro", CARTELLA, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        MEL.set_material_instance_parent(i, unreal.load_asset(f"{CARTELLA}/MI_{nome}"))
+        o = i.get_editor_property("base_property_overrides")
+        o.set_editor_property("override_blend_mode", True)
+        o.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        i.set_editor_property("base_property_overrides", o)
+        MEL.update_material_instance(i)
+        ia.EAL.save_loaded_asset(i)
+
+
 def metallo(nome, mondo):
     """Metallo graffiato e colorabile. mondo=True proietta i graffi nello spazio, per i blocchi stirati."""
     m = ia.nuovo_materiale(nome)
@@ -127,6 +167,7 @@ def metallo(nome, mondo):
     esce(base, "", P.MP_BASE_COLOR)
     esce(numero(m, "Ruvido", .4, 1000), "", P.MP_ROUGHNESS)
     esce(numero(m, "Metallo", .8, 1100), "", P.MP_METALLIC)
+    foro(m)
     return ia.finisci(m)
 
 
@@ -185,6 +226,7 @@ def motore(nome):
     caldo = {**ing, "Calore": (numero(m, "Calore", 0.0, 1650), "")}
     esce(misto(m, -500, 750, "float k = saturate(Calore) * lerp(0.6, 1.1, Masc.b) * lerp(1.0, 0.7, s); return float3(1.0, 0.05, 0.004) * k * k * 9.0 + float3(1.0, 0.42, 0.08) * pow(k, 5.0) * 20.0;", F3, caldo), "", P.MP_EMISSIVE_COLOR)
     esce(ma, "R", P.MP_AMBIENT_OCCLUSION)
+    foro(m)
     e = nodo(m, unreal.MaterialExpressionCustom, -500, -450, code="return normalize(float3(0.6 * A.xy + 0.4 * B.xy, 1.0));", output_type=F3, description="Rilievo")
     voci = []
     for k_ in "AB":
@@ -365,6 +407,25 @@ def quadrante(nome):
     return ia.finisci(m)
 
 
+def immagine(nome):
+    """Una stampa vera: fotografia, giornale, calendario. Il disegno sta in modelli/superfici/<nome>.jpg."""
+    p = f"{CARTELLA}/M_{nome}"
+    t = ia.importa(os.path.join(ia.MODELLI, "superfici", nome + ".jpg"), "/Game/Motore/Texture", "T_" + nome)
+    ia.EAL.save_loaded_asset(t)
+    if ia.EAL.does_asset_exist(p):
+        m = unreal.load_asset(p)
+        MEL.delete_all_material_expressions(m)
+    else:
+        m = ia.AT.create_asset("M_" + nome, CARTELLA, unreal.Material, unreal.MaterialFactoryNew())
+    e = nodo(m, unreal.MaterialExpressionTextureSample, -400, 0, texture=t)
+    esce(e, "RGB", P.MP_BASE_COLOR)
+    esce(nodo(m, unreal.MaterialExpressionConstant, -400, 300, r=.86 if "giornale" in nome or "calendario" in nome else .34), "", P.MP_ROUGHNESS)
+    esce(nodo(m, unreal.MaterialExpressionConstant, -400, 400, r=.35), "", P.MP_SPECULAR)
+    MEL.recompile_material(m)
+    ia.EAL.save_loaded_asset(m)
+    return m
+
+
 def pronto(percorso):
     return not RIFAI and ia.EAL.does_asset_exist(percorso)
 
@@ -399,6 +460,7 @@ def materiali():
         if nome == "polvere":  # solo la luce la fa vedere
             MEL.set_material_instance_vector_parameter_value(i, "Chiarore", unreal.LinearColor(.004, .004, .004, 1))
         ia.EAL.save_loaded_asset(i)
+    forate(list(MOTORE) + ["mondo"])
     return fatti
 
 
@@ -420,6 +482,8 @@ def modelli(mat):
                 grande = "/Game/Motore/Giganti/MI_elia_pelle_grande"
                 m.set_material(i, unreal.load_asset(grande if slot == "elia_pelle" and ia.EAL.does_asset_exist(grande) else f"/Game/Motore/Materiali/M_vero_{slot}"))
                 continue
+            if slot.startswith("ricordo_") and slot not in mat:
+                mat[slot] = immagine(slot)
             m.set_material(i, mat[SPECIALI.get((nome, slot), slot)])
         ia.EAL.save_loaded_asset(m)
         b = m.get_bounding_box()
