@@ -3,6 +3,9 @@
 Il proprietario ha giocato tutti i capitoli con l'installer del 31/12 (00:43). Queste sono le sue richieste. Vuole che il lavoro prosegua in autonomia.
 Spuntare le voci fatte, con commit e push frequenti sul ramo di lavoro.
 
+**31/12 mattina:** il proprietario e fuori e non vuole domande: "fai tutto da solo, fai tutto completamente ed esagera". Opus 5.6, impegno massimo.
+**Lavoro in corso:** il codice nuovo nasce in una copia (`<cartella temporanea>/scratchpad/src`, sessione 023159178897) finche il PC impacchetta, poi torna in `Unreal/Source/FuoriGiri`. Se la copia e piu nuova di quella nel progetto, riportarla.
+
 ## Regole per tutto il gioco
 - [ ] **Una cosa per volta.** Si vede solo l'obiettivo da fare adesso, mai quelli dopo. Chi corre non deve saltare eventi, dialoghi o scene: ogni passo si apre solo quando il precedente e finito (varchi chiusi, riparazioni e inviti spenti finche non tocca a loro).
 - [ ] **Entrate e uscite.** Il cunicolo in cui ci si infila piace. A volte pero la cavita e coperta da materiali o da altri pezzi: controllare ogni varco, che si veda bene e sia libero.
