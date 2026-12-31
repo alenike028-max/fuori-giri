@@ -812,7 +812,8 @@ void ACapitoloGameMode::MettiRicordo()
 	bRicordoMesso = true;
 	const int32 k = Ricordi::Numero(GetWorld()->GetMapName());
 	AEliaCharacter* Lui = Elia();
-	if (k == INDEX_NONE || !Lui) { return; }
+	// Il finale A usa la mappa della notte: li il foglietto non si potrebbe prendere.
+	if (k == INDEX_NONE || !Lui || UGameplayStatics::HasOption(OptionsString, TEXT("finale"))) { return; }
 	const FVector Qui = Lui->GetActorLocation();
 	const FRotator Dritto(0.f, Lui->GetControlRotation().Yaw, 0.f);
 	const FVector Vuole = Qui + Dritto.RotateVector(FVector(Ricordi::Tutti[k].Scarto.X, Ricordi::Tutti[k].Scarto.Y, 0.f));

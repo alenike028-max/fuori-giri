@@ -156,13 +156,15 @@ void AFinaleGameMode::Scappato(float Prima, float Delta)
 		Adesso(TEXT("Togliti dalla strada"), TEXT("Il guardrail è alto, da tutte e due le parti.|Due fari, in lontananza."));
 	}
 	if (Tempo < 10.f) { MuoviAuto(AutoX, AutoY, 0.f, 0.f); return; }
+	// Prima le voci, con i due fari fermi in fondo; poi l'auto parte: cosi "Non frena" si sente prima dell'impatto.
+	if (!bDetta) { bDetta = true; Obiettivo.Empty(); Recita({ { 0.f, TEXT("SARA: Bruno, si è spento il motore!"), 1.8f }, { 0.1f, TEXT("BRUNO: Lo sterzo… non gira!"), 1.8f } }); }
+	if (Tempo < 15.5f) { MuoviAuto(AutoX, AutoY, 0.f, 90.f); return; }
 	// Lo sterzo non gira, il freno non prende: la strada piega e l'auto no, qualunque cosa faccia Elia.
 	const float Manca = AutoX - Qui.X;
 	AutoX -= 1750.f * Delta;
 	AutoY = FMath::FInterpTo(AutoY, FMath::Clamp(Qui.Y, -330.f, 330.f), Delta, Manca < 5200.f ? 0.9f : 0.2f);
 	MuoviAuto(AutoX, AutoY, FMath::Clamp((AutoY - Qui.Y) * 0.02f, -5.f, 5.f) + 1.4f * FMath::Sin(5.f * Tempo), 1500.f * FMath::Square(FMath::Clamp(1.f - Manca / 15000.f, 0.25f, 1.f)));
 	if (SuonoAuto) { SuonoAuto->SetVolumeMultiplier(0.f); } // il motore e spento: si sentono solo le gomme sull'acqua
-	if (!bDetta && Manca < 13500.f) { bDetta = true; Obiettivo.Empty(); Recita({ { 0.f, TEXT("SARA: Bruno, si è spento il motore!"), 1.8f }, { 0.1f, TEXT("BRUNO: Lo sterzo… non gira!"), 1.8f } }); }
 	const float Soglie[] = { 5600.f, 4700.f, 3800.f };
 	if (Colpi < 3 && Manca < Soglie[Colpi]) { ++Colpi; if (S) { S->Suona(TEXT("toc"), AutoLuogo, 1.f, 0.f, 0.6f); } Lui->Scossa(0.2f); }
 	if (!bParla && Manca < 3300.f) { bParla = true; Di(TEXT("VERA (davanti): Non frena."), 1.6f); }
