@@ -52,6 +52,7 @@ private:
 	// Un segmento a penna, con i bordi morbidi.
 	void Penna(const FVector2D& Da, const FVector2D& A, float Peso, const FLinearColor& Colore);
 	void Invito(const ACapitoloGameMode& Gioco, float W, float H, float S, float Delta);
+	void OcchioInAlto(const ACapitoloGameMode& Gioco, float W, float S, float Delta);
 
 	TArray<float> Accese;  // quanto e illuminata ogni riga del menu
 	int32 PaginaPrima = -1;
@@ -73,4 +74,7 @@ private:
 	int32 Ultimo = -1;
 	FString ConsiglioOra, ObiettivoOra;
 	float ConsiglioAlfa = 0.f, ObiettivoAlfa = 0.f, ObiettivoDa = 0.f;
+	int32 OcchioGrado = 0;                                  // 0 nessuno, 1 cerca, 2 guarda, 3 prende
+	float OcchioDa = -9.f, OcchioAlfa = 0.f, OcchioAllarme = 0.f, OcchioAperto = 0.f, OcchioColpo = 0.f;
+	FVector2D OcchioVerso = FVector2D::ZeroVector;
 };

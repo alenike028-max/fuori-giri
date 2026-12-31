@@ -30,6 +30,7 @@ protected:
 private:
 	void Costruisci();
 	void AggiornaRitmo(float Delta);
+	void Sintonizza();
 	void AggiornaColonne(float Delta);
 	void AggiornaCono(float Delta);
 	void AggiornaOnde(float Delta);
@@ -47,6 +48,7 @@ private:
 	UPROPERTY() TObjectPtr<AStaticMeshActor> Nastro;
 	UPROPERTY() TObjectPtr<AGigante> Bruno;
 	UPROPERTY() TObjectPtr<UAudioComponent> Fruscio;
+	UPROPERTY() TObjectPtr<UAudioComponent> Musica;
 
 	TArray<float> Quote;
 	TArray<float> Partite; // a che battuta e partita ogni onda

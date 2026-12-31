@@ -86,6 +86,8 @@ void ACambioGameMode::Costruisci()
 	Pezzo(TEXT("cambio_forcella"), FVector(5800.f, -165.f, 0.f));
 	Solido(FVector(5800.f, -165.f, 120.f), FVector(80.f, 120.f, 240.f));
 	Punto(FVector(5705.f, -165.f, 124.f), -FVector::ForwardVector, 3.f, TEXT("metti in folle"), true);
+	Aria(EAria::Gocce, 1.0f);
+	Aria(EAria::Vapore, 0.7f);
 	Compito(0, TEXT("Stringi la forcella"), TEXT("È sulla prima isola ferma, a sinistra.|Attraversa le prime due giostre, sali sull'isola e tieni premuto E davanti alla luce rossa."));
 	Compito(1, TEXT("Strappa la scheggia dall'ingranaggio"), TEXT("È sulla seconda isola, dopo altre due giostre.|La leva scende dove eri: via da lì. Sulla seconda isola guarda a sinistra: tieni premuto E."));
 	Compito(2, TEXT("Metti in folle"), TEXT("L'ultima forcella è sull'isola in fondo.|L'ultima giostra ha due bracci e corre di più: aspetta il cambio di marcia, poi attraversala."));
@@ -93,6 +95,7 @@ void ACambioGameMode::Costruisci()
 	Sbarra(1, FVector(4622.f, 100.f, 300.f), FVector(36.f, 640.f, 640.f), TEXT("prima la scheggia, qui a sinistra"));
 
 	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
+	if (Bruno) { Bruno->bOccupato = true; } // tiene il pomo
 	Faro(FVector(2350.f, -300.f, 1650.f), FVector(2350.f, 1700.f, 3000.f), Calda, 16000.f, 40.f, 4200.f, 0.f);
 	Chiarore(FVector(2400.f, 0.f, 1750.f), Fredda, 90.f, 1500.f);
 	for (const float X : { 1200.f, 3400.f, 5000.f }) { Chiarore(FVector(X, 0.f, -330.f), FLinearColor(1.f, 0.55f, 0.18f), 40.f, 1300.f); } // l'olio, dal basso

@@ -51,6 +51,9 @@ void AAbitacoloGameMode::Riparo(const TCHAR* Nome, const FVector& Dove, float Ya
 
 void AAbitacoloGameMode::Costruisci()
 {
+	// Oltre il parabrezza c'e l'officina: la macchina e ancora li, a terra.
+	Fondale(FVector(2950.f, 2025.f, -4275.f), 90.f, 0.f, false);
+	Nebbia(0.12f);
 	for (int32 k = 0; k < 8; ++k)
 	{
 		const float X = 400.f + 800.f * k;
@@ -84,7 +87,7 @@ void AAbitacoloGameMode::Costruisci()
 
 	Manopola = Pezzo(TEXT("abit_manopola"), Radio + FVector(-310.f, 120.f, 130.f));
 	if (Manopola) { Manopola->SetActorRotation(FRotationMatrix::MakeFromZX(FVector::RightVector, FVector::ForwardVector).Rotator()); }
-	Punto(Radio + FVector(-310.f, 176.f, 128.f), FVector::RightVector, 2.6f, TEXT("gira la manopola"), true);
+	Punto(Radio + FVector(-228.f, 176.f, 124.f), FVector::RightVector, 2.6f, TEXT("gira la manopola"), true); // sul bordo zigrinato, dove si fa forza
 	// Le quattro frecce: il tasto sta su un fianco del cruscotto, davanti a Elia.
 	if (AStaticMeshActor* T = Pezzo(TEXT("abit_frecce"), FVector(4180.f, -300.f, 118.f))) { T->SetActorRotation(FRotationMatrix::MakeFromZX(-FVector::ForwardVector, FVector::RightVector).Rotator()); }
 	Riparo(TEXT("abit_moneta"), FVector(4230.f, -300.f, -40.f), 0.f, FVector(10.f, 0.f, 150.f), FVector(60.f, 240.f, 230.f));
@@ -103,16 +106,21 @@ void AAbitacoloGameMode::Costruisci()
 	}
 
 	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
+	if (Bruno) { Bruno->Accosto = 9.f; } // qui c'e spazio: si china davvero a guardare da vicino
 	Sara = AGigante::Nasci(GetWorld(), TEXT("sara"), 45.f);
+	if (Sara) { Sara->Accosto = 9.f; }
 	Torce.Add(Faro(VisoBruno + FVector(500.f, -900.f, -100.f), Punta[0], Torcia, 9000.f, 9.f, 5200.f, 4.f));
 	Torce.Add(Faro(VisoSara + FVector(-300.f, -900.f, -50.f), Punta[1], Torcia, 9000.f, 9.f, 5200.f, 4.f));
 	// La luce del mattino dal vetro, i quadranti accesi, il riflesso sui loro visi.
 	for (const float X : { 900.f, 2500.f, 4100.f, 5700.f }) 
 	{
-		Faro(FVector(X - 200.f, -330.f, 1250.f), FVector(X + 200.f, 120.f, 0.f), Mattino, 1900.f, 58.f, 3400.f, 0.3f);
-		Chiarore(FVector(X, 120.f, 620.f), FLinearColor(0.80f, 0.86f, 1.f), 34.f, 1700.f);
+		Faro(FVector(X - 200.f, -330.f, 1250.f), FVector(X + 200.f, 120.f, 0.f), Mattino, 620.f, 58.f, 3400.f, 0.6f);
+		Chiarore(FVector(X, 120.f, 620.f), FLinearColor(0.80f, 0.86f, 1.f), 13.f, 1700.f);
 	}
 	Chiarore(FVector(1400.f, 720.f, 260.f), Quadro, 40.f, 900.f);
+	// L'officina oltre i finestrini: penombra, mai nero.
+	for (const float X : { -1500.f, 7500.f }) { Chiarore(FVector(X, 9000.f, 4200.f), Mattino, 3600.f, 15000.f); }
+	Chiarore(FVector(3000.f, -7000.f, 5200.f), FLinearColor(1.f, 0.78f, 0.52f), 2600.f, 13000.f);
 	Chiarore(Radio + FVector(80.f, 260.f, 200.f), Quadro, 9.f, 620.f);
 	Faro(FVector(1950.f, 500.f, 900.f), VisoBruno, FLinearColor(1.f, 0.80f, 0.60f), 60000.f, 36.f, 5200.f, 0.f);
 	Faro(FVector(4350.f, 450.f, 950.f), VisoSara, FLinearColor(0.88f, 0.90f, 1.f), 60000.f, 36.f, 5200.f, 0.f);

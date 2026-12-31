@@ -34,12 +34,16 @@ public:
 	FString Sottotitolo;
 	FString Obiettivo;
 	FString Suggerimento;
+	// Per l'occhio in alto: 0 nessuno, 0.35 lo cercano, 0.7 lo guardano, 1 provano a prenderlo.
+	virtual float Attenzione() const;
 	float AvanzamentoRiparazione = 0.f;
 	int32 InvitoAttivo = -1; // il punto da toccare adesso, per disegnargli accanto il contagiri
 	const FVector& DovePunto(int32 Quale) const { return Punti[Quale]; }
 	int32 QuantiPunti() const { return Punti.Num(); }
 	float Buio = 0.f; // 1: schermo nero
 	bool bTitolo = false;
+	int32 Epilogo = 0;       // quale dei tre finali: 1 scappi, 2 ripari, 3 racconti
+	int32 FinaliVisti = 0;   // un bit per ciascuno
 	float Battito = 0.f, Fulmine = 0.f; // il menu iniziale: i colpi fanno saltare la lancetta, i lampi schiariscono
 	virtual bool HaVetrina() const { return false; } // il menu iniziale ha una ripresa sua, e il gioco non si ferma
 
@@ -78,6 +82,10 @@ protected:
 	// Chi arriva dal buio di solito riapre gli occhi in fretta; da svenuto, piano.
 	virtual bool ArrivaSvenuto() const { return false; }
 	// Da dove si sbuca, rispetto a dove si comincia a camminare. Chi cade dall'alto lo dice qui.
+	// La notte e gia sogno per conto suo.
+	virtual bool SognaConVera() const { return true; }
+	// Tiene acceso il sogno: quanto cambiano i colori, e se c'e la candelina accanto.
+	void SognaSempre(float Quanto, bool bCandelina) { RestaSogno = 1.f; SognoMassimo = Quanto; bSenzaCandelina = !bCandelina; }
 	virtual FVector Sbuca() const { return FVector(-130.f, 0.f, -38.f); }
 	AStaticMeshActor* Forma(const TCHAR* Mesh, const FVector& Centro, const FVector& Misure, const FLinearColor& Colore, float Yaw = 0.f);
 	// Un pezzo modellato (Strumenti/crea_sala.py), senza collisione. Nullo se non e stato importato.
@@ -109,6 +117,13 @@ protected:
 	// Sparge un punto di luce senza ombre: costa poco, serve a riempire.
 	APointLight* Chiarore(const FVector& Posizione, const FLinearColor& Colore, float Intensita, float Raggio);
 
+	// L'aria del posto, che si muove da sola attorno a chi cammina: vapore dal pavimento, gocce dal soffitto, braci che salgono.
+	enum class EAria : uint8 { Vapore, Gocce, Braci };
+	void Aria(EAria Cosa, float Quanta = 1.f);
+	void Nebbia(float Quanta); // moltiplica quella della mappa
+	// Dietro ai luoghi aperti c'e la stanza vera, ingrandita: mai un colore piatto.
+	void Fondale(const FVector& Origine, float Yaw, float Alzata, bool bAuto = true);
+
 	// Un punto su cui tenere premuto E. Guasto: luce rossa che diventa verde, gesto con la chiave, scintille.
 	int32 Punto(const FVector& Dove, const FVector& Uscita, float Durata, const FString& Invito, bool bGuasto);
 	virtual bool Attivo(int32 Quale) const { return true; }
@@ -137,6 +152,8 @@ protected:
 	// Lo schermo si fa nero, lo schizzo mostra la strada, poi comincia l'altra mappa.
 	void VaiA(const FString& Mappa, float Durata = 1.f);
 	bool InUscita() const { return !Prossima.IsEmpty(); }
+	// Il gioco e finito: titolo, quale finale, e chi l'ha fatto.
+	void Titoli(int32 Quale);
 
 	UPROPERTY()
 	TArray<TObjectPtr<APointLight>> Guasti; // nullo per i punti che non sono guasti
@@ -170,6 +187,17 @@ private:
 	UPROPERTY()
 	TArray<TObjectPtr<APointLight>> LuciGetti;
 	void AggiornaGetti(float Delta);
+	struct FAria { EAria Cosa; float Quanta, Pausa; };
+	TArray<FAria> Arie;
+	void AggiornaAria(float Delta);
+	// Il sogno: finche parla Vera, attorno a Elia restano sospese le gocce di quella sera e una candelina di compleanno.
+	void AggiornaSogno(float Delta);
+	UPROPERTY() TObjectPtr<AStaticMeshActor> Candelina;
+	UPROPERTY() TObjectPtr<APointLight> LuceCandelina;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> GocceSogno;
+	TArray<FVector> PostiGocce;
+	float RestaSogno = 0.f, Sogno_ = 0.f, SognoMassimo = 1.f;
+	bool bSenzaCandelina = false;
 	UPROPERTY()
 	TObjectPtr<APointLight> LuceVarco;
 	float AttesaRichiamo = 0.f;

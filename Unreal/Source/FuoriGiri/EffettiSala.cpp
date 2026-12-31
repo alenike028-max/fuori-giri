@@ -1,5 +1,7 @@
 #include "EffettiSala.h"
 
+#include "Suoni.h"
+
 #include "Camera/PlayerCameraManager.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
@@ -11,8 +13,8 @@
 
 namespace
 {
-	constexpr int32 MassimoScintille = 160;
-	constexpr int32 MassimoSbuffi = 160;
+	constexpr int32 MassimoScintille = 260;
+	constexpr int32 MassimoSbuffi = 240;
 	constexpr int32 MassimoPolvere = 320;
 	const FTransform Nascosto(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector);
 }
@@ -84,7 +86,28 @@ void AEffettiSala::Scintille(const FVector& Punto, const FVector& Verso, int32 Q
 		G.Vita = FMath::FRandRange(0.25f, 1.1f);
 		G.Terra = bTerra ? Sotto.ImpactPoint.Z : -1.e6f;
 		G.Misura = FMath::FRandRange(0.10f, 0.26f); // si guardano da mezzo metro
+		G.Peso = 1.f; G.Forza = 1.f; G.bGoccia = false;
 	}
+}
+
+void AEffettiSala::Brace(const FVector& Punto, const FVector& Velocita)
+{
+	if (GraniScintille.Num() == 0) { return; }
+	FGranello& G = GraniScintille[ProssimaScintilla];
+	ProssimaScintilla = (ProssimaScintilla + 1) % GraniScintille.Num();
+	G.Posto = Punto; G.Velocita = Velocita; G.Eta = 0.f; G.Vita = FMath::FRandRange(1.6f, 3.6f); G.Terra = -1.e6f;
+	G.Misura = FMath::FRandRange(0.25f, 0.6f); G.Peso = -0.02f; G.Forza = 0.8f; G.bGoccia = false;
+}
+
+void AEffettiSala::Goccia(const FVector& Punto)
+{
+	if (GraniScintille.Num() == 0) { return; }
+	FHitResult Sotto;
+	const bool bTerra = GetWorld()->LineTraceSingleByChannel(Sotto, Punto - FVector(0.f, 0.f, 20.f), Punto - FVector(0.f, 0.f, 2600.f), ECC_Visibility);
+	FGranello& G = GraniScintille[ProssimaScintilla];
+	ProssimaScintilla = (ProssimaScintilla + 1) % GraniScintille.Num();
+	G.Posto = Punto; G.Velocita = FVector(0.f, 0.f, -20.f); G.Eta = 0.f; G.Vita = 3.f; G.Terra = bTerra ? Sotto.ImpactPoint.Z : -1.e6f;
+	G.Misura = FMath::FRandRange(0.5f, 0.9f); G.Peso = 1.f; G.Forza = 0.12f; G.bGoccia = true;
 }
 
 void AEffettiSala::Sbuffo(const FVector& Punto, const FVector& Velocita, float Misura, float Vita, float Densita)
@@ -110,8 +133,18 @@ void AEffettiSala::Tick(float DeltaSeconds)
 		if (G.Vita <= 0.f) { continue; }
 		G.Eta += DeltaSeconds;
 		if (G.Eta >= G.Vita) { G.Vita = 0.f; FormeScintille->UpdateInstanceTransform(i, Nascosto, false); continue; }
-		G.Velocita.Z -= 980.f * DeltaSeconds;
+		G.Velocita.Z -= 980.f * G.Peso * DeltaSeconds;
+		if (G.Peso < 0.f) { G.Velocita += FMath::VRand() * 220.f * DeltaSeconds; } // le braci vagano
 		G.Posto += G.Velocita * DeltaSeconds;
+		if (G.bGoccia && G.Posto.Z < G.Terra && G.Velocita.Z < 0.f)
+		{
+			// Scoppia: una corona di schizzi, un tonfo piccolo, e sparisce.
+			for (int32 k = 0; k < 3; ++k) { Sbuffo(FVector(G.Posto.X, G.Posto.Y, G.Terra + 3.f), FVector(FMath::FRandRange(-70.f, 70.f), FMath::FRandRange(-70.f, 70.f), 60.f), 12.f, 0.45f, 0.30f); }
+			if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("tuffo"), G.Posto, 0.10f, 0.2f, 2.6f); }
+			G.Vita = 0.f;
+			FormeScintille->UpdateInstanceTransform(i, Nascosto, false);
+			continue;
+		}
 		if (G.Posto.Z < G.Terra && G.Velocita.Z < 0.f)
 		{
 			// Rimbalza e si sparpaglia, perdendo forza a ogni colpo.
@@ -124,7 +157,7 @@ void AEffettiSala::Tick(float DeltaSeconds)
 		const float Vicina = Occhi ? FMath::Clamp(FVector::Dist(Occhi->GetCameraLocation(), G.Posto) / 90.f, 0.12f, 1.f) : 1.f;
 		const FVector Scala(FMath::Clamp(G.Velocita.Size() * 0.02f, 1.f, 9.f) * Vicina / 100.f, G.Misura * Vicina / 100.f, G.Misura * Vicina / 100.f);
 		FormeScintille->UpdateInstanceTransform(i, FTransform(G.Velocita.ToOrientationQuat(), G.Posto, Scala), false);
-		FormeScintille->SetCustomDataValue(i, 0, 1.f - G.Eta / G.Vita);
+		FormeScintille->SetCustomDataValue(i, 0, G.Forza * (G.bGoccia ? 1.f : 1.f - G.Eta / G.Vita));
 	}
 	// Solo le posizioni: rifare tutto il componente a ogni fotogramma costa di piu.
 	FormeScintille->MarkRenderInstancesDirty();

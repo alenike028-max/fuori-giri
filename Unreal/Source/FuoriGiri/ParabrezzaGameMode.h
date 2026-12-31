@@ -21,7 +21,7 @@ public:
 protected:
 	virtual void Riparato(int32 Quale) override;
 	virtual bool Attivo(int32 Quale) const override { return Quale == Riparati; }
-	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Stringe : Quale == 1 ? EGesto::Strappa : EGesto::Spinge; }
+	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Stringe : Quale == 1 ? EGesto::Strappa : EGesto::Tocca; }
 
 private:
 	void Costruisci();
@@ -30,6 +30,9 @@ private:
 	void AggiornaSpruzzo(float Delta);
 	void AggiornaMondo(float Delta);
 	void AggiornaFine(float Delta);
+	// Tenendo premuto E vicino a una spazzola ci si aggrappa, e lei porta su.
+	void AggiornaPresa(float Delta);
+	void AggiornaFanali(float Delta);
 
 	UPROPERTY() TArray<TObjectPtr<AStaticMeshActor>> Spazzole;
 	UPROPERTY() TArray<TObjectPtr<AStaticMeshActor>> Veli;
@@ -44,9 +47,16 @@ private:
 	TArray<float> Asciutto; // da quanti secondi la spazzola e passata su ogni spicchio
 	FVector Sicuro = FVector(330.f, -2450.f, 100.f);
 	FVector Bersaglio = FVector::ZeroVector;
-	float Angolo = 6.f;
-	float Verso = 1.f;
-	float Sosta = 1.5f;
+	// Le due spazzole vanno per conto loro: la seconda e bloccata finche c'e il rametto.
+	float Angoli[2] = { 6.f, 6.f };
+	float Versi[2] = { 1.f, 1.f };
+	float Soste[2] = { 1.5f, 1.5f };
+	int32 Preso = -1;          // la spazzola a cui e aggrappato
+	float LungoPresa = 0.f;    // a che distanza dal perno
+	float Bussate = 0.f;
+	float TempoFanali = 4.f;
+	UPROPERTY() TArray<TObjectPtr<class ASpotLight>> Fanali;
+	bool bPortato = false;
 	float Strada = 0.f;
 	float Goccia = 0.f;
 	float Pioggia = 1.f;

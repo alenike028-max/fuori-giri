@@ -17,7 +17,7 @@ for file in sorted(glob.glob(os.path.join(CODICE, "*GameMode.cpp"))):
     luogo = os.path.basename(file)[:-len("GameMode.cpp")]
     # Tutte, anche quelle in un elenco o passate ad altre funzioni: basta che inizino con il nome di chi parla.
     for chi, dove, testo in re.findall(r'TEXT\("(ELIA|BRUNO|SARA|VERA|UOMO|RADIO)( \(davanti\))?: ([^"]+)"\)', open(file, encoding="utf-8").read()):
-        battute.setdefault("voce_" + re.sub("[^a-z]", "", (chi + testo).lower())[:40], (chi, testo, luogo, "dentro" if chi == "ELIA" else "davanti" if dove else "ricordo" if chi in ("VERA", "UOMO") else "radio" if chi == "RADIO" else "fuori"))
+        battute.setdefault("voce_" + re.sub("[^a-z]", "", (chi + testo).lower())[:40], (chi, testo, luogo, "davanti" if dove else "dentro" if chi == "ELIA" else "ricordo" if chi in ("VERA", "UOMO") else "radio" if chi == "RADIO" else "fuori"))
 if fase == "elenco":
     json.dump([dict(nome=n, chi=c, testo=t) for n, (c, t, *_) in battute.items()], open(a, "w", encoding="utf-8"), ensure_ascii=False); print("VOCI", len(battute)); sys.exit()
 

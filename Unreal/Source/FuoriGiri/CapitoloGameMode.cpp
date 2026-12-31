@@ -4,6 +4,9 @@
 #include "InputCoreTypes.h"
 #include "Engine/SpotLight.h"
 #include "Components/SpotLightComponent.h"
+#include "Components/ExponentialHeightFogComponent.h"
+#include "Engine/ExponentialHeightFog.h"
+#include "Camera/PlayerCameraManager.h"
 #include "CilindroController.h"
 #include "CilindroHUD.h"
 #include "Components/InstancedStaticMeshComponent.h"
@@ -21,6 +24,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Misc/CommandLine.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Misc/Parse.h"
 #include "Schizzo.h"
 #include "Suoni.h"
@@ -31,6 +35,8 @@ namespace
 	constexpr float DurataVarco = 1.7f;
 	constexpr float DurataArrivo = 1.9f;
 	constexpr float DurataSchizzo = 3.f; // da quando lo schermo e nero
+	// I pezzi modellati stanno in Sala; alberi, auto e persone veri un piano sopra.
+	FString Percorso(const TCHAR* Nome) { return FString::Printf(TEXT("/Game/Motore/%s%s.%s"), FString(Nome).StartsWith(TEXT("ver")) ? TEXT("") : TEXT("Sala/"), Nome, Nome); }
 }
 
 ACapitoloGameMode::ACapitoloGameMode()
@@ -128,6 +134,136 @@ void ACapitoloGameMode::AggiornaTurno(float Delta)
 	if (const FCompito* C = Compiti.Find(Prossimo)) { Adesso(C->Cosa, C->Come); }
 }
 
+void ACapitoloGameMode::Aria(EAria Cosa, float Quanta) { Arie.Add({ Cosa, Quanta, 0.f }); }
+
+// Attorno a chi cammina, dove di solito non guarda nessuno: un filo di vapore dal pavimento, una goccia dal soffitto, una brace che sale.
+void ACapitoloGameMode::AggiornaAria(float Delta)
+{
+	const APlayerCameraManager* Vista = UGameplayStatics::GetPlayerCameraManager(this, 0);
+	if (!Vista || !Effetti || !Arie.Num()) { return; }
+	const FVector Occhio = Vista->GetCameraLocation(), Avanti = Vista->GetCameraRotation().Vector().GetSafeNormal2D();
+	const FVector Lato(-Avanti.Y, Avanti.X, 0.f);
+	FCollisionQueryParams Io(NAME_None, false, Elia());
+	for (FAria& A : Arie)
+	{
+		A.Pausa -= Delta;
+		if (A.Pausa > 0.f) { continue; }
+		const float Ogni = A.Cosa == EAria::Vapore ? 0.42f : A.Cosa == EAria::Braci ? 0.10f : 0.62f;
+		A.Pausa = Ogni * FMath::FRandRange(0.5f, 1.5f) / FMath::Max(0.05f, A.Quanta);
+		const FVector P = Occhio + Avanti * FMath::FRandRange(180.f, 1500.f) + Lato * FMath::FRandRange(-850.f, 850.f);
+		FHitResult Urto;
+		if (A.Cosa == EAria::Gocce)
+		{
+			// Cade solo dove sopra c'e davvero qualcosa a cui stare appesa.
+			if (GetWorld()->LineTraceSingleByChannel(Urto, P, P + FVector(0.f, 0.f, 1500.f), ECC_Visibility, Io)) { Effetti->Goccia(Urto.ImpactPoint - FVector(0.f, 0.f, 3.f)); }
+			else { Effetti->Goccia(P + FVector(0.f, 0.f, 620.f)); }
+			continue;
+		}
+		const bool bTerra = GetWorld()->LineTraceSingleByChannel(Urto, P, P - FVector(0.f, 0.f, 700.f), ECC_Visibility, Io);
+		if (A.Cosa == EAria::Vapore) { if (bTerra) { Effetti->Sbuffo(Urto.ImpactPoint + FVector(0.f, 0.f, 8.f), FVector(FMath::FRandRange(-16.f, 16.f), FMath::FRandRange(-16.f, 16.f), FMath::FRandRange(26.f, 60.f)), FMath::FRandRange(110.f, 230.f), 5.5f, 0.055f); } }
+		else { Effetti->Brace((bTerra ? Urto.ImpactPoint : P - FVector(0.f, 0.f, 200.f)) + FVector(0.f, 0.f, FMath::FRandRange(5.f, 260.f)), FVector(FMath::FRandRange(-30.f, 30.f), FMath::FRandRange(-30.f, 30.f), FMath::FRandRange(35.f, 120.f))); }
+	}
+}
+
+void ACapitoloGameMode::AggiornaSogno(float Delta)
+{
+	AEliaCharacter* Lui = Elia();
+	if (!Lui || (RestaSogno <= 0.f && Sogno_ <= 0.f)) { return; }
+	RestaSogno -= Delta;
+	const float Prima = Sogno_;
+	Sogno_ = FMath::FInterpConstantTo(Sogno_, RestaSogno > 0.f && !InUscita() ? 1.f : 0.f, Delta, RestaSogno > 0.f ? 0.8f : 0.6f);
+	const float Q = FMath::SmoothStep(0.f, 1.f, Sogno_), Ora = GetWorld()->GetTimeSeconds();
+	Lui->Sogna(Q * SognoMassimo);
+	const FVector Occhi = Lui->Occhi(), Avanti = Lui->GetControlRotation().Vector().GetSafeNormal2D(), Lato(-Avanti.Y, Avanti.X, 0.f);
+	if (!GocceSogno)
+	{
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Percorso(TEXT("notte_sospesa")), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (!Mesh) { return; }
+		AActor* Portatore = GetWorld()->SpawnActor<AActor>();
+		GocceSogno = NewObject<UInstancedStaticMeshComponent>(Portatore);
+		GocceSogno->SetStaticMesh(Mesh);
+		GocceSogno->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		GocceSogno->SetCastShadow(false);
+		Portatore->SetRootComponent(GocceSogno);
+		GocceSogno->RegisterComponent();
+		for (int32 k = 0; k < 130; ++k) { GocceSogno->AddInstance(FTransform(FQuat::Identity, FVector::ZeroVector, FVector::ZeroVector), true); PostiGocce.Add(FVector::ZeroVector); }
+		Candelina = Pezzo(TEXT("notte_candelina"), Occhi);
+		LuceCandelina = Chiarore(Occhi, FLinearColor(1.f, 0.62f, 0.26f), 0.f, 420.f);
+	}
+	if (Prima <= 0.f)
+	{
+		// Compaiono dove lui sta guardando, a mezz'aria, come se fossero sempre state li.
+		for (FVector& P : PostiGocce) { P = Occhi + Avanti * FMath::FRandRange(40.f, 900.f) + Lato * FMath::FRandRange(-420.f, 420.f) + FVector(0.f, 0.f, FMath::FRandRange(-120.f, 260.f)); }
+		if (Candelina) { Candelina->SetActorLocation(Occhi + Avanti * 165.f + Lato * 62.f - FVector(0.f, 0.f, 26.f)); }
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("vetro"), Occhi + Avanti * 200.f, 0.22f, 0.f, 0.45f); }
+	}
+	for (int32 k = 0; k < PostiGocce.Num(); ++k)
+	{
+		// Cadono di un dito al secondo, e chi ci cammina in mezzo le scosta.
+		FVector& P = PostiGocce[k];
+		P.Z -= (3.f + 40.f * FMath::Square(1.f - Q)) * Delta;
+		FVector Da = P - Occhi;
+		if (Da.SizeSquared() > 1100.f * 1100.f || (Da | Avanti) < -260.f) { P = Occhi + Avanti * FMath::FRandRange(420.f, 980.f) + Lato * FMath::FRandRange(-460.f, 460.f) + FVector(0.f, 0.f, FMath::FRandRange(-110.f, 280.f)); Da = P - Occhi; }
+		if (Da.SizeSquared() < 60.f * 60.f) { P += Da.GetSafeNormal() * 110.f * Delta; }
+		const float Grande = Q * (0.45f + 1.1f * FMath::Frac(k * 0.618f));
+		GocceSogno->UpdateInstanceTransform(k, FTransform(FRotator(6.f * FMath::Sin(Ora + k), 40.f * k, 0.f), P, FVector(Grande)), true, k == PostiGocce.Num() - 1, true);
+	}
+	if (Candelina)
+	{
+		const FVector Voluto = Occhi + Avanti * 165.f + Lato * 62.f + FVector(0.f, 0.f, -26.f + 3.f * FMath::Sin(1.1f * Ora));
+		Candelina->SetActorLocationAndRotation(FMath::VInterpTo(Candelina->GetActorLocation(), Voluto, Delta, 1.4f), FRotator(4.f * FMath::Sin(0.8f * Ora), 0.f, 5.f * FMath::Cos(0.7f * Ora)));
+		Candelina->SetActorScale3D(FVector(FMath::Max(0.001f, Q)));
+		Candelina->SetActorHiddenInGame(Q < 0.02f || bSenzaCandelina);
+		LuceCandelina->SetActorLocation(Candelina->GetActorLocation() + FVector(0.f, 0.f, 16.f));
+		LuceCandelina->PointLightComponent->SetIntensity((bSenzaCandelina ? 0.f : 1.7f) * Q * (0.86f + 0.14f * FMath::PerlinNoise1D(9.f * Ora)));
+	}
+}
+
+void ACapitoloGameMode::Nebbia(float Quanta)
+{
+	for (TActorIterator<AExponentialHeightFog> It(GetWorld()); It; ++It)
+	{
+		UExponentialHeightFogComponent* N = It->GetComponent();
+		N->SetFogDensity(N->FogDensity * Quanta);
+		N->SecondFogData.FogDensity *= Quanta;
+		N->MarkRenderStateDirty();
+	}
+}
+
+// L'officina vera, quarantacinque volte piu grande: il fondale di chi e alto un dito. Origine: il centro del ponte, a terra.
+void ACapitoloGameMode::Fondale(const FVector& Origine, float Yaw, float Alzata, bool bAuto)
+{
+	constexpr float Grande = 45.f;
+	const FRotator Gira(0.f, Yaw, 0.f);
+	auto Metti = [&](const TCHAR* Nome, const FVector& Dove)
+	{
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Motore/%s.%s"), Nome, Nome), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (!Mesh) { return; }
+		AStaticMeshActor* A = GetWorld()->SpawnActor<AStaticMeshActor>(Origine + Gira.RotateVector(Dove * Grande), Gira);
+		A->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
+		A->GetStaticMeshComponent()->SetStaticMesh(Mesh);
+		A->GetStaticMeshComponent()->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		A->GetStaticMeshComponent()->SetCastShadow(false);
+		A->SetActorScale3D(FVector(Grande));
+	};
+	Metti(TEXT("a1_statico"), FVector::ZeroVector);
+	Metti(TEXT("veri_arredi"), FVector::ZeroVector);
+	if (bAuto)
+	{
+		Metti(TEXT("auto_scura"), FVector(0.f, 0.f, 32.f + Alzata));
+		Metti(TEXT("auto_dentro"), FVector(0.f, 0.f, 32.f + Alzata));
+		Metti(TEXT("auto_cofano"), FVector(-73.f, 0.f, 127.f + Alzata));
+	}
+	// Le stesse luci della stanza vera: a questa distanza servono migliaia di volte piu forti.
+	struct FLume { FVector Da, A; FLinearColor Colore; float Forza; };
+	for (const FLume& L : { FLume{ FVector(-330.f, -120.f, 330.f), FVector(-150.f, 0.f, 80.f), FLinearColor(0.70f, 0.85f, 1.f), 90000.f }, FLume{ FVector(330.f, 150.f, 330.f), FVector(150.f, -50.f, 60.f), FLinearColor(0.55f, 0.74f, 1.f), 70000.f },
+		FLume{ FVector(-380.f, 300.f, 280.f), FVector(-360.f, 430.f, 90.f), FLinearColor(1.f, 0.66f, 0.36f), 60000.f }, FLume{ FVector(60.f, -330.f, 320.f), FVector(60.f, -470.f, 120.f), FLinearColor(0.55f, 0.72f, 1.f), 60000.f } })
+	{
+		ASpotLight* F = Faro(Origine + Gira.RotateVector(L.Da * Grande), Origine + Gira.RotateVector(L.A * Grande), L.Colore, L.Forza, 72.f, 34000.f, 0.f);
+		F->SpotLightComponent->SetCastShadows(false);
+	}
+}
+
 void ACapitoloGameMode::Sbarra(int32 Quale, const FVector& Centro, const FVector& Misure, const TCHAR* Perche, bool bSubito, bool bScintille)
 {
 	Getti.Add({ Quale, Centro, Misure, Perche, bSubito, bScintille, 0.f, 0.f });
@@ -209,6 +345,8 @@ void ACapitoloGameMode::Tick(float DeltaSeconds)
 	}
 
 	AggiornaAiuto(DeltaSeconds);
+	if (!InUscita()) { AggiornaAria(DeltaSeconds); }
+	AggiornaSogno(DeltaSeconds);
 	if (!InUscita())
 	{
 		// I primi istanti di una mappa sono a scatti: si resta al buio finche non e tutto pronto.
@@ -372,6 +510,10 @@ APointLight* ACapitoloGameMode::Chiarore(const FVector& Posizione, const FLinear
 	APointLight* L = Luce(Posizione, Colore, Intensita);
 	L->PointLightComponent->SetCastShadows(false);
 	L->PointLightComponent->SetAttenuationRadius(Raggio);
+	// Riempie e basta: sul metallo il suo riflesso sarebbe una macchia bianca.
+	L->PointLightComponent->SetSpecularScale(0.10f);
+	L->PointLightComponent->SetSourceRadius(36.f);
+	L->PointLightComponent->SetSoftSourceRadius(70.f);
 	return L;
 }
 
@@ -408,6 +550,9 @@ ASpotLight* ACapitoloGameMode::Faro(const FVector& Da, const FVector& A, const F
 	L->SetOuterConeAngle(Apertura);
 	L->SetLightColor(Colore);
 	L->SetVolumetricScatteringIntensity(Nebbia);
+	L->SetSpecularScale(0.65f);
+	L->SetSourceRadius(9.f);
+	L->SetSoftSourceRadius(22.f);
 	return Attore;
 }
 
@@ -445,7 +590,7 @@ bool ACapitoloGameMode::Schiera(const TCHAR* Nome, const FTransform& Dove)
 	TObjectPtr<UInstancedStaticMeshComponent>& Fila = Schiere.FindOrAdd(Nome);
 	if (!Fila)
 	{
-		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Motore/Sala/%s.%s"), Nome, Nome), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Percorso(Nome), nullptr, LOAD_NoWarn | LOAD_Quiet);
 		if (!Mesh) { return false; }
 		AActor* Portatore = GetWorld()->SpawnActor<AActor>();
 		Fila = NewObject<UInstancedStaticMeshComponent>(Portatore);
@@ -460,7 +605,7 @@ bool ACapitoloGameMode::Schiera(const TCHAR* Nome, const FTransform& Dove)
 
 AStaticMeshActor* ACapitoloGameMode::Pezzo(const TCHAR* Nome, const FVector& Dove, float Yaw)
 {
-	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *FString::Printf(TEXT("/Game/Motore/Sala/%s.%s"), Nome, Nome), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Percorso(Nome), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	if (!Mesh) { return nullptr; }
 	AStaticMeshActor* Attore = GetWorld()->SpawnActor<AStaticMeshActor>(Dove, FRotator(0.f, Yaw, 0.f));
 	Attore->GetStaticMeshComponent()->SetMobility(EComponentMobility::Movable);
@@ -476,7 +621,9 @@ APointLight* ACapitoloGameMode::Luce(const FVector& Posizione, const FLinearColo
 	Attore->PointLightComponent->SetLightColor(Colore);
 	Attore->PointLightComponent->SetIntensityUnits(ELightUnits::Candelas);
 	Attore->PointLightComponent->SetIntensity(Intensita);
-	Attore->PointLightComponent->SetSourceRadius(12.f);
+	Attore->PointLightComponent->SetSourceRadius(16.f);
+	Attore->PointLightComponent->SetSoftSourceRadius(34.f);
+	Attore->PointLightComponent->SetSpecularScale(0.45f);
 	Attore->PointLightComponent->SetVolumetricScatteringIntensity(0.3f);
 	Attore->PointLightComponent->SetAttenuationRadius(2500.f);
 	return Attore;
@@ -496,7 +643,7 @@ void ACapitoloGameMode::Di(const FString& Testo, float Durata)
 	if (USuoni* S = USuoni::Di(this))
 	{
 		const AEliaCharacter* Lui = Elia();
-		if (!Lui || Testo.StartsWith(TEXT("ELIA"))) { Voce = S->Parla(Sottotitolo); }
+		if (!Lui || (Testo.StartsWith(TEXT("ELIA")) && !Testo.StartsWith(TEXT("ELIA (davanti)")))) { Voce = S->Parla(Sottotitolo); } // l'Elia di allora, sul banco, parla da fuori
 		else
 		{
 			// Se il gigante si vede, la voce esce dalla sua bocca; se no da sopra, oltre il metallo.
@@ -506,12 +653,14 @@ void ACapitoloGameMode::Di(const FString& Testo, float Durata)
 		}
 	}
 	TempoTesto = Voce > 0.f ? Voce + 0.25f : Durata;
+	if (Testo.StartsWith(TEXT("VERA")) && SognaConVera()) { RestaSogno = TempoTesto + 1.6f; }
 }
 
 int32 ACapitoloGameMode::Punto(const FVector& Dove, const FVector& Uscita, float Durata, const FString& Invito, bool bGuasto)
 {
 	// La luce sta davanti al tubo, cosi non resta chiusa nel metallo.
 	Guasti.Add(bGuasto ? Luce(Dove + Uscita * 25.f + FVector(0.f, 0.f, 45.f), FLinearColor(1.f, 0.06f, 0.02f), 8.f) : nullptr);
+	if (Guasti.Last()) { Guasti.Last()->PointLightComponent->SetSpecularScale(0.12f); }
 	Uscite.Add(Uscita);
 	Durate.Add(Durata);
 	Inviti.Add(Invito);
@@ -625,4 +774,23 @@ void ACapitoloGameMode::SuoniRiparazioni(float Delta)
 		S->Suona(TEXT("scintille"), Punti[InRiparazione], 0.6f, 0.1f);
 		if (AEliaCharacter* Lui = Elia()) { Lui->Scossa(0.12f); }
 	}
+}
+
+void ACapitoloGameMode::Titoli(int32 Quale)
+{
+	Epilogo = Quale;
+	GConfig->GetInt(TEXT("FuoriGiri"), TEXT("Finali"), FinaliVisti, GGameUserSettingsIni);
+	FinaliVisti |= 1 << (Quale - 1);
+	GConfig->SetInt(TEXT("FuoriGiri"), TEXT("Finali"), FinaliVisti, GGameUserSettingsIni);
+	GConfig->Flush(false, GGameUserSettingsIni);
+	Sottotitolo.Empty();
+	Obiettivo.Empty();
+	bTitolo = true;
+}
+
+float ACapitoloGameMode::Attenzione() const
+{
+	float Quanto = 0.f;
+	for (TActorIterator<AGigante> G(GetWorld()); G; ++G) { Quanto = FMath::Max(Quanto, G->Attenzione()); }
+	return Quanto;
 }

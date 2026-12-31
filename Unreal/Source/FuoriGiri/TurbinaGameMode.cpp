@@ -31,7 +31,7 @@ namespace
 	constexpr float PostoSonda = 1400.f;   // sopra la piastra 3, dove il tubo ha il foro
 	const FVector Scarico(3700.f, 392.f, 107.f);
 
-	const FLinearColor Fuoco(1.f, 0.30f, 0.06f);
+	const FLinearColor Fuoco(1.f, 0.42f, 0.13f);
 	const FLinearColor Ambra(1.f, 0.62f, 0.30f);
 	const FLinearColor Gelo(0.50f, 0.74f, 1.f);
 }
@@ -137,8 +137,10 @@ void ATurbinaGameMode::Costruisci()
 	Compito(Dado, TEXT("Sblocca il dado gelato"), TEXT("È in fondo al tubo di ghiaccio, sulla parete di destra.|I ghiaccioli tremano prima di cadere: spostati, poi raggiungi il dado e tieni premuto E."));
 	Compito(Morchia, TEXT("Torna al centro e libera lo scarico"), TEXT("Lo scarico è sotto l'albero, tra le due girandole di pale: una crosta nera sulla parete.|Bruno dà gas a tratti: ripassa tra le pale quando rallentano, poi strappa la crosta."));
 	Sbarra(Fascetta, FVector(2775.f, 0.f, 330.f), FVector(50.f, 740.f, 660.f), TEXT("la fascetta sfiata: prima stringila"));
-	Pezzo(TEXT("sala_guasto"), Punti[Fascetta], -90.f);
-	Pezzo(TEXT("sala_guasto"), Punti[Dado], 90.f);
+	Pezzo(TEXT("guasto_fascetta"), Punti[Fascetta], -90.f);
+	Pezzo(TEXT("guasto_gelato"), Punti[Dado], 90.f);
+	Aria(EAria::Braci, 1.2f);
+	Aria(EAria::Vapore, 0.6f);
 
 	// Luce: rossa dal basso nel collettore (la accendono le piastre), ambra al centro, azzurra dalla presa d'aria.
 	Luce(FVector(500.f, 0.f, 800.f), Ambra, 9.f);
@@ -242,7 +244,7 @@ void ATurbinaGameMode::AggiornaPiastre(float Delta)
 		const bool bFerma = i < 2;
 		const float C = bRicordo ? 0.f : bFerma ? 0.12f : Calore(TempoPiastre, i);
 		Scalda(Piastre[i], C);
-		Bagliori[i]->PointLightComponent->SetIntensity(26.f * C * C);
+		Bagliori[i]->PointLightComponent->SetIntensity(6.f * C * C);
 		if (bFerma || bRicordo) { continue; }
 		const FVector Centro(200.f + 400.f * i, 0.f, 0.f);
 		const float T = Istante(TempoPiastre, i);

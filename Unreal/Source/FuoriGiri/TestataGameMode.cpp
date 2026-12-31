@@ -126,7 +126,10 @@ void ATestataGameMode::Costruisci()
 	Compito(Filtrino, TEXT("Strappa il fango dal foro dell'olio"), TEXT("È in fondo alla navata, sulla parete di destra.|Sull'ultimo cavalletto, a destra: tieni premuto E finché il fango si stacca."));
 	Sbarra(Cappello, FVector(2830.f, 0.f, 330.f), FVector(60.f, 1360.f, 660.f), TEXT("il cappello sfiata: prima stringilo"));
 	Sbarra(Registro, FVector(4780.f, 0.f, 330.f), FVector(60.f, 1360.f, 660.f), TEXT("prima la punteria, sulla mensola"));
-	for (int32 i = 0; i < 2; ++i) { Pezzo(TEXT("sala_guasto"), Punti[i], -90.f); }
+	Pezzo(TEXT("guasto_cappello"), Punti[Cappello], -90.f);
+	Pezzo(TEXT("guasto_registro"), Punti[Registro], -90.f);
+	Aria(EAria::Vapore, 0.8f);
+	Aria(EAria::Gocce, 0.8f);
 	Fango = Pezzo(TEXT("testata_fango"), Punti[Filtrino] + FVector(0.f, 14.f, 0.f), 90.f);
 	Pezzo(TEXT("testata_filtrino"), Punti[Filtrino] + FVector(0.f, 34.f, 0.f), 90.f);
 

@@ -25,12 +25,15 @@ public:
 
 protected:
 	virtual void Riparato(int32 Quale) override;
+	virtual bool SognaConVera() const override { return false; }
 	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 1 ? EGesto::Stringe : EGesto::Tocca; }
 
 private:
 	void Costruisci();
 	AStaticMeshActor* Auto(const TCHAR* Nome, const FVector& Dove, float Yaw);
 	void AggiornaPioggia(float Delta);
+	// La luna-bullone che gira di un quarto, le sette candeline, i fulmini appesi, la canzone che rallenta con lui.
+	void AggiornaVisioni(float Delta);
 	void AggiornaTraffico(float Delta);
 	void AggiornaVuoto(float Delta);
 	void AggiornaVera(float Delta);
@@ -48,6 +51,19 @@ private:
 	UPROPERTY() TObjectPtr<APointLight> Squilla;
 	UPROPERTY() TObjectPtr<AGigante> Bruno;
 	UPROPERTY() TObjectPtr<UAudioComponent> Pioggia;
+
+	UPROPERTY() TObjectPtr<AStaticMeshActor> LunaBullone;
+	UPROPERTY() TObjectPtr<ASpotLight> LuceLuna;
+	UPROPERTY() TArray<TObjectPtr<AStaticMeshActor>> Cere;
+	UPROPERTY() TArray<TObjectPtr<AStaticMeshActor>> Fiamme;
+	UPROPERTY() TArray<TObjectPtr<APointLight>> LuciCere;
+	UPROPERTY() TArray<TObjectPtr<AStaticMeshActor>> Saette;
+	UPROPERTY() TArray<TObjectPtr<AStaticMeshActor>> Relitti;
+	UPROPERTY() TObjectPtr<UAudioComponent> Canzone;
+	TArray<float> Accese;
+	TArray<FVector> CasaRelitti;
+	float GiroLuna = 0.f, VoltaLuna = 0.f;
+	int32 QuartiLuna = 0;
 
 	TArray<float> Corsie;
 	TArray<float> Avanti;

@@ -10,7 +10,7 @@ scena = bpy.context.scene
 COLORI = {"metallo": (.55, .57, .6), "ottone": (.75, .5, .2), "scuro": (.12, .12, .14), "rame": (.7, .32, .16), "bianco": (.9, .88, .82), "luce": (1, .9, .7),
           "gomma": (.05, .05, .055), "carta": (.8, .62, .36), "alluminio": (.62, .64, .67), "plastica": (.03, .03, .035), "azzurro": (.05, .22, .5), "ghisa": (.2, .2, .21), "tela": (.45, .42, .36), "rosso": (.5, .05, .03),
           "acciaio": (.6, .61, .63), "nylon": (.04, .04, .045), "acqua": (.05, .07, .08), "pietra": (.3, .26, .22), "foglia": (.35, .17, .05), "olio": (.55, .28, .04), "ghiaccio": (.6, .8, .95), "brina": (.85, .9, .95),
-          "legno": (.42, .27, .15), "pelle": (.05, .05, .055), "foglio": (.93, .92, .88), "verniciato": (.07, .08, .09), "giallo": (.80, .50, .02), "blu": (.02, .07, .28)}
+          "legno": (.42, .27, .15), "pelle": (.05, .05, .055), "foglio": (.93, .92, .88), "verniciato": (.07, .08, .09), "giallo": (.80, .50, .02), "blu": (.02, .07, .28), "pelle_grande": (.06, .06, .065), "condensa": (.35, .42, .48), "rosso_plastica": (.48, .03, .02)}
 
 def mat(nome):
     m = bpy.data.materials.get(nome) or bpy.data.materials.new(nome)
@@ -85,7 +85,12 @@ class Pezzo:
         usura(me)
         o = bpy.data.objects.new(s.nome, me); scena.collection.objects.link(o)
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
+        morbide = [k for f in me.polygons if f.use_smooth for k in f.edge_keys]  # i grumi: mai a facce piatte
         bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
+        if morbide:
+            morbide = set(morbide)
+            for e in me.edges:
+                if e.key in morbide: e.use_edge_sharp = False
         bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
         bpy.ops.uv.cube_project(cube_size=cubo, correct_aspect=False, scale_to_bounds=False); bpy.ops.object.mode_set(mode='OBJECT')
         for f in me.polygons:  # le immagini riempiono il loro rettangolo
@@ -102,12 +107,13 @@ class Pezzo:
         print("SALA", s.nome, "facce", len(me.polygons), "misure", [round(x, 2) for x in o.dimensions])
         return o
 
-def grumo(p, m, dove, r, scala=(1, 1, 1), seme=0., ruvido=.34, liscio=3):
+def grumo(p, m, dove, r, scala=(1, 1, 1), seme=0., ruvido=.34, liscio=4):
     """Un grumo di sporco o di pietra: una palla deformata da un rumore a piu scale, mai a facce piatte."""
     from mathutils import noise
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=liscio, radius=1); o = Vector((seme * 3.17, seme * 1.71, seme * .93))
     for v in bm.verts:
-        d = v.co.normalized(); v.co = d * (1 + ruvido * noise.fractal(d * 1.25 + o, 1.0, 2.0, 4) + ruvido * .24 * noise.noise(d * 5.2 + o))
+        d = v.co.normalized(); v.co = d * (1 + ruvido * noise.fractal(d * 1.25 + o, 1.0, 2.0, 4) + ruvido * .24 * noise.noise(d * 5.2 + o) + ruvido * .08 * noise.noise(d * 13 + o))
+    for f in bm.faces: f.smooth = True  # salva() non ci mette spigoli vivi
     p.unisci(bm, m, dove @ Matrix.Diagonal((r * scala[0], r * scala[1], r * scala[2], 1)))
 
 T = Matrix.Translation

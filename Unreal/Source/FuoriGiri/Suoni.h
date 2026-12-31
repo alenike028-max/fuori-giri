@@ -31,6 +31,8 @@ public:
 	// Una battuta: il file si trova dal testo. Chi parla interrompe se stesso, non gli altri. Rende la durata, zero se la voce manca.
 	// Verso: da che parte arriva la voce rispetto a chi ascolta; senza, e nella testa di Elia.
 	float Parla(const FString& Battuta, const FVector* Verso = nullptr);
+	// Quanto e forte in questo istante la voce di chi parla ("bruno", "sara"): zero se tace. Muove le bocche.
+	float Volume(const TCHAR* Chi) const;
 
 	int32 Quanti() const { return Tutti.Num(); }
 

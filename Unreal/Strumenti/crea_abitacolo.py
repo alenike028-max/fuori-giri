@@ -20,7 +20,7 @@ def tubo(p, punti, r, m, lati=16):
 
 # Il piano morbido, con la cucitura e la polvere; scende verso i sedili.
 for n in (0, 1):
-    p = Pezzo(f"abit_piano_{n}"); lungo_x(p, [(9.0, -.3), (8.6, 0), (-6.4, 0), (-7.4, -.25), (-8.1, -.9), (-8.4, -2.2), (-8.2, -9.0), (-7.0, -9.0), (-7.0, -1.2), (9.0, -1.2)], "pelle", -4.0, 4.0)
+    p = Pezzo(f"abit_piano_{n}"); lungo_x(p, [(9.0, -.3), (8.6, 0), (-6.4, 0), (-7.4, -.25), (-8.1, -.9), (-8.4, -2.2), (-8.2, -9.0), (-7.0, -9.0), (-7.0, -1.2), (9.0, -1.2)], "pelle_grande", -4.0, 4.0)
     for k in range(20): p.blocco((.26, .05, .05), "tela", T((-3.8 + .4 * k, -6.0, .015)) @ giro(12), .02)
     p.blocco((8.0, .05, .03), "nylon", T((0, -6.12, .0)), .01)
     for k in range(60): r = caso.uniform(.01, .035); p.blocco((r * 2, r, r), "bianco", T((caso.uniform(-3.9, 3.9), caso.uniform(-5.5, 8), .005)) @ giro(caso.uniform(0, 180)), .004)
@@ -29,8 +29,9 @@ for n in (0, 1):
 p = Pezzo("abit_sbrina"); p.blocco((8.0, 1.5, .1), "plastica", T((0, 0, .03)), .03); [p.blocco((.12, 1.2, .16), "nylon", T((-3.8 + .4 * k, 0, .07)) @ giro(18, 'Y'), .03) for k in range(20)]; fatto(p)
 # Il parabrezza: vetro inclinato con il velo di condensa e le gocce che colano. Si vede dal lato dei sedili.
 p = Pezzo("abit_vetro"); inc = giro(-58, 'X')
-p.blocco((8.0, .12, 24), "ghiaccio", inc @ T((0, 0, 12)), .02)
-for k in range(90): r = caso.uniform(.03, .10); p.tornito([(0, -.02), (r, -.02), (r * .8, .025), (0, .04)], "acqua", 10, inc @ T((caso.uniform(-3.9, 3.9), -.06, caso.uniform(.5, 14))) @ giro(90, 'X') @ Matrix.Diagonal((1, 1.5, 1, 1)))
+p.blocco((8.0, .12, 24), "condensa", inc @ T((0, 0, 12)), .02)
+for k in range(230):  # gocce vere: quasi tutte minuscole, le piu pesanti allungate
+    r = .012 + .055 * caso.random() ** 3; p.tornito([(0, -.02), (r, -.02), (r * .92, r * .35), (r * .6, r * .62), (0, r * .74)], "acqua", 12, inc @ T((caso.uniform(-3.9, 3.9), -.06, caso.uniform(.3, 13))) @ giro(90, 'X') @ Matrix.Diagonal((1, 1 + 14 * r, 1, 1)))
 fatto(p)
 # Le lettere scritte col dito: il vetro pulito, piu scuro. Alte quasi tre metri.
 def lettera(nome, tratti):
@@ -46,8 +47,8 @@ lettera("abit_l_o", (((0, 2.8), (-.75, 2.0)), ((-.75, 2.0), (-.7, .6)), ((-.7, .
 lettera("abit_l_n", (((-.7, 0), (-.7, 2.8)), ((-.7, 2.8), (.7, .05)), ((.7, .05), (.7, 2.8))))
 lettera("abit_l_e", (((-.6, 0), (-.6, 2.8)), ((-.6, 2.8), (.65, 2.75)), ((-.6, 1.45), (.4, 1.45)), ((-.6, 0), (.7, .05))))
 # La palpebra degli strumenti con i quadranti accesi, girati verso chi guida.
-p = Pezzo("abit_strumenti"); lungo_x(p, [(3.0, 0), (2.4, 2.4), (.2, 3.4), (-3.0, 3.6), (-3.2, 3.4), (.2, 3.1), (1.0, 2.6), (1.4, 0)], "pelle", -7.5, 7.5)
-for s in (-1, 1): p.blocco((.5, 5.2, 3.2), "pelle", T((s * 7.4, 0, 1.5)), .3)
+p = Pezzo("abit_strumenti"); lungo_x(p, [(3.0, 0), (2.4, 2.4), (.2, 3.4), (-3.0, 3.6), (-3.2, 3.4), (.2, 3.1), (1.0, 2.6), (1.4, 0)], "pelle_grande", -7.5, 7.5)
+for s in (-1, 1): p.blocco((.5, 5.2, 3.2), "pelle_grande", T((s * 7.4, 0, 1.5)), .3)
 for x, r in ((-3.4, 2.0), (3.4, 2.0), (0, 1.1)):
     g = T((x, .9, 1.35)) @ giro(78, 'X'); p.tornito([(r, 0), (r, .22), (r + .14, .22), (r + .14, 0)], "alluminio", 64, g, chiuso=True); p.tornito([(0, .02), (r, .02)], "nylon", 64, g)
     for k in range(25): p.blocco((.05 if k % 4 else .10, .34 if k % 4 else .5, .04), "luce", g @ giro(-120 + 10 * k) @ T((0, r - .32, .05)), .01)
@@ -68,10 +69,13 @@ p = Pezzo("abit_radio"); p.blocco((9.0, 2.4, 2.6), "plastica", T((0, 0, 1.3)), .
 for k in range(28): h = .15 + .55 * abs(math.sin(k * 1.7)); p.blocco((.09, .03, h), "luce", T((-1.1 + .15 * k, -1.25, 1.35 + h / 2)), .01)
 for k in range(6): p.blocco((.62, .16, .34), "scuro", T((-.95 + .75 * k, -1.24, .62)), .05); p.blocco((.3, .03, .04), "luce", T((-.95 + .75 * k, -1.33, .62)), .008)
 p.tornito([(1.25, 0), (1.25, .08), (1.42, .08), (1.45, 0)], "alluminio", 64, T((-3.1, -1.2, 1.3)) @ giro(90, 'X')); fatto(p)
-p = Pezzo("abit_manopola"); p.tornito([(0, .75), (.95, .72), (1.02, .60), (1.05, 0)], "scuro", 64); [p.blocco((.07, .08, .52), "scuro", giro(7.5 * k) @ T((1.05, 0, .32)), .02) for k in range(48)]; p.blocco((.09, .5, .03), "luce", T((0, .6, .755)), .008); p.tornito([(.72, .70), (.72, .76), (.78, .76), (.80, .70)], "alluminio", 64); fatto(p, 1)
+p = Pezzo("abit_manopola"); prof = [(0, .70)]  # tornita, con i cerchi dell'utensile, il segno e il tasto in mezzo
+for q in range(11): r = .30 + .055 * q; prof += [(r, .70), (r + .012, .712), (r + .043, .712)]
+p.tornito(prof + [(.93, .75), (.99, .72), (1.02, .64), (1.03, 0)], "acciaio", 72); [p.blocco((.075, .07, .50), "scuro", giro(6 * k) @ T((1.04, 0, .32)), .024) for k in range(60)]
+p.tornito([(0, .78), (.20, .77), (.25, .73), (.26, .68)], "scuro", 48); p.tornito([(.085, .782), (.105, .79), (.125, .782)], "luce", 40); p.blocco((.030, .11, .02), "luce", T((0, .11, .782)), .006); p.blocco((.10, .42, .03), "luce", T((0, .70, .745)), .012); p.blocco((.15, .48, .02), "scuro", T((0, .70, .735)), .01); fatto(p, 1)
 # Il triangolo delle quattro frecce.
 p = Pezzo("abit_frecce"); p.blocco((2.2, 2.2, .4), "scuro", T((0, 0, .05)), .15)
-for a in (0, 120, 240): p.blocco((1.25, .14, .06), "rosso", giro(a) @ T((0, -.36, .27)), .02); p.blocco((.62, .08, .06), "rosso", giro(a) @ T((0, -.18, .27)), .015)
+for a in (0, 120, 240): p.blocco((1.25, .14, .06), "rosso_plastica", giro(a) @ T((0, -.36, .27)), .02); p.blocco((.62, .08, .06), "rosso_plastica", giro(a) @ T((0, -.18, .27)), .015)
 fatto(p, 1)
 # Cose lasciate sul cruscotto: ripari.
 p = Pezzo("abit_occhiali")

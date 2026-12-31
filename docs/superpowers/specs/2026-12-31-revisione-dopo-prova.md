@@ -13,9 +13,12 @@ Spuntare le voci fatte, con commit e push frequenti sul ramo di lavoro.
 - [x] **Suggerimenti nel menu.** (Fatto il 31/12: pagina "Suggerimenti" nella pausa, da uno a tre per ogni compito, in tutti i capitoli.) Una sezione da aprire quando si vuole, con che cosa fare in quel momento. Ogni tanto se ne puo avere uno nuovo. Base gia pronta: `AggiornaAiuto` in `CapitoloGameMode.cpp`, da completare per tutti i capitoli.
 - [x] **Menu piu esagerato (31/12 mattina).** (Fatto: ripresa viva dell'officina, contagiri, bullone che fa un quarto di giro, temporale, tre colpi.) Quello di adesso gli piace molto: tenerne l'identita, ma renderlo molto piu spettacolare e particolare.
 - [ ] Controllo generale di tutti gli elementi; ambiente grafico bello e curato.
+- [ ] **Grafica, ambiente ed effetti (31/12, 13:34, parole sue):** "vorrei migliorare certi punti come la grafica, l'ambiente circostante e tutto... piu dettagliato, con piu realismo e con piu effetti visivi e ambientali. Con anche le texture migliorate." Ha la precedenza. Da togliere: riflessi bianchi che bruciano (anche sulle mani), macchie sfocate da vicino (serve grana fine), fondali vuoti a tinta unita, forme sfaccettate in primo piano, lo stesso pezzo di rame da riparare ovunque, aria ferma. Riferimento: l'Aspirazione. Prima quello che vale per tutti (materiali, luci, aria), poi un capitolo per volta. Nessun download nuovo.
+- [ ] **Giganti piu umani e occhio in alto (31/12, 13:58, parole sue):** "rendere umano il movimento delle persone quando sono enormi... movimenti piu tranquilli, piuttosto che uno che si abbassa diretto e allunga la mano. Come anche sulla scrivania. Metti in alto un occhio per far vedere quando mi sta osservando e quando cerca di prendermi... si avvicina con l'occhio per vedere che cosa e." Scritto dall'altra sessione (`consegna3`: `LogicaMovenze.h`, `OcchioInAlto.inl`, `Gigante`, `Attenzione()`), unito alle 14:11; da compilare e guardare in gioco.
+- [ ] **Voci piu umane e bocche che si muovono (31/12):** le prepara l'altra sessione in `D:/AQuarterTurn_voci/consegna`; qui si uniscono, si importano e si provano. La musica della radio e gia unita (Kevin MacLeod, CC BY 4.0, scaricata con il suo si).
 
 ## Capitolo per capitolo
-- [ ] **Officina:** (31/12: bracci, carrelli e fondo dell'auto da `crea_ponte.py` salgono con lei; parete dei ricordi da `crea_foto.py`, `crea_ricordi.ps1`, `crea_ricordi.py`; da provare in gioco e generare le tre battute nuove.) l'auto e in alto ma i bracci del ponte restano in basso: devono salire con lei e toccarla. Piu dettagli che raccontino la storia a chi arriva senza saperla: oggetti in giro, foto di quella macchina, lui che ha vinto qualcosa con quella macchina.
+- [x] **Officina:** (provata nelle foto del 31/12, 14:04, mancano solo le voci nuove. 31/12: bracci, carrelli e fondo dell'auto da `crea_ponte.py` salgono con lei; parete dei ricordi da `crea_foto.py`, `crea_ricordi.ps1`, `crea_ricordi.py`; da provare in gioco e generare le tre battute nuove.) l'auto e in alto ma i bracci del ponte restano in basso: devono salire con lei e toccarla. Piu dettagli che raccontino la storia a chi arriva senza saperla: oggetti in giro, foto di quella macchina, lui che ha vinto qualcosa con quella macchina.
 - [ ] **Aspirazione (reazione):** piace. Vale la regola di una cosa per volta.
 - [ ] **Cilindro (pistone):** va bene; correggere entrata e uscita.
 - [ ] **Scarico (Turbina):** piace; migliorare estetica e grafica.
@@ -32,7 +35,7 @@ Spuntare le voci fatte, con commit e push frequenti sul ramo di lavoro.
 
 ## Avanti
 - [ ] Piu capitoli, con altri componenti dell'auto, e molti piu dettagli dell'auto.
-- [ ] Distribuzione (`Unreal/Strumenti/da_fare/distribuzione`), Il bullone e i tre finali.
+- [ ] Distribuzione, Il bullone e i tre finali. (31/12, 14:32: scritti e compilati. `DistribuzioneGameMode`; `BulloneGameMode`: scappare dallo scarico, stringere e andarsene zitto, stringere e togliere la propria riga gialla; `FinaleGameMode` per i finali a e c sulla statale, `AggiornaFinale` in `OfficinaGameMode` per il b. Pezzi `crea_distribuzione.py`, `crea_bullone.py`. Da provare in gioco; voci nuove da generare.)
 
 ## Ordine di lavoro
 1. Una cosa per volta, varchi liberi, gesti di Elia (toccano ogni capitolo).
@@ -48,3 +51,9 @@ L'installer con menu nuovo e porta (commit e450ccd) non e stato completato: il P
 - **Voci nuove da generare** (poi `crea_voci.py`, `genera_voci.py`, `crea_voci.py`): le tre dell'officina davanti a fotografia, ritaglio, calendario; quelle del Banco e del Parabrezza rifatti.
 - **Banco, progetto nuovo:** banco lungo 96 metri e profondo 45 (oggi 60 x 18). Niente ombra ne righello. L'Elia di allora cammina lungo il banco, nota, si china a guardare, alza un martello e lo sbatte: tutto rimbalza, anche Elia, che vola via e atterra. Chi sta fermo o al riparo non viene visto. Tre compiti: spingere la dinamometrica fuori dalla custodia, strappare il filo della lampada, sollevare la cornetta. Oggetti che si alzano e galleggiano quando parla Vera, come nel sogno. Tra gli oggetti la fotografia della vittoria.
 - **Storia aggiunta:** la macchina sul ponte e quella con cui Elia vinse la Salita del Passo; la vendette con il suo segno giallo. Il calendario e fermo al 24 ottobre di tre anni fa, "macchina scura: consegna".
+
+### Stato alle 14:32 del 31/12 (da aggiornare)
+**Provato:** tutti i capitoli vanno dall'arrivo all'uscita (`visita.ps1`); a9 non finisce nella visita solo perche li il tempo scorre se ci si muove.
+**Compilato, in prova adesso (`catena_sera.ps1`):** giganti piu umani e occhio in alto (`consegna3`); Distribuzione, Bullone, tre finali; torcia che si adatta alla distanza (era lei a fare le macchie bianche); sporco senza nuvole; grumi lisci; olio ambrato (`M_sala_liquido`); parabrezza appannato con le luci sfocate dietro (`M_sala_condensa`); riflessi d'acqua sui fari del Raffreddamento (`MI_caustica`); visi illuminati nel Parabrezza; ombre vicine piu definite.
+**Prossimi passi:** 1) foto di c1 a5 a4 c4 f2 d4 a7 a8 e correzioni; finali con `gioca.ps1 fa "a9_autostrada?finale=a?game=/Script/FuoriGiri.FinaleGameMode"`, `fc` uguale con c, `fb "a1_officina?finale=b"`. 2) Voci: dire all'altra sessione le battute nuove di a7, a8 e finali; poi importare quelle pronte. 3) Volumi dei suoni prima muti. 4) Installer nuovo: copiare l'attuale come `_precedente`, `catena11.ps1 subito`, leggere l'autoprova. 5) Capitoli in piu.
+**Pesi:** 16 GB di memoria: mai due Unreal insieme; con le voci in generazione l'avvio passa da 1 a 5-10 minuti.

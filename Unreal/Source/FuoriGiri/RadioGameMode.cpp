@@ -24,11 +24,9 @@ namespace
 	constexpr float Bassa = -270.f;      // dove sta una colonna scesa: sotto c'e solo fruscio
 	constexpr float VelocitaOnda = 540.f;
 	constexpr float OgniGiro = 15.f;     // ogni quanto Bruno cambia stazione
-	const float Durate[] = { 0.62f, 0.50f, 0.74f }; // secondi per battuta, una stazione per volta
+	const float Durate[] = { 0.61209f, 0.50f, 0.72286f }; // secondi per battuta: misurati sui brani veri (Strumenti/crea_musica.py)
 	const FLinearColor Tinte[] = { FLinearColor(1.f, 0.60f, 0.22f), FLinearColor(0.35f, 0.75f, 1.f), FLinearColor(0.55f, 1.f, 0.45f) };
 	const FLinearColor Calda(1.f, 0.72f, 0.42f);
-	// La canzone di Vera, una nota per battuta; zero e silenzio.
-	const int32 Canzone[] = { 3, 0, 4, 5, 4, 0, 3, 2, 1, 0, 2, 3, 2, 0, 1, 0 };
 	const FVector Altoparlante(2800.f, 0.f, 2.f);
 	const FVector Pomello(Fine + 10.f, 0.f, 1330.f);
 	const FVector Uscita(Fine - 34.f, -430.f, Piano + 107.f); // di fianco alla manopola, che al centro la coprirebbe
@@ -50,6 +48,7 @@ void ARadioGameMode::StartPlay()
 		S->Ciclo(TEXT("ciclo_fondo"), 0.2f);
 		Fruscio = S->Ciclo(TEXT("ciclo_vapore"), 0.f);
 	}
+	Sintonizza();
 	Adesso(TEXT("Attraversa a tempo"), TEXT("Le colonne scendono a tempo di musica.|Quella che trema sta per scendere: passa sulle vicine. Quando Bruno cambia stazione cambia anche il ritmo."));
 	Consiglia(TEXT("Ascolta il ritmo: la colonna che trema sta per scendere"), 10.f);
 	Recita({ { 2.f, TEXT("ELIA: La radio. È qui dentro che cercava quella canzone.") }, { 1.2f, TEXT("BRUNO: Non prende niente, 'sta radio.") } });
@@ -115,7 +114,8 @@ void ARadioGameMode::Costruisci()
 	}
 
 	const FVector G0(2640.f, 640.f, 120.f), G1(3850.f, -620.f, Piano + 124.f), G2(4650.f, 610.f, Piano + 122.f);
-	Pezzo(TEXT("sala_guasto"), G0, 90.f);
+	Pezzo(TEXT("guasto_cestello"), G0, 90.f);
+	Aria(EAria::Vapore, 0.4f);
 	Punto(G0, -FVector::RightVector, 3.f, TEXT("stringi il cestello"), true);
 	if (AStaticMeshActor* F = Pezzo(TEXT("imp_fusibile_a"), G1 - FVector(0.f, 436.f, 0.f))) { F->SetActorRotation(FRotationMatrix::MakeFromZX(FVector::RightVector, FVector::ForwardVector).Rotator()); }
 	Punto(G1, FVector::RightVector, 2.6f, TEXT("spingi il condensatore in sede"), true);
@@ -129,30 +129,42 @@ void ARadioGameMode::Costruisci()
 	Sbarra(1, FVector(4270.f, 0.f, Piano + 300.f), FVector(50.f, 1360.f, 600.f), TEXT("il condensatore scarica: prima rimettilo in sede"), false, true);
 }
 
-// Il tempo. Tutto il resto lo segue: qui si suonano basso, tic e canzone.
+// La stazione parte dal punto giusto della battuta: cosi musica e colonne vanno insieme senza salti.
+void ARadioGameMode::Sintonizza()
+{
+	const USuoni* S = USuoni::Di(this);
+	if (Musica) { Musica->FadeOut(0.25f, 0.f); Musica = nullptr; }
+	if (!S) { return; }
+	if (TempoFine >= 0.f) { Musica = S->Ciclo(TEXT("canzone_vera"), 0.75f); return; } // intera, tutta attorno
+	Musica = S->Ciclo(*FString::Printf(TEXT("ciclo_radio_%d"), Stazione), 0.f, &Altoparlante);
+	if (Musica) { Musica->Play((FMath::Fmod(Battute, 4.f) + 4.f * FMath::RandRange(0, 7)) * Durate[Stazione]); }
+}
+
+// Il tempo. Tutto il resto lo segue: le colonne, il basso e le luci battono sulla musica.
 void ARadioGameMode::AggiornaRitmo(float Delta)
 {
 	const USuoni* S = USuoni::Di(this);
-	AEliaCharacter* Lui = Elia();
+	const FVector Qui = Elia()->GetActorLocation();
 	Prima = Battute;
 	const bool bFine = TempoFine >= 0.f;
-	Battute += Delta / (bFine ? 0.68f : Durate[Stazione]);
+	Battute += Delta / Durate[bFine ? 0 : Stazione];
 	const int32 B = FMath::FloorToInt32(Battute);
-	if (B != FMath::FloorToInt32(Prima) && S)
+	if (B != FMath::FloorToInt32(Prima) && S && !bFine)
 	{
-		const FVector Qui = Lui->GetActorLocation();
-		if (!bFine)
-		{
-			S->Suona(TEXT("tic"), Qui + FVector(300.f, 0.f, 100.f), 0.5f, 0.03f, B % 2 ? 1.f : 0.8f);
-			if (B % 4 == 0) { S->Suona(TEXT("basso"), Altoparlante, 1.f, 0.02f, Stazione == 1 ? 1.15f : 1.f); }
-		}
-		// Prima si sente a pezzi, coperta dal fruscio; alla fine tutta.
-		const int32 N = Canzone[B % UE_ARRAY_COUNT(Canzone)];
-		if (N > 0 && Gira <= 0.f && (bFine || (B / 4 + Stazione) % 3 != 1)) { S->Suona(*FString::Printf(TEXT("nota_%d"), N), bFine ? Qui + FVector(200.f, 0.f, 120.f) : Pomello, bFine ? 0.8f : 0.25f + 0.12f * Riparati, 0.f, Stazione == 1 && !bFine ? 1.12f : 1.f); }
+		// Un ticchettio leggero sotto la musica: chi ha perso il tempo lo ritrova.
+		S->Suona(TEXT("tic"), Qui + FVector(300.f, 0.f, 100.f), 0.16f, 0.03f, B % 2 ? 1.f : 0.8f);
+		if (B % 4 == 0) { S->Suona(TEXT("basso"), Altoparlante, 0.8f, 0.02f, Stazione == 1 ? 1.15f : 1.f); }
+	}
+	if (Musica && !bFine)
+	{
+		// Viene sempre dall'altoparlante, ma si sente ovunque: il punto non si allontana piu di nove metri. A ogni guasto riparato e piu pulita.
+		const FVector Verso = Altoparlante + FVector(0.f, 0.f, 80.f) - Qui;
+		Musica->SetWorldLocation(Qui + Verso.GetClampedToMaxSize(900.f));
+		Musica->SetVolumeMultiplier((0.44f + 0.12f * Riparati) * FMath::Square(1.f - Gira));
 	}
 	const float Colpo = FMath::Exp(-5.f * FMath::Frac(Battute)) * (B % 4 == 0 ? 1.f : 0.45f);
 	for (APointLight* L : Pulsano) { L->PointLightComponent->SetIntensity(bFine ? 26.f : 18.f + 18.f * Colpo); L->PointLightComponent->SetLightColor(bFine ? Calda : Tinte[Stazione]); }
-	if (Fruscio) { Fruscio->SetVolumeMultiplier(bFine ? 0.f : 0.10f + 0.5f * Gira); }
+	if (Fruscio) { Fruscio->SetVolumeMultiplier(bFine ? 0.f : 0.12f - 0.03f * Riparati + 0.5f * Gira); }
 }
 
 void ARadioGameMode::AggiornaColonne(float Delta)
@@ -242,7 +254,7 @@ void ARadioGameMode::AggiornaBruno(float Delta)
 {
 	AEliaCharacter* Lui = Elia();
 	const USuoni* S = USuoni::Di(this);
-	if (!Bruno) { Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f); if (!Bruno) { return; } }
+	if (!Bruno) { Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f); if (!Bruno) { return; } Bruno->bOccupato = true; }
 	const float Era = TempoGiro;
 	TempoGiro += Delta;
 	const bool bFine = TempoFine >= 0.f;
@@ -255,6 +267,7 @@ void ARadioGameMode::AggiornaBruno(float Delta)
 	if (Era < 11.8f && T >= 11.8f && !bFine)
 	{
 		Stazione = (Stazione + 1) % 3;
+		Sintonizza();
 		if (++Giri == 1) { Di(TEXT("ELIA: Ha cambiato stazione. È cambiato il tempo."), 2.f); }
 		else if (Giri == 3) { Di(TEXT("BRUNO: Solo fruscio. Aspetta, aspetta."), 2.f); }
 	}
@@ -286,6 +299,7 @@ void ARadioGameMode::Riparato(int32 Quale)
 	if (Riparati >= 3)
 	{
 		TempoFine = 0.f;
+		Sintonizza();
 		Obiettivo.Empty();
 		Recita({ { 3.f, TEXT("BRUNO: Ecco. Questa mi piace.") }, { 2.5f, TEXT("VERA: La cantavo in macchina, da sola. Quando avevo paura.") }, { 2.f, TEXT("ELIA: È la canzone di quella sera.") } });
 	}

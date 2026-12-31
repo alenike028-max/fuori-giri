@@ -32,6 +32,7 @@ Il gioco si apre in una finestra sua, usando Microsoft Edge (già presente in Wi
 | Attrezzi, arredi, materiali | Poly Haven | CC0 |
 | Voci (`modelli/suoni/voce_*`) | Sintetizzate con [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS) e filtrate con `Unreal/Strumenti/crea_voci.py` | Apache 2.0 |
 | Superfici fotografate (metalli, legno, plastica, gomma, pelle, stoffa, carta) | [ambientCG](https://ambientcg.com), adattate con `Unreal/Strumenti/prepara_superfici.py` | [CC0](https://docs.ambientcg.com/license/) |
+| Musica della radio (`modelli/suoni/ciclo_radio_*`, `canzone_vera`) | "In Your Arms", "Backbay Lounge", "Cool Vibes" di Kevin MacLeod ([incompetech.com](https://incompetech.com)), accorciati e filtrati con `Unreal/Strumenti/crea_musica.py` | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 Le versioni modificate di berlina e cabrio, con lo script che le prepara e il testo della licenza, sono in [`licenze/`](licenze).
 

@@ -1,7 +1,10 @@
 #include "DistribuzioneGameMode.h"
 
+#include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "EffettiSala.h"
 #include "EliaCharacter.h"
+#include "Engine/PointLight.h"
 #include "Engine/SpotLight.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
@@ -17,8 +20,9 @@ namespace
 	constexpr float Fondo = -200.f, Cima = 2800.f;
 	const FVector Cinghia(4860.f, 100.f, 0.f);
 	const FVector Mensole[] = { FVector(200.f, -550.f, 0.f), FVector(1050.f, 550.f, 130.f), FVector(1900.f, -550.f, 260.f), FVector(2750.f, 550.f, 390.f), FVector(4700.f, 550.f, 390.f) };
-	const FVector Tetto(4700.f, -330.f, 2000.f);
-	const FVector Uscita(4300.f, -330.f, 2107.f);
+	const FVector Tetto(4700.f, -330.f, 2000.f); // tre mensole in fila, fino alla parete
+	const FVector Uscita(4700.f, -985.f, 2107.f);
+	constexpr float AltoCoperchio = 3230.f;
 	const FLinearColor Calda(1.f, 0.74f, 0.44f);
 	const FLinearColor Fredda(0.55f, 0.72f, 1.f);
 
@@ -39,7 +43,9 @@ void ADistribuzioneGameMode::StartPlay()
 	Costruisci();
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_motore"), 0.45f); S->Ciclo(TEXT("ciclo_aria"), 0.15f); }
-	Obiettivo = TEXT("Sali fino al tenditore");
+	Adesso(TEXT("Raggiungi la prima guida della cinghia"), TEXT("I carrelli rossi corrono sulle rotaie, spinti dalle curve.|In curva a destra tutto cade a sinistra, e il contrario: ascolta chi guida, lo dice un attimo prima.|Sali sul carrello quando è fermo dalla tua parte e aspetta la curva che lo porta di là."));
+	Nebbia(0.6f);
+	Aria(EAria::Vapore, 0.7f);
 	Consiglia(TEXT("Ascolta chi guida: dice dove cadrà il mondo"), 10.f);
 	Recita({ { 1.4f, TEXT("SARA: Perché prendi la statale?") }, { 0.8f, TEXT("BRUNO: È la più dritta.") }, { 0.8f, TEXT("ELIA: Non la statale.") } });
 }
@@ -82,10 +88,10 @@ void ADistribuzioneGameMode::Costruisci()
 		Solido(M - FVector(0.f, 0.f, 17.f), FVector(300.f, 300.f, 34.f));
 		Chiarore(M + FVector(0.f, 0.f, 430.f), Calda, 32.f, 1100.f);
 	}
-	// In cima: due mensole affiancate, e la porta verso il bullone.
-	for (const float X : { 0.f, -300.f }) { Pezzo(TEXT("distr_mensola"), Tetto + FVector(X, 0.f, 0.f)); }
-	Solido(Tetto + FVector(-150.f, 0.f, -17.f), FVector(600.f, 300.f, 34.f));
-	Chiarore(Tetto + FVector(-120.f, 0.f, 420.f), Calda, 46.f, 1300.f);
+	// In cima: tre mensole in fila, fino alla parete da cui si passa al bullone.
+	for (const float Y : { 0.f, -300.f, -520.f }) { Pezzo(TEXT("distr_mensola"), Tetto + FVector(0.f, Y, Y < -400.f ? -1.f : 0.f)); }
+	Solido(Tetto + FVector(0.f, -260.f, -17.f), FVector(300.f, 820.f, 34.f));
+	Chiarore(Tetto + FVector(-60.f, -220.f, 420.f), Calda, 46.f, 1300.f);
 
 	AggiungiCarrello(FVector(625.f, 0.f, 0.f), FVector::RightVector, 550.f, 550.f);
 	AggiungiCarrello(FVector(1475.f, 0.f, 130.f), FVector::RightVector, 550.f, -550.f);
@@ -99,6 +105,9 @@ void ADistribuzioneGameMode::Costruisci()
 	Pezzo(TEXT("distr_tenditore"), Tetto + FVector(75.f, -20.f, 0.f));
 	Solido(Tetto + FVector(125.f, -20.f, 120.f), FVector(70.f, 230.f, 240.f));
 	Punto(Tetto + FVector(38.f, -20.f, 125.f), -FVector::ForwardVector, 3.6f, TEXT("spingi il tenditore"), true);
+	Compito(0, TEXT("Raggiungi la prima guida della cinghia"), TEXT("I carrelli rossi corrono sulle rotaie, spinti dalle curve.|In curva a destra tutto cade a sinistra, e il contrario: ascolta chi guida, lo dice un attimo prima.|Sali sul carrello quando è fermo dalla tua parte e aspetta la curva che lo porta di là. Poi tieni premuto E sul dado."));
+	Compito(1, TEXT("Più su: strappa il lembo sfilacciato"), TEXT("Ancora due carrelli, uno per curva.|Il lembo è una striscia di cinghia rotta, sulla mensola più alta. Tieni premuto E."));
+	Compito(2, TEXT("Prendi la cinghia: sali fino al tenditore"), TEXT("L'ultimo carrello corre in avanti: parte quando frenano.|Dalla mensola in fondo salta su un gradino rosso della cinghia, mentre sale.|In cima salta sulla mensola a sinistra e tieni premuto E davanti al tenditore."));
 
 	// Le pulegge, piano dell'albero lungo X: ferme contro la parete di fondo e ai lati della cinghia.
 	const FVector Assi[] = { FVector(5230.f, 100.f, Cima), FVector(5230.f, 100.f, Fondo), FVector(5230.f, -760.f, 1100.f), FVector(3300.f, -700.f, 1250.f), FVector(1700.f, 650.f, 1150.f) };
@@ -112,8 +121,10 @@ void ADistribuzioneGameMode::Costruisci()
 		Appoggi.Add(A);
 	}
 
-	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
-	Faro(FVector(2600.f, -300.f, 2100.f), FVector(2600.f, 1750.f, 2700.f), Calda, 16000.f, 40.f, 4200.f, 0.f);
+	// Sopra e chiuso: si apre solo alla fine, quando alzano il cofano. I lampioni della statale passano dalla fessura.
+	Coperchio = Forma(Cubo, FVector(2700.f, 0.f, AltoCoperchio), FVector(5700.f, 2100.f, 60.f), FLinearColor(0.03f, 0.03f, 0.033f));
+	if (Coperchio) { Coperchio->SetMobility(EComponentMobility::Movable); }
+	for (int32 k = 0; k < 2; ++k) { Lampioni.Add(Faro(FVector(6000.f, -840.f, 3060.f), FVector(5500.f, 500.f, 0.f), Calda, 0.f, 40.f, 4600.f, 1.6f)); }
 	for (int32 k = 0; k < 5; ++k) { const float X = 700.f + 1000.f * k; Faro(FVector(X, k % 2 ? 750.f : -750.f, 1500.f), FVector(X + 250.f, 0.f, 100.f), k % 2 ? Fredda : Calda, 6500.f, 46.f, 2800.f, 0.7f); }
 	Faro(FVector(4300.f, 500.f, 2500.f), FVector(4900.f, 0.f, 1100.f), Fredda, 9000.f, 44.f, 3200.f, 0.6f);
 }
@@ -203,12 +214,55 @@ void ADistribuzioneGameMode::AggiornaElia(float Delta)
 		Riporta(Sicuro, (Qui + Sicuro) / 2.f + FVector(0.f, 0.f, 520.f), Sicuro + FVector(700.f, 0.f, 60.f), 1.7f, TEXT("soffio"));
 		if (++Cadute == 2) { Consiglia(TEXT("Il carrello corre dalla parte opposta alla curva: salici prima"), 7.f); }
 	}
-	if (Bruno)
+}
+
+// La statale di notte: i lampioni passano sopra, da davanti a dietro, finche l'auto corre.
+void ADistribuzioneGameMode::AggiornaStrada(float Delta)
+{
+	Strada += Corre * Delta;
+	for (int32 k = 0; k < Lampioni.Num(); ++k)
 	{
-		const float Ora = GetWorld()->GetTimeSeconds();
-		Bruno->Viso = FVector(2600.f - 120.f * Cade.X, 1950.f - 160.f * Cade.Y, 2750.f + 8.f * FMath::Sin(1.2f * Ora));
-		Bruno->Verso = FRotator(-20.f, -90.f, -6.f * Cade.Y);
-		Bruno->Osserva(FMath::Fmod(Ora, 13.f) > 9.5f ? Lui->Occhi() : FVector(-3000.f, -1500.f, 2300.f), false);
+		if (!Lampioni[k]) { continue; }
+		const float U = FMath::Frac(Strada / 2.6f + 0.5f * k);
+		const FVector Da(FMath::Lerp(6100.f, -700.f, U), -840.f, 3060.f);
+		Lampioni[k]->SetActorLocationAndRotation(Da, FVector(-500.f, 1300.f, -3000.f).Rotation());
+		Lampioni[k]->SpotLightComponent->SetIntensity(30000.f * Corre * FMath::Square(FMath::Sin(UE_PI * U)));
+	}
+}
+
+// Il motore tace. Il cofano si alza, una torcia scende, e poi le dita: cercano quello che batteva.
+void ADistribuzioneGameMode::AggiornaBruno(float Delta)
+{
+	if (TempoBruno < 0.f) { return; }
+	const float Prima = TempoBruno;
+	TempoBruno += Delta;
+	AEliaCharacter* Lui = Elia();
+	const FVector Qui = Lui->GetActorLocation();
+	if (Coperchio) { Coperchio->SetActorLocation(FVector(2700.f, 2300.f * FMath::SmoothStep(0.4f, 3.2f, TempoBruno), AltoCoperchio + 260.f * FMath::SmoothStep(0.f, 1.2f, TempoBruno))); }
+	if (Prima < 0.4f && TempoBruno >= 0.4f) { if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("stridio"), FVector(4300.f, 0.f, AltoCoperchio), 0.7f, 0.f, 0.38f); } Lui->Scossa(0.2f); }
+	if (!Bruno) { return; }
+	const float Scende = FMath::SmoothStep(1.8f, 4.6f, TempoBruno);
+	Bruno->SetActorHiddenInGame(TempoBruno < 1.2f);
+	Bruno->Viso = FMath::Lerp(FVector(3900.f, 1500.f, 4700.f), FVector(3950.f, 420.f, 3560.f), Scende);
+	Bruno->Verso = FRotator(-52.f, -55.f, 0.f);
+	Bruno->Osserva(TempoBruno > 5.5f ? Lui->Occhi() : FVector(4860.f, 100.f, 1500.f), TempoBruno > 5.5f);
+	// La mano arriva piano: chi si infila e salvo, chi resta viene scostato, senza farsi male.
+	const float Vuole = TempoBruno > 8.f && !InPassaggio() ? 1.f : 0.f;
+	Dita = FMath::FInterpConstantTo(Dita, Vuole, Delta, Vuole > 0.f ? 0.16f : 0.6f);
+	const FVector Meta(FMath::Clamp(Qui.X, 4580.f, 4820.f), FMath::Clamp(Qui.Y, -900.f, -220.f), Tetto.Z + 90.f);
+	Bruno->Allunga(FMath::Lerp(FVector(4500.f, 200.f, 3300.f), Meta, FMath::SmoothStep(0.f, 1.f, Dita)), FVector(0.15f, -0.35f, -0.92f), FMath::Max(0.02f, FMath::Min(1.f, 2.f * Dita)));
+	Bruno->Stringi(0.25f + 0.2f * FMath::Sin(2.2f * TempoBruno), true);
+	if (Torcia)
+	{
+		const FVector Da = Bruno->DoveGuarda() + FVector(260.f, 260.f, 120.f);
+		Torcia->SetActorLocationAndRotation(Da, (FMath::Lerp(FVector(4860.f, 100.f, 1500.f), Qui, FMath::SmoothStep(4.8f, 6.2f, TempoBruno)) - Da).Rotation());
+		Torcia->SpotLightComponent->SetIntensity(22000.f * FMath::SmoothStep(1.6f, 2.6f, TempoBruno));
+	}
+	if (Dita > 0.97f && !Lui->InTrasporto() && FVector::Dist(Meta, Qui) < 190.f)
+	{
+		Dita = 0.35f;
+		Riporta(Tetto + FVector(-20.f, -40.f, 100.f), (Qui + Tetto) / 2.f + FVector(0.f, 0.f, 330.f), Uscita, 1.4f, TEXT("soffio"));
+		Consiglia(TEXT("Nel buco della parete, a sinistra: infilati"), 6.f);
 	}
 }
 
@@ -218,15 +272,15 @@ void ADistribuzioneGameMode::Riparato(int32 Quale)
 	else if (Quale == 1)
 	{
 		if (Lembo) { Lembo->SetActorHiddenInGame(true); }
-		Obiettivo = TEXT("Prendi la cinghia: porta in cima");
 		Recita({ { 0.8f, TEXT("ELIA: Non volevi uccidermi. Volevi che venissi a sentire.") } });
 	}
 	else
 	{
 		// L'incidente: tre colpi, poi niente. Lo sterzo che si indurisce.
 		TempoFine = 0.f;
-		Obiettivo.Empty();
-		Recita({ { 5.2f, TEXT("VERA: Si è spento. Lo sterzo non gira.") }, { 1.2f, TEXT("VERA: Non frena.") }, { 2.4f, TEXT("ELIA: Era qui. Tre anni fa era qui.") } });
+		Adesso(TEXT("Ascolta"), TEXT("Il motore si è spento. Tre colpi: come allora."));
+		Recita({ { 5.2f, TEXT("VERA: Si è spento. Lo sterzo non gira.") }, { 1.2f, TEXT("VERA: Non frena.") }, { 2.4f, TEXT("ELIA: Era qui. Tre anni fa era qui.") },
+			{ 1.6f, TEXT("SARA: Fermati. Apri il cofano.") }, { 3.2f, TEXT("BRUNO (davanti): Viene da qui dentro.") } });
 	}
 }
 
@@ -241,15 +295,24 @@ void ADistribuzioneGameMode::AggiornaFine(float Delta)
 		{
 			if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("toc"), Uscita, 1.f, 0.f, 0.6f); }
 			Elia()->Scossa(0.35f);
+			// La polvere cade dalla lamiera a ogni colpo.
+			for (int32 k = 0; k < 14; ++k) { Effetti->Sbuffo(Tetto + FVector(FMath::FRandRange(-160.f, 160.f), FMath::FRandRange(-700.f, 200.f), FMath::FRandRange(260.f, 420.f)), FVector(0.f, 0.f, -90.f), FMath::FRandRange(12.f, 34.f), 1.6f, 0.35f); }
 		}
 	}
-	if (TempoFine > 12.f && !bUscita)
+	// I dialoghi hanno il loro passo: il cofano si alza dopo che lui ha capito, non a un secondo fisso.
+	if (TempoBruno < 0.f && TempoFine > 15.f)
+	{
+		TempoBruno = 0.f;
+		Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
+		if (Bruno) { Bruno->SetActorHiddenInGame(true); Bruno->Accosto = 5.f; }
+		Torcia = Faro(FVector(4200.f, 700.f, 3700.f), FVector(4860.f, 100.f, 1500.f), FLinearColor(0.92f, 0.96f, 1.f), 0.f, 13.f, 5200.f, 3.f);
+		Faro(FVector(3300.f, -700.f, 3900.f), FVector(3950.f, 420.f, 3560.f), Fredda, 26000.f, 46.f, 3200.f, 0.f);
+	}
+	if (TempoBruno > 3.f && !bUscita)
 	{
 		bUscita = true;
-		Pezzo(TEXT("varco_alluminio"), Uscita, 180.f);
-		Chiarore(Uscita + FVector(170.f, 0.f, 70.f), FLinearColor(1.f, 0.5f, 0.2f), 16.f, 560.f);
-		Obiettivo = TEXT("Dietro la cinghia, da dove viene il rumore");
-		Varco(Uscita, -FVector::ForwardVector, TEXT("/Game/Mappe/a8_il_bullone_e_lo_scarico"));
+		Adesso(TEXT("Dietro la parete, da dove viene il rumore"), TEXT("I tre colpi venivano da qui accanto.|In fondo alle mensole, a sinistra, c'è un'apertura nella parete: infilati prima che arrivi la mano."));
+		Varco(Uscita, -FVector::RightVector, TEXT("/Game/Mappe/a8_il_bullone_e_lo_scarico"));
 	}
 }
 
@@ -264,5 +327,7 @@ void ADistribuzioneGameMode::Tick(float DeltaSeconds)
 	AggiornaCarrelli(DeltaSeconds);
 	AggiornaCinghia(DeltaSeconds);
 	AggiornaElia(DeltaSeconds);
+	AggiornaStrada(DeltaSeconds);
 	AggiornaFine(DeltaSeconds);
+	AggiornaBruno(DeltaSeconds);
 }

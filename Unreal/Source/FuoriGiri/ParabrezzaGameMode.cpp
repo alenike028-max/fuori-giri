@@ -2,6 +2,7 @@
 
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/PointLightComponent.h"
+#include "Components/SpotLightComponent.h"
 #include "EffettiSala.h"
 #include "EliaCharacter.h"
 #include "Engine/PointLight.h"
@@ -24,7 +25,7 @@ namespace
 	const FLinearColor Nuvole(0.62f, 0.74f, 0.92f);
 	const FLinearColor Quadro(1.f, 0.72f, 0.42f);
 	const FLinearColor Sodio(1.f, 0.62f, 0.26f);
-	const FVector Uscita(300.f, 2700.f, 107.f);
+	const FVector Uscita(52.f, 620.f, 107.f); // sotto il bordo del cofano: da li si torna nel motore
 
 	const FVector Su = FRotator(Pendenza, 0.f, 0.f).Vector();
 	const FVector Fuori = FRotator(Pendenza + 90.f, 0.f, 0.f).Vector();
@@ -36,7 +37,8 @@ namespace
 		return FRotationMatrix::MakeFromXZ(Asse, Fuori).Rotator();
 	}
 	struct FAppiglio { float S, Y, Mezzo; };
-	const FAppiglio Appigli[] = { { 760.f, -1500.f, 150.f }, { 1380.f, -620.f, 160.f }, { 1700.f, 420.f, 150.f }, { 2300.f, 1080.f, 170.f } };
+	// Dove si sta in piedi: accanto al rametto, in alto a sinistra, e davanti a Sara, in alto al centro. Li le spazzole si fermano.
+	const FAppiglio Appigli[] = { { 1700.f, -2120.f, 330.f }, { 1880.f, 60.f, 360.f } };
 }
 
 void AParabrezzaGameMode::RestartPlayer(AController* NewPlayer)
@@ -49,9 +51,8 @@ void AParabrezzaGameMode::StartPlay()
 	Costruisci();
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_pioggia"), 0.5f); S->Ciclo(TEXT("ciclo_aria"), 0.45f); S->Ciclo(TEXT("ciclo_motore"), 0.14f); }
-	Adesso(TEXT("Guarda la spazzola"), TEXT("Dove è appena passata il vetro tiene; poi torna l'acqua e si scivola.|Il primo guasto è vicino a te: cerca la luce rossa."));
-	Consiglia(TEXT("Dove è passata la spazzola il vetro tiene. Poi torna l'acqua"), 10.f);
-	Recita({ { 1.6f, TEXT("ELIA: Fuori. Siamo fuori, sulla statale.") }, { 1.6f, TEXT("VERA: Segui la spazzola. Dove passa lei, per un po' si sta in piedi.") } });
+	Adesso(TEXT("Guarda dove sei"), TEXT("Sei fuori, sotto il parabrezza: l'auto corre e piove.|Dentro ci sono Bruno e Sara. Il primo guasto è vicino a te: cerca la luce rossa."));
+	Recita({ { 1.6f, TEXT("ELIA: Fuori. Siamo fuori, sulla statale.") }, { 1.6f, TEXT("VERA: Sul vetro bagnato si scivola. Fatti portare dalla spazzola.") } });
 }
 
 void AParabrezzaGameMode::Costruisci()
@@ -93,39 +94,42 @@ void AParabrezzaGameMode::Costruisci()
 	{
 		Schiera(k % 2 ? TEXT("vetro_gocce_0") : TEXT("vetro_gocce_1"), FTransform(FRotator(Pendenza, 0.f, 0.f), Vetro(Caso.FRandRange(200.f, 2500.f), Caso.FRandRange(-2750.f, 2750.f), 0.5f)));
 	}
-	for (int32 k = 0; k < UE_ARRAY_COUNT(Appigli); ++k)
+	for (const FAppiglio& A : Appigli)
 	{
-		const FAppiglio& A = Appigli[k];
-		if (k < 3) { if (AStaticMeshActor* P = Pezzo(k == 1 ? TEXT("vetro_adesivo") : TEXT("vetro_bollo"), Vetro(A.S, A.Y, 2.f))) { P->SetActorRotation(FRotator(Pendenza, 0.f, 0.f)); } }
-		Chiarore(Vetro(A.S, A.Y, 330.f), Nuvole, 22.f, 900.f);
+		if (AStaticMeshActor* P = Pezzo(TEXT("vetro_adesivo"), Vetro(A.S, A.Y, 2.f))) { P->SetActorRotation(FRotator(Pendenza, 0.f, 0.f)); P->SetActorScale3D(FVector(1.5f, 1.5f, 1.f)); }
+		Chiarore(Vetro(A.S, A.Y, 330.f), Nuvole, 26.f, 950.f);
 	}
+	for (int32 k = 0; k < 2; ++k) { Fanali.Add(Faro(FVector(-9000.f, 0.f, 300.f), Vetro(1200.f, 0.f), FLinearColor(1.f, 0.95f, 0.86f), 0.f, 30.f, 15000.f, 1.f)); }
 
 	Punto(FVector(500.f, Perni[0] - 60.f, 135.f), -FVector::ForwardVector, 2.8f, TEXT("stringi il dado"), true);
-	Rametto = Pezzo(TEXT("vetro_rametto"), Vetro(1470.f, -620.f, 14.f));
-	if (Rametto) { Rametto->SetActorRotation(FRotator(Pendenza, 90.f, 0.f)); }
-	Punto(Vetro(1430.f, -620.f) + FVector(0.f, 0.f, 105.f), -FVector::ForwardVector, 3.f, TEXT("strappa il rametto"), true);
-	Specchietto = Pezzo(TEXT("vetro_specchio"), Vetro(2420.f, 1080.f, 2.f));
-	if (Specchietto) { Specchietto->SetActorRotation(FRotator(Pendenza, 14.f, 0.f)); }
-	Solido(Vetro(2450.f, 1080.f, 110.f), FVector(110.f, 210.f, 260.f));
-	Punto(Vetro(2375.f, 1080.f) + FVector(0.f, 0.f, 120.f), -FVector::ForwardVector, 3.2f, TEXT("raddrizza la base dello specchietto"), true);
-	Compito(0, TEXT("Stringi il dado del tergicristallo"), TEXT("Il braccio balla: il dado è alla sua base.|Raggiungi il perno, davanti a te sulla griglia, e tieni premuto E."));
-	Compito(1, TEXT("Sali sul vetro fino al rametto"), TEXT("Si sale solo sul vetro appena asciugato.|Parti subito dopo la spazzola, fermati sul bollo o sull'adesivo, poi riparti: il rametto è a sinistra. Quando la spazzola torna, saltala."));
-	Compito(2, TEXT("Raggiungi la base dello specchietto"), TEXT("È in alto, al centro del vetro.|Sali con la spazzola, da un punto fermo all'altro. Il getto cade dove sei: spostati."));
+	Rametto = Pezzo(TEXT("vetro_rametto"), Vetro(1760.f, -1960.f, 14.f));
+	if (Rametto) { Rametto->SetActorRotation(FRotator(Pendenza, 65.f, 0.f)); }
+	Punto(Vetro(1690.f, -1990.f) + FVector(0.f, 0.f, 112.f), -FVector::ForwardVector, 3.f, TEXT("strappa il rametto"), true);
+	Specchietto = Pezzo(TEXT("vetro_specchio"), Vetro(2420.f, 700.f, 2.f));
+	if (Specchietto) { Specchietto->SetActorRotation(FRotator(Pendenza, 0.f, 0.f)); }
+	Punto(Vetro(1960.f, 60.f) + FVector(0.f, 0.f, 100.f), -FVector::ForwardVector, 3.2f, TEXT("bussa sul vetro"), true);
+	Compito(0, TEXT("Stringi il dado del tergicristallo"), TEXT("Il braccio balla, e la spazzola non parte.|Il dado è alla base del braccio, sulla griglia davanti a te: luce rossa, tieni premuto E."));
+	Compito(1, TEXT("Aggrappati alla spazzola e fatti portare su"), TEXT("La spazzola parte dal basso, si ferma un momento in alto a sinistra, poi torna.|Quando è giù, avvicinati alla gomma e tieni premuto E: non mollare finché non si ferma in alto. Poi strappa il rametto."));
+	Compito(2, TEXT("Raggiungi Sara: prendi l'altra spazzola"), TEXT("Tolto il rametto, si muove anche la seconda spazzola, quella al centro.|Scendi con la prima o lasciati scivolare. Aggrappati alla seconda quando è giù: si ferma in alto, davanti a Sara. Lì tieni premuto E e bussa."));
 	Pezzo(TEXT("vetro_spruzzo"), FVector(330.f, -300.f, 0.f));
 
 	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
+	if (Bruno) { Bruno->bOccupato = true; } // tiene il volante
 	Sara = AGigante::Nasci(GetWorld(), TEXT("sara"), 45.f);
 	// Dentro: la luce del quadro sui visi. Fuori: il cielo grigio, da davanti e dall'alto.
-	Faro(FVector(2300.f, -900.f, 150.f), FVector(3700.f, -1350.f, 560.f), Quadro, 30000.f, 44.f, 4600.f, 0.f);
-	Faro(FVector(2300.f, 1000.f, 150.f), FVector(3700.f, 1350.f, 500.f), Quadro, 30000.f, 44.f, 4600.f, 0.f);
+	// Il quadro strumenti li illumina dal basso, sui visi: non sulla camicia.
+	Faro(FVector(2620.f, -1060.f, 830.f), FVector(3700.f, -1350.f, 640.f), Quadro, 3000.f, 40.f, 3200.f, 0.f);
+	Faro(FVector(2620.f, 1080.f, 800.f), FVector(3700.f, 1350.f, 560.f), Quadro, 3000.f, 40.f, 3200.f, 0.f);
+	Faro(FVector(2750.f, -2150.f, 1500.f), FVector(3700.f, -1350.f, 600.f), Nuvole, 3600.f, 34.f, 3600.f, 0.f);
+	Faro(FVector(2750.f, 2150.f, 1450.f), FVector(3700.f, 1350.f, 540.f), Nuvole, 3600.f, 34.f, 3600.f, 0.f);
 	for (const float Y : { -1700.f, 1200.f }) { Faro(FVector(-1300.f, Y, 2600.f), Vetro(1100.f, Y), Nuvole, 22000.f, 56.f, 6000.f, 0.15f); }
 	Chiarore(FVector(3300.f, 0.f, 1000.f), Nuvole, 160.f, 3200.f);
 
 	// Gli abeti lungo la strada, lontani e grandi, che scorrono.
 	for (int32 k = 0; k < 22; ++k)
 	{
-		AStaticMeshActor* A = Pezzo(TEXT("notte_abete"), FVector(-14000.f + 1700.f * k, (k % 2 ? 1.f : -1.f) * Caso.FRandRange(7500.f, 13000.f), -1500.f), Caso.FRandRange(0.f, 360.f));
-		if (A) { A->SetActorScale3D(FVector(Caso.FRandRange(6.f, 9.f))); }
+		AStaticMeshActor* A = Pezzo(*FString::Printf(TEXT("vero_abete%d"), k % 4), FVector(-14000.f + 1700.f * k, (k % 2 ? 1.f : -1.f) * Caso.FRandRange(7500.f, 13000.f), -1500.f), Caso.FRandRange(0.f, 360.f));
+		if (A) { A->SetActorScale3D(FVector(Caso.FRandRange(58.f, 90.f))); }
 		Alberi.Add(A);
 	}
 	for (int32 k = 0; k < 9; ++k)
@@ -148,23 +152,31 @@ void AParabrezzaGameMode::AggiornaSpazzole(float Delta)
 	const USuoni* S = USuoni::Di(this);
 	AEliaCharacter* Lui = Elia();
 	const FVector Qui = Lui->GetActorLocation();
-	const float Prima = Angolo;
 	const bool bMetti = TempoFine >= 0.f;
-	if (Sosta > 0.f) { Sosta -= Delta; }
-	else if (!(bMetti && Angolo <= Basso + 0.1f))
+	bool bMuove_[2] = { false, false };
+	for (int32 w = 0; w < 2; ++w)
 	{
-		Angolo = FMath::Clamp(Angolo + Verso * (30.f + 5.f * Riparati) * Delta, Basso, Alto);
-		if (Angolo >= Alto || Angolo <= Basso)
+		const float Prima = Angoli[w];
+		const bool bViva = Riparati > w; // la prima dopo il dado, la seconda dopo il rametto
+		if (Soste[w] > 0.f) { Soste[w] -= Delta; }
+		else if (bViva && !(bMetti && Angoli[w] <= Basso + 0.1f))
 		{
-			Verso = Angolo >= Alto ? -1.f : 1.f;
-			Sosta = 2.6f - 0.5f * Riparati;
-			if (S) { S->Suona(TEXT("toc"), Vetro(200.f, Perni[0]), 0.7f, 0.f, 0.5f); }
+			// Porta qualcuno: va un poco piu piano.
+			Angoli[w] = FMath::Clamp(Angoli[w] + Versi[w] * (Preso == w ? 27.f : 34.f) * Delta, Basso, Alto);
+			if (Angoli[w] >= Alto || Angoli[w] <= Basso)
+			{
+				Versi[w] = Angoli[w] >= Alto ? -1.f : 1.f;
+				Soste[w] = Angoli[w] >= Alto ? 3.2f : 2.6f;
+				if (S) { S->Suona(TEXT("toc"), Vetro(200.f, Perni[w]), 0.7f, 0.f, 0.5f); }
+			}
+			else if (FMath::IsNearlyEqual(Prima, Versi[w] > 0.f ? Basso : Alto, 0.01f) && S) { S->Suona(TEXT("soffio"), Vetro(900.f, Qui.Y), 0.7f, 0.f, 0.6f); }
 		}
-		else if (FMath::IsNearlyEqual(Prima, Verso > 0.f ? Basso : Alto, 0.01f) && S) { S->Suona(TEXT("soffio"), Vetro(900.f, Qui.Y), 0.7f, 0.f, 0.6f); }
+		bMuove_[w] = !FMath::IsNearlyEqual(Prima, Angoli[w], 0.001f);
 	}
-	const bool bMuove = !FMath::IsNearlyEqual(Prima, Angolo, 0.001f);
 	for (int32 w = 0; w < UE_ARRAY_COUNT(Perni); ++w)
 	{
+		const float Angolo = Angoli[w];
+		const bool bMuove = bMuove_[w];
 		// Finche il dado e lento la prima spazzola balla.
 		const float Balla = w == 0 && Riparati == 0 ? 1.6f * FMath::Sin(23.f * GetWorld()->GetTimeSeconds()) : 0.f;
 		if (Spazzole[w]) { Spazzole[w]->SetActorRotation(SulVetro(Angolo + Balla)); }
@@ -180,10 +192,12 @@ void AParabrezzaGameMode::AggiornaSpazzole(float Delta)
 		const float A = FMath::DegreesToRadians(Angolo);
 		const FVector Asse = FVector::RightVector * FMath::Cos(A) + Su * FMath::Sin(A);
 		const float Lungo = FVector::DotProduct(Da, Asse), Stacco = FVector::DotProduct(Da, Fuori), Largo = FMath::Abs(FVector::DotProduct(Da, FVector::CrossProduct(Asse, Fuori)) - 75.f); // la gomma sta di lato al braccio
-		if (bMuove && !Lui->InTrasporto() && Lungo > 250.f && Lungo < Lunga && Largo < 50.f && Stacco < 150.f)
+		if (bMuove && Preso < 0 && !Lui->InTrasporto() && !Lui->StaRiparando() && Lungo > 250.f && Lungo < Lunga && Largo < 50.f && Stacco < 150.f)
 		{
-			Riporta(Sicuro, (Qui + Sicuro) / 2.f + FVector(-200.f, 0.f, 520.f), Vetro(1500.f, Sicuro.Y + 500.f), 1.5f, TEXT("schiacciato"));
-			if (++Colpi == 2) { Consiglia(TEXT("Quando la spazzola arriva, saltala"), 5.f); }
+			// Chi non si aggrappa viene spinto giu, sulla griglia: non succede niente, si riprova.
+			const FVector Giu(330.f, FMath::Clamp(Qui.Y, -2500.f, 2500.f), 100.f);
+			Riporta(Giu, (Qui + Giu) / 2.f + FVector(-150.f, 0.f, 330.f), Vetro(1500.f, Giu.Y), 1.3f, TEXT("schiacciato"));
+			if (++Colpi == 1) { Consiglia(TEXT("Tieni premuto E quando ti arriva vicino: ti aggrappi"), 6.f); }
 		}
 	}
 }
@@ -203,15 +217,57 @@ void AParabrezzaGameMode::AggiornaElia(float Delta)
 			if (Lui->GetCharacterMovement()->IsMovingOnGround()) { Sicuro = Vetro(Appigli[k].S - 40.f, Appigli[k].Y) + FVector(0.f, 0.f, 112.f); }
 		}
 	}
-	for (int32 w = 0; w < UE_ARRAY_COUNT(Perni) && !bTiene; ++w)
-	{
-		const float X = Qui.Y - Perni[w], Y = S + 40.f, R = FMath::Sqrt(X * X + Y * Y), A = FMath::RadiansToDegrees(FMath::Atan2(Y, X));
-		const int32 k = FMath::FloorToInt32((A - Basso) / 7.5f);
-		bTiene = R < Lunga + 60.f && k >= 0 && k < Spicchi && Asciutto[w * Spicchi + k] < 3.3f;
-	}
-	Scivola = FMath::FInterpTo(Scivola, bTiene || !Lui->GetCharacterMovement()->IsMovingOnGround() ? 0.f : 520.f, Delta, bTiene ? 9.f : 2.2f);
+	bTiene |= Preso >= 0;
+	Scivola = FMath::FInterpTo(Scivola, bTiene || !Lui->GetCharacterMovement()->IsMovingOnGround() ? 0.f : 460.f, Delta, bTiene ? 9.f : 2.2f);
 	if (Scivola > 5.f) { Lui->AddActorWorldOffset(-Su * Scivola * Delta + FVector(0.f, 0.f, 1.f), true); }
 	if (Qui.Z < -300.f) { Riporta(Sicuro, Sicuro + FVector(0.f, 0.f, 500.f), Vetro(1500.f, Sicuro.Y), 1.6f, TEXT("tuffo")); }
+}
+
+void AParabrezzaGameMode::AggiornaPresa(float Delta)
+{
+	AEliaCharacter* Lui = Elia();
+	const FVector Qui = Lui->GetActorLocation();
+	auto Asse = [this](int32 w) { const float A = FMath::DegreesToRadians(Angoli[w]); return FVector(FVector::RightVector * FMath::Cos(A) + Su * FMath::Sin(A)); };
+	const bool bVuole = Lui->StaRiparando() && InRiparazione < 0 && !Lui->InTrasporto() && !InPassaggio() && TempoFine < 0.f;
+	if (Preso < 0)
+	{
+		for (int32 w = 0; w < 2; ++w)
+		{
+			if (Riparati <= w) { continue; }
+			const FVector Da = Qui - Vetro(-40.f, Perni[w]), A = Asse(w);
+			const float Lungo = FVector::DotProduct(Da, A), Largo = FMath::Abs(FVector::DotProduct(Da, FVector::CrossProduct(A, Fuori)) - 75.f);
+			if (Lungo < 420.f || Lungo > Lunga + 60.f || Largo > 190.f || FVector::DotProduct(Da, Fuori) > 260.f) { continue; }
+			if (Suggerimento.IsEmpty()) { Suggerimento = TEXT("tieni premuto E: aggrappati"); }
+			if (bVuole) { Preso = w; LungoPresa = FMath::Clamp(Lungo, 700.f, Lunga - 180.f); if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("gancio"), Qui, 0.8f, 0.05f, 1.1f); } break; }
+		}
+	}
+	if (Preso < 0) { return; }
+	if (!bVuole) { Preso = -1; Lui->Appendi(nullptr); return; }
+	// Verso l'alto si va in punta: piu lontano dal perno si arriva piu su.
+	LungoPresa = FMath::FInterpConstantTo(LungoPresa, 1820.f, Delta, 260.f);
+	const FVector A = Asse(Preso), Lato = FVector::CrossProduct(A, Fuori);
+	const FVector Presa = Vetro(-40.f, Perni[Preso], 116.f) + A * LungoPresa + Lato * 78.f;
+	Lui->Appendi(&Presa, -Lato);
+	Lui->Scossa(0.05f);
+	if (FMath::FRand() < 16.f * Delta) { Effetti->Sbuffo(Presa - Fuori * 90.f + A * FMath::FRandRange(-260.f, 260.f), -Lato * Versi[Preso] * 160.f + FVector(0.f, 0.f, 120.f), 34.f, 0.6f, 0.4f); } // gli spruzzi della gomma
+	if (!bPortato && Angoli[Preso] > 40.f) { bPortato = true; Di(TEXT("ELIA: Tieni. Tieni, tieni."), 1.6f); }
+	Suggerimento = Angoli[Preso] >= Alto - 0.5f ? TEXT("lascia E") : TEXT("tieni");
+}
+
+// Le auto che vengono incontro: due fari crescono, spazzano il vetro bagnato, e se ne vanno.
+void AParabrezzaGameMode::AggiornaFanali(float Delta)
+{
+	TempoFanali += Delta;
+	const float T = FMath::Fmod(TempoFanali, 9.5f), U = T / 2.4f;
+	const bool bGalleria = TempoFine > 2.f;
+	for (int32 k = 0; k < Fanali.Num(); ++k)
+	{
+		if (!Fanali[k]) { continue; }
+		const FVector Da(FMath::Lerp(-13000.f, -900.f, FMath::Min(U * U, 1.f)), -2600.f - 1400.f * U + 520.f * k, 260.f);
+		Fanali[k]->SetActorLocationAndRotation(Da, (Vetro(1200.f, FMath::Lerp(-400.f, -2600.f, U)) - Da).Rotation());
+		Fanali[k]->SpotLightComponent->SetIntensity(U < 1.f && !bGalleria ? 26000.f * FMath::SmoothStep(0.f, 0.5f, U) : 0.f);
+	}
+	if (T < Delta && !bGalleria) { if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("soffio"), FVector(-1200.f, -3500.f, 400.f), 0.9f, 0.05f, 0.42f); } }
 }
 
 // Bruno lava il vetro: tre getti, ognuno dove Elia stava un attimo prima.
@@ -290,13 +346,16 @@ void AParabrezzaGameMode::AggiornaMondo(float Delta)
 	if (Sara)
 	{
 		const bool bVede = Riparati > 0;
-		const float Vicina = TempoFine >= 0.f ? 1.f : bVede ? 0.45f : 0.f;
-		Sara->Viso = FMath::VInterpTo(Sara->Viso, FVector(3700.f - 420.f * Vicina, 1350.f, 480.f + 60.f * Vicina + 6.f * FMath::Sin(1.3f * Ora)), Delta, 1.6f);
-		Sara->Verso = FRotator(6.f * Vicina, 180.f, 0.f);
+		const bool bCentro = Riparati >= 2 && Occhi.Z > 520.f && FMath::Abs(Occhi.Y - 60.f) < 700.f; // Elia e arrivato davanti a lei
+		const float Vicina = TempoFine >= 0.f ? 1.f : bCentro ? 0.8f : bVede ? 0.4f : 0.f;
+		Sara->Viso = FMath::VInterpTo(Sara->Viso, FVector(3700.f - 640.f * Vicina, FMath::Lerp(1350.f, 420.f, bCentro || TempoFine >= 0.f ? 1.f : 0.f), 480.f + 420.f * (Vicina > 0.7f ? 1.f : 0.15f * Vicina) + 6.f * FMath::Sin(1.3f * Ora)), Delta, 1.7f);
+		Sara->Verso = FRotator(4.f * Vicina, 180.f, 0.f);
+		Sara->Piega = 7.f * Vicina;
 		Sara->Osserva(bVede ? Occhi : FVector(-4000.f, 5000.f, 500.f), bVede);
-		// Un dito che segue da sotto il vetro, senza toccarlo.
-		const float Tocca = FMath::Clamp(FVector::DotProduct(Occhi - FVector(600.f, 0.f, 0.f), Su), 1500.f, 2300.f);
-		Sara->Allunga(Vetro(Tocca, FMath::Clamp(Occhi.Y, 300.f, 1900.f) + 250.f, -190.f), Fuori, bVede ? 0.9f : 0.f);
+		// Il palmo dall'altra parte del vetro, contro quello di Elia.
+		const float Appoggia = TempoFine >= 0.f ? FMath::SmoothStep(1.2f, 3.2f, TempoFine) : 0.f;
+		Sara->Allunga(Vetro(1960.f, 190.f, FMath::Lerp(-420.f, -95.f, Appoggia)), Fuori, bCentro || TempoFine >= 0.f ? 0.95f : 0.f);
+		Sara->Stringi(0.15f);
 	}
 }
 
@@ -304,26 +363,23 @@ void AParabrezzaGameMode::Riparato(int32 Quale)
 {
 	if (Quale == 0)
 	{
-		Adesso(TEXT("Sali sul vetro fino al rametto"), TEXT("Si sale solo sul vetro appena asciugato.|Parti subito dopo la spazzola e fermati sul bollo o sull'adesivo."));
-		Consiglia(TEXT("Il bollo e l'adesivo non scivolano"), 6.f);
 		Recita({ { 0.6f, TEXT("SARA: Lì. Sul vetro. L'hai visto?") }, { 1.2f, TEXT("BRUNO: È una foglia.") } });
 	}
 	else if (Quale == 1)
 	{
 		if (Rametto) { Rametto->SetActorHiddenInGame(true); }
-		Adesso(TEXT("Raggiungi la base dello specchietto"), TEXT("È in alto, al centro del vetro.|Sali con la spazzola, da un punto fermo all'altro."));
+		Effetti->Sbuffo(Punti[1], FVector(-300.f, 0.f, 260.f), 60.f, 1.2f, 0.4f);
 		TempoSpruzzo = 0.f;
 		Consiglia(TEXT("Il getto cade dove sei adesso: spostati"), 6.f);
 		Recita({ { 0.4f, TEXT("SARA: Le foglie non si arrampicano, Bruno.") }, { 0.6f, TEXT("BRUNO: Adesso la lavo via.") } });
 	}
 	else
 	{
-		if (Specchietto) { Specchietto->SetActorRotation(FRotator(Pendenza, 0.f, 0.f)); }
 		TempoFine = 0.f;
 		TempoSpruzzo = -1.f;
 		Obiettivo.Empty();
-		// La galleria: la pioggia smette di colpo e restano le lampade che passano.
-		Recita({ { 4.2f, TEXT("SARA (davanti): Ti vedo.") }, { 1.8f, TEXT("ELIA: Il motore, Sara. Digli di fermarsi.") }, { 2.f, TEXT("SARA: Bruno, accosta.") }, { 1.f, TEXT("BRUNO: Dopo la curva.") } });
+		// La galleria: la pioggia smette di colpo e restano le lampade che passano, e due mani contro lo stesso vetro.
+		Recita({ { 1.2f, TEXT("SARA (davanti): Tre colpi. Li hai sentiti?") }, { 0.9f, TEXT("SARA (davanti): Ti vedo.") }, { 1.4f, TEXT("ELIA: Il motore, Sara. Digli di fermarsi.") }, { 1.4f, TEXT("SARA: Bruno, accosta.") }, { 0.8f, TEXT("BRUNO: Dopo la curva.") } });
 	}
 }
 
@@ -333,13 +389,23 @@ void AParabrezzaGameMode::AggiornaFine(float Delta)
 	const float Prima = TempoFine;
 	TempoFine += Delta;
 	if (Prima < 2.f && TempoFine >= 2.f) { if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("soffio"), Elia()->GetActorLocation(), 1.f, 0.f, 0.4f); } Elia()->Scossa(0.25f); }
-	if (TempoFine > 9.f && !bUscita)
+	auto Passa = [Prima, this](float Istante) { return Prima < Istante && TempoFine >= Istante; };
+	// Tre colpi, da sotto il cofano: molto piu forti dei suoi.
+	for (const float C : { 17.f, 17.7f, 18.4f })
+	{
+		if (!Passa(C)) { continue; }
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("toc"), Uscita, 1.f, 0.02f, 0.8f); S->Suona(TEXT("schiacciato"), Uscita, 0.5f, 0.02f, 0.6f); }
+		Elia()->Scossa(0.75f);
+		for (int32 k = 0; k < 10; ++k) { Effetti->Sbuffo(FVector(120.f, 620.f + 60.f * (k - 5), 60.f), FVector(160.f, 0.f, 140.f), 40.f, 0.9f, 0.3f); }
+	}
+	if (Passa(19.4f)) { Di(TEXT("ELIA: Viene da sotto. È la distribuzione."), 2.4f); }
+	if (TempoFine > 19.6f && !bUscita)
 	{
 		bUscita = true;
-		Pezzo(TEXT("varco_plastica"), Uscita, 90.f);
-		Chiarore(Uscita + FVector(0.f, -170.f, 70.f), FLinearColor(1.f, 0.5f, 0.2f), 16.f, 560.f);
-		Adesso(TEXT("Giù per lo scolo dell'acqua, in fondo alla griglia"), TEXT("L'acqua corre via da una parte: seguila.|In fondo alla griglia c'è lo scolo: accostati al bordo e tieni premuto E."));
-		Varco(Uscita, FVector::RightVector, TEXT("/Game/Mappe/a7_distribuzione"));
+		Pezzo(TEXT("varco_plastica"), Uscita, 180.f);
+		Chiarore(Uscita + FVector(170.f, 0.f, 70.f), FLinearColor(1.f, 0.5f, 0.2f), 16.f, 560.f);
+		Adesso(TEXT("Torna nel motore, sotto il cofano"), TEXT("La pioggia è finita: il vetro asciutto tiene, si scende camminando.|In fondo al vetro, sotto il bordo del cofano, c'è un'apertura illuminata. Accostati e tieni premuto E."));
+		Varco(Uscita, -FVector::ForwardVector, TEXT("/Game/Mappe/a7_distribuzione"));
 	}
 }
 
@@ -351,7 +417,19 @@ void AParabrezzaGameMode::Tick(float DeltaSeconds)
 	EffettiRiparazioni(DeltaSeconds, false);
 	SuoniRiparazioni(DeltaSeconds);
 	AggiornaSpazzole(DeltaSeconds);
+	AggiornaPresa(DeltaSeconds);
+	AggiornaFanali(DeltaSeconds);
 	AggiornaElia(DeltaSeconds);
+	// Bussa: un colpo a ogni terzo del tempo, e l'acqua sul vetro salta via in un cerchio.
+	const float Era = Bussate;
+	Bussate = Progresso.IsValidIndex(2) ? Progresso[2] : 0.f;
+	for (const float Q : { 0.22f, 0.54f, 0.86f })
+	{
+		if (Era >= Q || Bussate < Q) { continue; }
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("toc"), Punti[2], 1.f, 0.02f, 1.5f); S->Suona(TEXT("vetro"), Punti[2], 0.25f, 0.05f, 0.7f); }
+		Elia()->Scossa(0.2f);
+		for (int32 k = 0; k < 14; ++k) { const float A = 0.4488f * k; Effetti->Sbuffo(Punti[2] - FVector(0.f, 0.f, 60.f), (FVector::RightVector * FMath::Cos(A) + Su * FMath::Sin(A)) * 260.f, 30.f, 0.8f, 0.35f); }
+	}
 	AggiornaSpruzzo(DeltaSeconds);
 	AggiornaMondo(DeltaSeconds);
 	AggiornaFine(DeltaSeconds);

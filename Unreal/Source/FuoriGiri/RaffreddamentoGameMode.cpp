@@ -105,6 +105,10 @@ void ARaffreddamentoGameMode::Costruisci()
 	for (const float Lato : { -1.f, 1.f }) { Forma(Cubo, FVector(FineVasca + 20.f, Lato * 540.f, 370.f), FVector(60.f, 360.f, 760.f), Bianco); }
 	for (int32 k = 0; k < 3; ++k) { Schiera(TEXT("raffr_manicotto"), FTransform(FVector(FineVasca + 200.f + 400.f * k, 0.f, AsseTubo))); }
 	Pezzo(TEXT("raffr_fascetta"), FVector(FineVasca + 90.f, 0.f, AsseTubo));
+	// Da ogni punto della vasca si legge quanto manca: a 88 gradi la valvola si apre.
+	Pezzo(TEXT("raffr_termometro"), FVector(FineVasca - 24.f, -535.f, 40.f));
+	Mercurio = Pezzo(TEXT("raffr_mercurio"), FVector(FineVasca - 30.f, -535.f, 40.f + 45.f));
+	LuceTermometro = Chiarore(FVector(FineVasca - 260.f, -480.f, 420.f), Azzurro, 26.f, 800.f);
 	const float Lungo = FineTubo - FineVasca + 260.f, Mezzo = FineVasca + Lungo / 2.f;
 	for (const FVector2D& G : { FVector2D(0.f, 12.f), FVector2D(140.f, 36.f), FVector2D(200.f, 70.f), FVector2D(250.f, 108.f), FVector2D(290.f, 150.f) })
 	{
@@ -124,16 +128,20 @@ void ARaffreddamentoGameMode::Costruisci()
 	Compito(2, TEXT("Nella vaschetta, chiudi la crepa"), TEXT("Oltre il muro c'è una vasca aperta, con l'acqua ferma: lì si respira.|La crepa è sulla parete di destra, verso il fondo della vasca: tieni premuto E."));
 	for (int32 i = 0; i < 3; ++i)
 	{
-		AStaticMeshActor* A = Pezzo(i == 1 ? TEXT("sala_guasto") : TEXT("raffr_tappo"), Punti[i], i == 2 ? 90.f : -90.f);
+		AStaticMeshActor* A = Pezzo(i == 1 ? TEXT("guasto_fascetta_gomma") : TEXT("raffr_tappo"), Punti[i], i == 2 ? 90.f : -90.f);
 		if (A && i != 1) { A->SetActorLocationAndRotation(Punti[i] - Uscite[i] * 16.f, FRotationMatrix::MakeFromZ(Uscite[i]).Rotator()); }
 	}
 
 	// Luce verde che filtra dai fori della volta, chiara nella vaschetta, ambra nel tubo.
 	auto Mette = [this](const FVector& Dove, const FLinearColor& C, float Forza, float Raggio) { Luci.Add(Chiarore(Dove, C, Forza, Raggio)); Colori.Add(C); };
-	for (int32 k = 0; k < 5; ++k) { Faro(FVector(200.f + 800.f * k, 0.f, 1300.f), FVector(260.f + 800.f * k, k % 2 ? 60.f : -60.f, 0.f), Verde, 210.f, 13.f, 1700.f, 5.f); }
+	// I fari passano dall'acqua che si muove: la rete di luce corre sul fondo e sulle pareti.
+	UMaterialInterface* Onde = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Motore/Sala/MI_caustica.MI_caustica"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+	auto Increspa = [Onde](ASpotLight* L) { if (L && Onde) { L->SpotLightComponent->SetLightFunctionMaterial(Onde); } };
+	for (int32 k = 0; k < 5; ++k) { Increspa(Faro(FVector(200.f + 800.f * k, 0.f, 1300.f), FVector(260.f + 800.f * k, k % 2 ? 60.f : -60.f, 0.f), Verde, 460.f, 34.f, 1900.f, 4.f)); }
 	for (int32 k = 0; k < 4; ++k) { Mette(FVector(600.f + 900.f * k, 0.f, 420.f), Verde, 9.f, 1100.f); }
-	Mette(FVector(4300.f, 0.f, 380.f), Azzurro, 22.f, 1500.f);
-	Mette(FVector(5500.f, 0.f, 380.f), Azzurro, 22.f, 1500.f);
+	Mette(FVector(4300.f, 0.f, 380.f), Azzurro, 10.f, 1500.f);
+	for (const float X : { 4500.f, 5400.f }) { Increspa(Faro(FVector(X, 180.f, 1080.f), FVector(X + 40.f, -40.f, 0.f), Azzurro, 520.f, 50.f, 1700.f, 1.5f)); }
+	Mette(FVector(5500.f, 0.f, 380.f), Azzurro, 10.f, 1500.f);
 	Mette(FVector(4900.f, 300.f, 900.f), Azzurro, 14.f, 1300.f);
 	Mette(FVector(6500.f, 0.f, 480.f), Ambra, 6.f, 900.f);
 	Mette(FVector(7150.f, 0.f, 480.f), Ambra, 9.f, 900.f);
@@ -182,7 +190,7 @@ void ARaffreddamentoGameMode::Riparato(int32 Quale)
 	{
 		TempoCaldo = 0.f;
 		Recita({ { 0.6f, TEXT("BRUNO: La lancetta sale. Lasciala andare un attimo.") }, { 0.5f, TEXT("ELIA: Un attimo per te.") } });
-		Adesso(TEXT("Vai alla valvola rotonda e aspetta che si scaldi"), TEXT("La perdita è chiusa: l'acqua ora si scalda, e col caldo la valvola si apre da sola.|In fondo alla vasca comincia un tubo: percorrilo fino al disco di metallo e aspetta lì. Se manca l'aria c'è una colonna di bolle nel tubo."));
+		Adesso(TEXT("Lascia scaldare l'acqua fino a 88 gradi"), TEXT("Chiusa la perdita, l'acqua si scalda da sola: guarda il termometro sulla parete in fondo.|Quando la colonna rossa arriva a APRE, la valvola nel tubo si apre. Intanto entra nel tubo accanto al termometro."));
 	}
 }
 
@@ -273,6 +281,7 @@ void ARaffreddamentoGameMode::AggiornaBruno(float Delta)
 	if (!Bruno && T > 3.6f)
 	{
 		Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
+		if (Bruno) { Bruno->Accosto = 4.f; }
 		Giorno = Faro(Collo + FVector(-160.f, 120.f, 1000.f), FVector(Collo.X, 0.f, 0.f), FLinearColor(0.95f, 0.97f, 1.f), 0.f, 15.f, 3000.f, 4.f);
 	}
 	if (!Bruno) { return; }
@@ -341,6 +350,10 @@ void ARaffreddamentoGameMode::Tick(float DeltaSeconds)
 	AggiornaRiparazioni(DeltaSeconds);
 	EffettiRiparazioni(DeltaSeconds, false);
 	SuoniRiparazioni(DeltaSeconds);
+	// Il termometro: sale mentre l'acqua si scalda, e la luce passa dal freddo al caldo.
+	const float Caldo_ = FMath::Clamp(TempoCaldo / 18.f, 0.f, 1.f), Gradi = FMath::Lerp(34.f, 88.f, Caldo_) + (TempoCaldo > 18.f ? FMath::Min(8.f, TempoCaldo - 18.f) : 0.f);
+	if (Mercurio) { Mercurio->SetActorScale3D(FVector(1.f, 1.f, FMath::Max(0.1f, 0.25f + (Gradi - 20.f) * 0.052f + 0.02f * Caldo_ * FMath::Sin(9.f * GetWorld()->GetTimeSeconds())))); }
+	if (LuceTermometro) { LuceTermometro->PointLightComponent->SetLightColor(FMath::Lerp(Azzurro, FLinearColor(1.f, 0.42f, 0.12f), Caldo_)); }
 	AggiornaAcqua(DeltaSeconds);
 	AggiornaBolle(DeltaSeconds);
 	AggiornaBruno(DeltaSeconds);

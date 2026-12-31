@@ -117,6 +117,7 @@ void ASerbatoioGameMode::Costruisci()
 	Punto(FVector(3300.f, -Meta + 112.f, 128.f), FVector::RightVector, 3.f, TEXT("stringi il perno del galleggiante"), true);
 	if (AStaticMeshActor* Perdita = Pezzo(TEXT("raffr_tappo"), FVector(2380.f, Meta - 20.f, 128.f))) { Perdita->SetActorRotation(FRotationMatrix::MakeFromZ(-FVector::RightVector).Rotator()); }
 	Punto(FVector(2380.f, Meta - 44.f, 128.f), -FVector::RightVector, 2.6f, TEXT("premi la guarnizione"), true);
+	Aria(EAria::Vapore, 0.5f);
 	Compito(0, TEXT("Trova la prima goccia: il filtro"), TEXT("Goccia più avanti, oltre le due pareti forate.|Batti con F e segui la goccia: è in fondo, un po' a sinistra. Tieni premuto E."));
 	Compito(1, TEXT("La goccia si è spostata: il perno"), TEXT("È vicino al filtro, sulla parete di sinistra.|Accostati alla parete di sinistra, dove l'eco disegna una leva, e tieni premuto E."));
 	Compito(2, TEXT("L'ultima goccia: la guarnizione"), TEXT("Adesso goccia dalla parte opposta, a destra, tornando indietro.|È sulla parete di destra, tra le due pareti forate. Attento al soffio: lì c'è vapore, non battere."));

@@ -12,7 +12,7 @@ caso = random.Random(21); pezzi = []; X = giro(90, 'Y')
 def fatto(p, cubo=2.0): pezzi.append(p.salva(cubo))
 _grumo = grumo; _quanti = [0]
 def grumo(p, m, dove, r, scala=(1, 1, .4), storto=.16):
-    _quanti[0] += 1; _grumo(p, m, dove @ giro(caso.uniform(0, 360)), r, scala, _quanti[0], storto * 2.4)
+    _quanti[0] += 1; _grumo(p, m, dove @ giro(caso.uniform(0, 360)), r, scala, _quanti[0], storto * 2.4, 3)
 
 # Parete grezza di fonderia: ondulata dalla sabbia dell'anima, con le croste di calcare. Guarda verso -Y; combacia ogni quattro metri.
 for n in range(2):
@@ -22,18 +22,18 @@ for n in range(2):
     for i in range(nx):
         for j in range(nz): bm.faces.new((V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]))  # guarda dentro il corridoio
     p.unisci(bm, "ghisa")
-    for k in range(90):
-        x, z = caso.uniform(-1.8, 1.8), ALTO * caso.random() ** 1.6; grumo(p, "pietra" if k % 4 else "brina", T((x, fuori(x, z) + .03, z)) @ giro(90, 'X'), .05 + .22 * caso.random() ** 2.5, (1.3, 1, .35))
+    for k in range(170):
+        x, z = caso.uniform(-1.8, 1.8), ALTO * caso.random() ** 2.2; grumo(p, "pietra" if k % 9 else "brina", T((x, fuori(x, z) + .02, z)) @ giro(90, 'X'), .025 + .17 * caso.random() ** 4, (1.3, 1, .45))
     fatto(p)
 # Canna: la schiena di un cilindro che sporge nel corridoio, con i segni del tornio e la ruggine a colature.
 p = Pezzo("raffr_canna"); prof = [(3.2, 0)]
 for k in range(18): z = .3 + .48 * k; prof += [(3.2, z), (3.16, z + .05), (3.16, z + .10), (3.2, z + .15)]
 p.tornito(prof + [(3.2, ALTO)], "ghisa", 96); p.tornito([(3.2, .0), (3.55, .0), (3.45, .25), (3.2, .5)], "ghisa", 96); p.tornito([(3.2, ALTO - .5), (3.45, ALTO - .25), (3.55, ALTO)], "ghisa", 96)
-for k in range(60): g, z = caso.uniform(0, 6.28), ALTO * caso.random(); grumo(p, "pietra", T((3.18 * math.cos(g), 3.18 * math.sin(g), z)) @ giro(math.degrees(g)) @ giro(90, 'Y'), caso.uniform(.08, .3), (2.2, .7, .16))
+for k in range(60): g, z = caso.uniform(0, 6.28), ALTO * caso.random(); grumo(p, "pietra", T((3.18 * math.cos(g), 3.18 * math.sin(g), z)) @ giro(math.degrees(g)) @ giro(90, 'Y'), .04 + .18 * caso.random() ** 3, (2.0, .8, .22))
 fatto(p)
 # Fondo e volta, quattro per otto.
 p = Pezzo("raffr_fondo"); p.blocco((4.0, 9.0, .6), "ghisa", T((0, 0, -.3)), .02)
-for k in range(110): grumo(p, caso.choice(("pietra", "pietra", "pietra", "scuro", "brina")), T((caso.uniform(-1.9, 1.9), caso.uniform(-3.8, 3.8), 0)), .06 + .24 * caso.random() ** 2, (1.4, 1.1, .3))
+for k in range(210): x = caso.uniform(-1.9, 1.9); y = 3.9 * math.copysign(caso.random() ** .55, caso.uniform(-1, 1)); grumo(p, caso.choice(("pietra",) * 7 + ("scuro", "scuro", "brina")), T((x, y, 0)), .025 + .20 * caso.random() ** 4, (1.4, 1.1, .42))  # si ferma contro le pareti
 fatto(p)
 p = Pezzo("raffr_volta"); p.blocco((4.0, 9.0, .7), "ghisa", T((0, 0, ALTO + .35)), .02); taglia(p, raggio=1.1, alto=3, dove=T((0, 0, ALTO + .4)))
 p.tornito([(1.1, ALTO - .12), (1.4, ALTO - .12), (1.5, ALTO + .02), (1.1, ALTO + .7)], "acciaio", 64)
@@ -86,6 +86,17 @@ V = [[bm.verts.new((4 * (i / n - .5), 14 * (j / n - .5), .05 * math.sin(2 * math
 for i in range(n):
     for j in range(n): bm.faces.new((V[i][j], V[i + 1][j], V[i + 1][j + 1], V[i][j + 1]))
 bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=.02); p.unisci(bm, "ghiaccio"); fatto(p)
+
+# Il termometro della vaschetta: dice da lontano quanto manca perche la valvola si apra. Guarda verso -X; la colonna rossa la allunga il gioco.
+def cifra(p, testo, alto, dove, m="scuro"):
+    c = bpy.data.curves.new("t", "FONT"); c.body, c.size, c.extrude, c.align_x, c.align_y = testo, alto, .008, "CENTER", "CENTER"; f = "C:/Windows/Fonts/arialbd.ttf"; c.font = bpy.data.fonts.load(f, check_existing=True) if os.path.exists(f) else c.font
+    o = bpy.data.objects.new("t", c); scena.collection.objects.link(o); bm = bmesh.new(); bm.from_mesh(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()); p.unisci(bm, m, dove @ giro(-90) @ giro(90, 'X')); bpy.data.objects.remove(o)
+p = Pezzo("raffr_termometro"); p.blocco((.16, 2.5, 6.6), "bianco", T((.09, 0, 3.3)), .10); p.blocco((.06, 2.7, 6.8), "acciaio", T((.15, 0, 3.3)), .08); p.blocco((.03, 2.1, .95), "rosso", T((-.005, 0, 5.05 + .30)), .02)
+for g in range(20, 111, 2): z = .70 + (g - 20) * .052; p.blocco((.03, .46 if g % 10 == 0 else .24, .030), "scuro", T((-.01, -.42, z)), .004); cifra(p, str(g), .30, T((-.012, -.92, z))) if g % 20 == 0 else None
+z = .70 + (88 - 20) * .052; p.blocco((.05, 1.3, .06), "rosso", T((-.03, .52, z)), .01); cifra(p, "APRE", .40, T((-.03, .78, z + .30)), "bianco"); cifra(p, "88\u00b0", .34, T((-.03, .80, z - .26)), "rosso")
+p.tornito([(.20, .50), (.24, .50), (.24, 5.75), (.20, 5.80), (0, 5.82)], "ghiaccio", 32, T((-.06, 0, 0))); p.tornito([(0, .06), (.22, .10), (.32, .26), (.32, .42), (.20, .60), (0, .62)], "rosso", 40, T((-.10, 0, 0))); [p.tornito([(.25, z), (.29, z + .02), (.29, z + .10), (.25, z + .12)], "acciaio", 32, T((-.06, 0, 0)), chiuso=True) for z in (.78, 3.1, 5.55)]
+[p.bullone(.10, T((.0, y, z)) @ giro(-90, 'Y'), "acciaio") for y in (-1.08, 1.08) for z in (.25, 6.35)]; fatto(p, 1.0)
+p = Pezzo("raffr_mercurio"); p.tornito([(0, 0), (.215, 0), (.215, 1), (0, 1)], "rosso", 32); fatto(p, 1.0)
 
 if len(ARG) > 1:
     scena.render.engine = 'BLENDER_WORKBENCH'; d = scena.display.shading; d.light = 'STUDIO'; d.color_type = 'MATERIAL'; d.show_cavity = True; d.show_backface_culling = True; d.show_shadows = True

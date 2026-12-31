@@ -144,7 +144,8 @@ void AImpiantoGameMode::Costruisci()
 	// I guasti: un morsetto allentato, un fusibile da spingere in sede, una guaina bruciata.
 	const FVector G0(Inizio(1) + 400.f, 720.f, 120.f), G1(Inizio(2) + 400.f, -700.f, 124.f), G2(Inizio(3) + 380.f, 690.f, 116.f);
 	Schiera(TEXT("imp_chip"), FTransform(FRotator(90.f, 0.f, 90.f), G0 + FVector(0.f, 110.f, 130.f)));
-	Pezzo(TEXT("sala_guasto"), G0, 90.f);
+	Pezzo(TEXT("guasto_morsetto"), G0, 90.f);
+	Aria(EAria::Braci, 0.35f);
 	Punto(G0, -FVector::RightVector, 3.f, TEXT("stringi il morsetto"), true);
 	if (AStaticMeshActor* F = Pezzo(TEXT("imp_fusibile_b"), G1 + FVector(0.f, -56.f, 0.f))) { F->SetActorRotation(FRotationMatrix::MakeFromZX(FVector::RightVector, FVector::ForwardVector).Rotator()); F->SetActorLocation(G1 - FVector(0.f, 436.f, 0.f)); }
 	Punto(G1, FVector::RightVector, 2.6f, TEXT("spingi il contatto in sede"), true);

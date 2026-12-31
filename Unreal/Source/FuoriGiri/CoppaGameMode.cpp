@@ -26,7 +26,7 @@ namespace
 	const float Paratie[] = { 1500.f, 3000.f, 4500.f };
 	const FVector Pescante(3750.f, 0.f, 0.f);
 	const FVector Foro(2200.f, -200.f, Fondo);
-	const FVector Uscita(Lungo - 20.f, 200.f, Fondo + 107.f);
+	const FVector Uscita(Lungo - 136.f, 200.f, Fondo + 107.f); // la parete di fondo e spessa piu di un metro: il bordo sta davanti
 	const FLinearColor Ambra(1.f, 0.56f, 0.22f);
 	const FLinearColor Freddo(0.45f, 0.62f, 0.85f);
 }
@@ -92,12 +92,15 @@ void ACoppaGameMode::Costruisci()
 
 	Pezzo(TEXT("varco_acciaio"), FVector(-12.f, -LatoCosta, CimaCosta + 107.f), 180.f);
 	Pezzo(TEXT("varco_acciaio"), Uscita, 0.f);
+	Solido(FVector(Lungo - 55.f, 0.f, 300.f), FVector(120.f, 3200.f, 1500.f));
 	Tappo = Pezzo(TEXT("coppa_tappo"), Foro + FVector(0.f, 0.f, -20.f));
 
 	// Le tre bocche: in fondo alle due paratie esterne e sul tubo del pescante.
 	const FVector Bocche[] = { FVector(Paratie[0], -Meta + 30.f, 235.f), FVector(Paratie[2], Meta - 30.f, 235.f), Pescante + FVector(-85.f, 0.f, 175.f) };
 	const FVector Versi[] = { FVector::RightVector, -FVector::RightVector, -FVector::ForwardVector };
 	const TCHAR* Detti[] = { TEXT("strappa la limatura"), TEXT("stringi la griglia"), TEXT("libera la pompa") };
+	Aria(EAria::Gocce, 1.4f);
+	Aria(EAria::Vapore, 0.7f);
 	Compito(Sinistra, TEXT("Libera la prima bocca della pompa"), TEXT("È sulla prima parete che attraversa il lago, contro il fianco sinistro.|Sali sulla parete, vai a sinistra fino in fondo e tieni premuto E. Le viti che trovi si possono spingere giù: il rumore attira il Battito altrove."));
 	Compito(Destra, TEXT("Raggiungi l'altra bocca"), TEXT("È sulla terza parete, contro il fianco destro.|Passa da una parete all'altra lungo le costole, piano con CTRL. Una vite buttata lontano ti dà tempo."));
 	Compito(Centro, TEXT("Libera il pescante, in mezzo al lago"), TEXT("Sta al centro, tra la seconda e la terza parete.|Butta giù una vite dalla parte opposta, poi raggiungi la testa della pompa e tieni premuto E."));

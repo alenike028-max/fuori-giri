@@ -5,6 +5,7 @@ Un'unita e un metro nel gioco. La strada corre lungo X, a quota zero, larga nove
 """
 import os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import random
 from pezzi import *
 
 caso = random.Random(2240); pezzi = []; X, Y = giro(90, 'Y'), giro(90, 'X')
@@ -46,7 +47,7 @@ p = Pezzo("notte_lampione"); p.tornito([(.16, 0), (.16, .5), (.10, .56), (.055, 
 # Una goccia ferma: lunga come la vede chi corre.
 p = Pezzo("notte_goccia"); p.tornito([(0, -.13), (.006, -.115), (.008, -.09), (.004, .02), (0, .15)], "ghiaccio", 8); fatto(p, .5)
 # La colonnina SOS, con la cornetta.
-p = Pezzo("notte_sos"); p.blocco((.34, .30, 1.5), "rosso", T((0, 0, .75)), .05); p.blocco((.40, .36, .06), "scuro", T((0, 0, 1.53)), .02); p.blocco((.02, .22, .42), "nylon", T((-.172, 0, 1.18)), .01); p.blocco((.012, .20, .10), "luce", T((-.178, 0, 1.44)), .004)
+p = Pezzo("notte_sos"); p.blocco((.34, .30, 1.5), "rosso", T((0, 0, .75)), .05); p.blocco((.40, .36, .06), "scuro", T((0, 0, 1.53)), .02); p.blocco((.02, .22, .42), "nylon", T((-.172, 0, 1.18)), .01); p.blocco((.012, .20, .10), "bianco", T((-.178, 0, 1.44)), .004)
 p.blocco((.05, .055, .26), "scuro", T((-.215, .05, 1.18)), .02); [p.tornito([(0, -.03), (.036, -.03), (.042, .02), (0, .03)], "scuro", 20, T((-.215, .05, z)) @ giro(-90, 'Y')) for z in (1.06, 1.30)]
 for k in range(12): p.blocco((.01, .016, .016), "acciaio", T((-.184, -.05 + .025 * (k % 3), 1.10 + .028 * (k // 3))), .003)
 p.tornito([(.30, 0), (.30, .06), (.24, .08), (0, .08)], "pietra", 32); fatto(p, 1)
@@ -87,6 +88,42 @@ for j in range(15):
         g = T((0, 0, z)) @ giro(360 * k / n + 17 * j + caso.uniform(-7, 7)) @ giro(16 + caso.uniform(-5, 7), 'Y'); l = r * caso.uniform(.82, 1.1)
         lastra(p, [(0, .02)] + [(l * u, w * r * .17 * (1 - u) + (.05 if i % 2 else 0)) for i, (u, w) in enumerate(((.2, 1), (.32, .8), (.45, 1), (.58, .8), (.72, 1), (.86, .8)))] + [(l, 0)] + [(l * u, -w * r * .17 * (1 - u) - (.05 if i % 2 else 0)) for i, (u, w) in enumerate(((.86, .8), (.72, 1), (.58, .8), (.45, 1), (.32, .8), (.2, 1)))] + [(0, -.02)], -.03, .01, "foglia", g)
 fatto(p, 2)
+
+# Il sogno che torna negli altri luoghi: una goccia ferma a mezz'aria e una candelina di compleanno. Quella sera Nina compiva sette anni.
+p = Pezzo("notte_sospesa"); p.tornito([(0, -.0135), (.0070, -.0118), (.0112, -.0060), (.0118, .0005), (.0098, .0070), (.0058, .0135), (.0022, .0200), (0, .0245)], "acqua", 24); fatto(p, .3)
+p = Pezzo("notte_candelina"); p.tornito([(0, -.075), (.0078, -.075), (.0082, -.072), (.0080, .066), (.0066, .073), (0, .071)], "bianco", 28)
+for s in (0, math.pi):          # le righe a spirale
+    bm = bmesh.new(); f = []
+    for i in range(73): g = s + i * .2; z = -.070 + .134 * i / 72; f.append([bm.verts.new((r * math.cos(g + d), r * math.sin(g + d), z + h)) for r, d, h in ((.0079, -.24, 0), (.0089, 0, .0014), (.0079, .24, .0028))])
+    for a, b in zip(f, f[1:]): [bm.faces.new((a[j], b[j], b[j + 1], a[j + 1])) for j in range(2)]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); p.unisci(bm, "rosso")
+p.tornito([(0, .070), (.0010, .070), (.0009, .083), (0, .084)], "scuro", 8); p.tornito([(0, .080), (.0030, .083), (.0046, .089), (.0040, .097), (.0020, .107), (0, .117)], "luce", 20)
+for k in range(5): g = k * 1.9; p.tornito([(0, .010), (.0016, .006), (.0022, -.004), (.0016, -.012), (0, -.014)], "bianco", 10, T((.0080 * math.cos(g), .0080 * math.sin(g), .050 - .011 * k)))      # la cera che cola
+fatto(p, .3)
+
+# Le visioni della notte: la luna e la testa di un bullone, sette candeline segnano la strada, i fulmini restano appesi.
+p = Pezzo("notte_luna"); p.tornito([(0, .16), (.36, .16), (.40, .145), (.435, .10), (.44, .02), (.44, -.12), (0, -.12)], "acciaio", 6, giro(-90, 'Y')); p.tornito([(.40, -.13), (.53, -.13), (.56, -.10), (.56, -.02), (.53, .0), (.40, .01)], "metallo", 96, giro(-90, 'Y'), chiuso=True)
+p.tornito([(0, .155), (.150, .155), (.165, .163), (.150, .166), (0, .166)], "metallo", 48, giro(-90, 'Y')); p.blocco((.012, .055, .36), "giallo", T((-.168, 0, .17)) @ giro(4, 'X'), .004)
+c_ = bpy.data.curves.new("t", "FONT"); c_.body, c_.size, c_.extrude, c_.align_x, c_.align_y = "8.8", .13, .006, "CENTER", "CENTER"; o_ = bpy.data.objects.new("t", c_); scena.collection.objects.link(o_); bm = bmesh.new(); bm.from_mesh(o_.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()); p.unisci(bm, "scuro", T((-.166, 0, -.235)) @ giro(-90) @ giro(90, 'X')); bpy.data.objects.remove(o_)
+for k in range(26): g, r = caso.uniform(0, 6.283), caso.uniform(.03, .36); grumo(p, "pietra", T((-.160, r * math.cos(g), r * math.sin(g))) @ giro(90, 'Y'), caso.uniform(.008, .035), (1, 1, .12), k, .4)      # crateri di ruggine
+fatto(p, .5)
+p = Pezzo("notte_cera"); p.tornito([(0, -.075), (.0078, -.075), (.0082, -.072), (.0080, .066), (.0066, .073), (0, .071)], "bianco", 28); p.tornito([(0, .070), (.0010, .070), (.0009, .083), (0, .084)], "scuro", 8)
+for s in (0, math.pi):
+    bm = bmesh.new(); f = []
+    for i_ in range(73): g = s + i_ * .2; z = -.070 + .134 * i_ / 72; f.append([bm.verts.new((r * math.cos(g + d), r * math.sin(g + d), z + h)) for r, d, h in ((.0079, -.24, 0), (.0089, 0, .0014), (.0079, .24, .0028))])
+    for a, b in zip(f, f[1:]): [bm.faces.new((a[j], b[j], b[j + 1], a[j + 1])) for j in range(2)]
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); p.unisci(bm, "azzurro")
+fatto(p, .3)
+p = Pezzo("notte_fiamma"); p.tornito([(0, 0), (.0030, .003), (.0046, .009), (.0040, .017), (.0020, .027), (0, .037)], "luce", 20); fatto(p, .3)
+for n in range(3):
+    p = Pezzo(f"notte_saetta_{n}"); r_ = random.Random(40 + n)
+    def ramo(a, d, l, r, liv):
+        q = [Vector(a)]
+        for _ in range(int(l / 2.2)): d = (d + Vector((r_.uniform(-.5, .5), r_.uniform(-.5, .5), r_.uniform(-.28, .12)))).normalized(); q.append(q[-1] + d * r_.uniform(1.2, 3.0))
+        for i_, (A, B) in enumerate(zip(q, q[1:])):
+            e = B - A; k = r * (1 - .75 * i_ / len(q)); p.tornito([(k, 0), (k * .94, e.length)], "luce", 5, T(A) @ e.to_track_quat('Z', 'Y').to_matrix().to_4x4())
+            if liv < 2 and r_.random() < .20: ramo(B, (d + Vector((r_.uniform(-1, 1), r_.uniform(-1, 1), -.1))).normalized(), l * .38, r * .45, liv + 1)
+    ramo((0, 0, 0), Vector((0, 0, -1)), 74, .26, 0); fatto(p, 4)
 
 if len(ARG) > 1:
     scena.render.engine = 'BLENDER_WORKBENCH'; d = scena.display.shading; d.light = 'STUDIO'; d.color_type = 'MATERIAL'; d.show_cavity = True; d.show_backface_culling = True; d.show_shadows = True

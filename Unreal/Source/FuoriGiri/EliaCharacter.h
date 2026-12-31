@@ -36,6 +36,11 @@ public:
 	// Si mette davanti al punto e ci lavora: con la chiave, con un dito, con due mani; nullo per smettere.
 	// Fuori: da che parte guarda il pezzo. Se ci arriva di lato, fa un passo e gli si mette davanti; se e basso si china, se e alto si allunga.
 	void LavoraSu(const FVector* Dado, EGesto Come = EGesto::Stringe, const FVector* Fuori = nullptr);
+	// Aggrappato a qualcosa che si muove: le mani restano su quel punto e il corpo segue. Nullo: lascia la presa, con la spinta che aveva.
+	void Appendi(const FVector* Presa, const FVector& Verso = FVector::ForwardVector);
+	// Chi spinge qualcosa di grande che gira cammina con lei.
+	void SpingeVerso(const FVector& Verso) { if (bLavora) { VersoLavoro = Verso.GetSafeNormal2D(); const FVector Qui = GetActorLocation(); PostoPrima = FVector(Qui.X, Qui.Y, PostoPrima.Z); PostoTorna = PostoPrima; } }
+	bool Appeso() const { return bAppeso; }
 	// Durante una scena guidata le braccia si vedono solo se richieste: gesto, istante in secondi, quanto sono alzate (0 fuori vista).
 	void ManiInScena(const TCHAR* Gesto, float Secondi, float Quanto);
 	static UAnimSequenceBase* CaricaGesto(const TCHAR* Nome);
@@ -49,6 +54,8 @@ public:
 	// Colpo che si sente negli occhi: la visuale trema e i colori si separano. Da 0 a 1.
 	void Scossa(float Quanto) { Tremito = FMath::Max(Tremito, Quanto); }
 	void Lampo(float Quanto) { Bagliore = FMath::Max(Bagliore, Quanto); }
+	// Quando parla Vera il mondo prende i colori di quella notte. Da 0 a 1.
+	void Sogna(float Quanto);
 	// Un battito di palpebre: buio di colpo, poi si riaprono.
 	void Batti() { Palpebre = 1.f; }
 	// Riapre gli occhi da terra e si rialza.
@@ -126,6 +133,8 @@ private:
 	EGesto GestoOra = EGesto::Niente;
 	FVector PostoPrima = FVector::ZeroVector; // da dove si e sporto: li torna, se intanto e finito dentro qualcosa
 	FVector PostoTorna = FVector::ZeroVector;
+	FVector ViaAppeso = FVector::ZeroVector;
+	bool bAppeso = false;
 	FVector VersoLavoro = FVector::ForwardVector;
 	float AlzaLavoro = 0.f;
 	bool bTorna = false;

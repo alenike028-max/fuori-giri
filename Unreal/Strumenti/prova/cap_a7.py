@@ -25,4 +25,4 @@ def capitolo():
         if g.piedi()>1950 and g.pos().y<-150: break
         yield from g.aspetta(2)
     if not esito(g.piedi()>1950,f"in cima, prove {n+1}: {g.pos().to_tuple()}"): g.e.set_actor_location(V(4660,-330,2110),False,True); yield from g.aspetta(.4)
-    yield from g.cammina(4705,-350,20,5); g.guarda(0,0); yield from g.tieni(4,"08_tenditore"); g.guarda(180,-10); yield from g.aspetta(4); yield from g.scatto("09_silenzio"); yield from g.aspetta(9.5); yield from g.cammina(4390,-330,30,6); g.guarda(180,0); yield from g.scatto("10_varco"); yield from g.esci("a8")
+    yield from g.cammina(4705,-350,20,5); g.guarda(0,0); yield from g.tieni(4,"08_tenditore"); g.guarda(180,-10); yield from g.aspetta(4); yield from g.scatto("09_silenzio"); yield from g.aspetta(6); g.guarda(140,20); yield from g.scatto("10_sogno"); yield from g.aspetta(8); g.guarda(130,48); yield from g.scatto("11_cofano"); yield from g.aspetta(5); g.guarda(130,42); yield from g.scatto("12_mano"); yield from g.cammina(4700,-560,30,6); yield from g.cammina(4700,-860,30,6); g.guarda(-90,0); yield from g.scatto("13_varco"); yield from g.esci("a8")

@@ -12,6 +12,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GlobalRenderResources.h"
 #include "Kismet/GameplayStatics.h"
+#include "LogicaMovenze.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Rendering/SlateRenderer.h"
 #include "Schizzo.h"
@@ -69,6 +70,8 @@ namespace
 	// Carattere disegnato alla grandezza giusta: ingrandire quello del motore lo sgrana.
 	FSlateFontInfo Carattere(float Corpo, const TCHAR* Peso) { return FCoreStyle::GetDefaultFontStyle(Peso, FMath::Max(6, FMath::RoundToInt(Corpo))); }
 }
+
+#include "OcchioInAlto.inl"
 
 void ACilindroHUD::Disegna(EModo Modo, float X, float Y, float W, float H, float Alfa, float Riempi, const FLinearColor& Colore)
 {
@@ -814,6 +817,45 @@ void ACilindroHUD::DisegnaSchizzo(const ACapitoloGameMode& Gioco, float W, float
 	Scrivi(Nome, (W - Largo(Nome, Corpo, TEXT("Light"), Aria)) / 2.f, H * 0.76f, Corpo, Con(Latte, Alfa * FMath::Clamp((T - 1.9f) / 0.5f, 0.f, 1.f)), TEXT("Light"), Aria);
 }
 
+void ACilindroHUD::OcchioInAlto(const ACapitoloGameMode& Gioco, float W, float S, float Delta)
+{
+	const float Ora = GetWorld()->GetTimeSeconds(), Quanto = Gioco.InPassaggio() ? 0.f : Gioco.Attenzione();
+	const int32 Grado = Quanto < 0.2f ? 0 : Quanto < 0.6f ? 1 : Quanto < 0.9f ? 2 : 3;
+	// L'allarme scatta subito; per calmarsi aspetta un momento, altrimenti l'occhio sfarfalla.
+	if (Grado > OcchioGrado || (Grado < OcchioGrado && Ora - OcchioDa > 0.8f))
+	{
+		if (Grado > OcchioGrado) { OcchioColpo = 1.f; }
+		OcchioGrado = Grado;
+		OcchioDa = Ora;
+	}
+	const float Meta[] = { 0.f, 0.35f, 0.7f, 1.f }, Apre[] = { 0.f, 0.42f, 0.86f, 1.12f }, Vede[] = { 0.f, 0.6f, 0.95f, 1.f };
+	OcchioAlfa = FMath::FInterpTo(OcchioAlfa, Vede[OcchioGrado], Delta, OcchioGrado ? 7.f : 2.5f);
+	if (OcchioAlfa < 0.01f) { OcchioAllarme = OcchioAperto = 0.f; return; }
+	// Tra un grado e l'altro la lancetta sale piano con quello che succede davvero.
+	OcchioAllarme = FMath::FInterpTo(OcchioAllarme, FMath::Max(Meta[OcchioGrado], OcchioGrado ? Quanto : 0.f), Delta, OcchioGrado == 3 ? 12.f : 5.f);
+	OcchioColpo = FMath::FInterpTo(OcchioColpo, 0.f, Delta, 5.f);
+	const float Ciglia = OcchioGrado < 3 ? Movenze::Battito(FMath::Fmod(Ora, 4.3f), 0.26f) : 0.f;
+	OcchioAperto = FMath::FInterpTo(OcchioAperto, Apre[OcchioGrado], Delta, 9.f);
+	// Chi cerca guarda qua e la, a scatti. Chi ha trovato fissa dritto.
+	const float Fermo = FMath::FloorToFloat(Ora / 0.85f);
+	OcchioVerso = FMath::Vector2DInterpTo(OcchioVerso, OcchioGrado == 1 ? FVector2D(0.85f * FMath::Sin(2.4f * Fermo), 0.5f * FMath::Cos(3.1f * Fermo)) : FVector2D::ZeroVector, Delta, 14.f);
+
+	const FVector2D C(W / 2.f + (OcchioGrado == 3 ? 1.2f * S * FMath::Sin(47.f * Ora) : 0.f), 54.f * S);
+	const float R = S * (24.f + 7.f * OcchioAllarme + 5.f * OcchioColpo);
+	Disegna(Velo, C.X - 95.f * S, C.Y - 60.f * S, 190.f * S, 125.f * S, 0.42f * OcchioAlfa, 0.f, FLinearColor::Black);
+	FLista L;
+	Occhio(L, C, R, OcchioAperto * (1.f - 0.94f * Ciglia), OcchioVerso, OcchioAllarme, Ora, OcchioAlfa);
+	Stendi(L);
+	// Le parole solo quando cambia qualcosa: poi basta l'occhio.
+	const TCHAR* Dice[] = { TEXT(""), TEXT("TI CERCA"), TEXT("TI GUARDA"), TEXT("VUOLE PRENDERTI") };
+	const float Parole = OcchioAlfa * (1.f - FMath::SmoothStep(2.2f, 3.2f, Ora - OcchioDa));
+	if (OcchioGrado && Parole > 0.02f)
+	{
+		const float Corpo = 6.5f * S, Aria = 2.4f * S;
+		Scrivi(Dice[OcchioGrado], W / 2.f - Largo(Dice[OcchioGrado], Corpo, TEXT("Bold"), Aria) / 2.f, C.Y + R * 0.72f, Corpo, Con(OcchioGrado == 3 ? Rosso : OcchioGrado == 2 ? Ambra : Latte, Parole), TEXT("Bold"), Aria);
+	}
+}
+
 void ACilindroHUD::DrawHUD()
 {
 	Super::DrawHUD();
@@ -831,6 +873,17 @@ void ACilindroHUD::DrawHUD()
 		const float Aria = 14.f * S, Corpo = 58.f * S;
 		Scrivi(TEXT("A QUARTER TURN"), (W - Largo(TEXT("A QUARTER TURN"), Corpo, TEXT("Light"), Aria)) / 2.f, H * 0.40f, Corpo, Latte, TEXT("Light"), Aria);
 		Disegna(Filo, W / 2.f - 210.f * S, H * 0.55f, 420.f * S, FMath::Max(1.f, 1.5f * S), 0.8f, 0.f, Ambra);
+		if (Gioco->Epilogo > 0)
+		{
+			const TCHAR* Frasi[] = { TEXT("Un quarto di giro. Un rumore da niente."), TEXT("Il rumore è passato. Tu sei ancora lì dentro."), TEXT("Motore spento. Nessun colpo.") };
+			const TCHAR* Nomi[] = { TEXT("SCAPPI"), TEXT("RIPARI"), TEXT("RACCONTI") };
+			const int32 k = FMath::Clamp(Gioco->Epilogo, 1, 3) - 1, Quanti = FMath::CountBits(static_cast<uint64>(Gioco->FinaliVisti & 7));
+			Scrivi(Frasi[k], (W - Largo(Frasi[k], 15.f * S)) / 2.f, H * 0.585f, 15.f * S, Latte);
+			const FString Riga = FString::Printf(TEXT("FINALE %d DI 3  ·  %s  ·  %s"), k + 1, Nomi[k], Quanti >= 3 ? TEXT("LI HAI VISTI TUTTI") : *FString::Printf(TEXT("VISTI %d SU 3"), Quanti));
+			Scrivi(Riga, (W - Largo(Riga, 7.5f * S, TEXT("Bold"), 2.4f * S)) / 2.f, H * 0.655f, 7.5f * S, Ambra, TEXT("Bold"), 2.4f * S);
+			const TCHAR* Crediti[] = { TEXT("Un gioco di Alessandro Fina"), TEXT("Musica della radio: In Your Arms, Backbay Lounge, Cool Vibes, di Kevin MacLeod (incompetech.com), licenza Creative Commons Attribuzione 4.0") };
+			for (int32 r = 0; r < 2; ++r) { Scrivi(Crediti[r], (W - Largo(Crediti[r], 8.f * S)) / 2.f, H * (0.715f + 0.030f * r), 8.f * S, Con(Latte, 0.6f)); }
+		}
 		Comando(TEXT("Esc"), TEXT("esci"), Comando(TEXT("Invio"), TEXT("torna all'inizio"), W / 2.f - 150.f * S, H * 0.82f, S, 0.8f) + 28.f * S, H * 0.82f, S, 0.8f);
 		return;
 	}
@@ -856,6 +909,7 @@ void ACilindroHUD::DrawHUD()
 	}
 	if (Gioco->InvitoAttivo < 0) { Disegna(PuntoTondo, W / 2.f - 5.f * S, H / 2.f - 5.f * S, 10.f * S, 10.f * S, 0.55f); }
 	Invito(*Gioco, W, H, S, Delta);
+	OcchioInAlto(*Gioco, W, S, Delta);
 
 	// Un consiglio, in basso: compare e svanisce piano.
 	const FString Consiglio = Gioco->InvitoAttivo < 0 ? Gioco->Suggerimento : FString();

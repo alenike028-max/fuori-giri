@@ -1,4 +1,4 @@
-"""Da vita a Bruno e Sara: uno scheletro nostro (niente di Epic) con occhi, palpebre e dita.
+"""Da vita a Bruno e Sara: uno scheletro nostro (niente di Epic) con occhi, palpebre, mandibola, fronte e dita.
 
 blender -b --factory-startup -P crea_giganti.py -- [cartella_foto]
 Parte dai modelli MakeHuman (CC0) di modelli/unreal e scrive gigante_bruno.fbx e gigante_sara.fbx.
@@ -10,7 +10,8 @@ import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 
 ARG = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-MODELLI = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "modelli", "unreal")
+MODELLI = os.environ.get("GIGANTI_MODELLI") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "modelli", "unreal")
+USCITA = os.environ.get("GIGANTI_USCITA") or MODELLI
 
 # Giunture misurate sul modello: x a sinistra, -y in avanti, z in alto. Polso: da dove comincia la mano.
 CHI = {
@@ -18,7 +19,7 @@ CHI = {
                   clavicle_l=(.03, .03, 1.44), upperarm_l=(.185, .035, 1.45), lowerarm_l=(.25, .01, 1.18), hand_l=(.262, -.255, 1.04), polso=-.25, dito=1.),
     "sara": dict(pelvis=(0, -.01, .92), spine_01=(0, -.01, 1.03), spine_02=(0, 0, 1.17), neck=(0, -.045, 1.37), head=(0, -.07, 1.45),
                  clavicle_l=(.025, -.02, 1.29), upperarm_l=(.15, -.01, 1.295), lowerarm_l=(.19, -.015, 1.055), hand_l=(.205, -.185, .945), polso=-.175, dito=.92)}
-PADRE = {"pelvis": None, "spine_01": "pelvis", "spine_02": "spine_01", "neck": "spine_02", "head": "neck"}
+PADRE = {"pelvis": None, "spine_01": "pelvis", "spine_02": "spine_01", "neck": "spine_02", "head": "neck", "mandibola": "head", "fronte": "head"}
 for q in "lr":
     PADRE |= {f"occhio_{q}": "head", f"palpebra_{q}": "head", f"clavicle_{q}": "spine_02", f"upperarm_{q}": f"clavicle_{q}", f"lowerarm_{q}": f"upperarm_{q}", f"hand_{q}": f"lowerarm_{q}"}
     for d in ("pollice", "indice", "medio", "anulare", "mignolo"):
@@ -89,6 +90,10 @@ def crea(chi):
         occhio = V[pezzi["occhi"]]; occhio = occhio[occhio[:, 0] * s > 0]
         G[f"occhio_{q}"] = G[f"palpebra_{q}"] = np.array([occhio[:, 0].mean(), occhio[:, 1].min() + .0148, (occhio[:, 2].min() + occhio[:, 2].max()) / 2])
 
+    # La mandibola gira attorno a un punto davanti all'orecchio; la fronte attorno al centro della testa.
+    occhi = (G["occhio_l"] + G["occhio_r"]) / 2
+    G["mandibola"] = occhi + [0, .068, -.030]; G["fronte"] = occhi + [0, .095, 0]
+
     # --- pesi: distanza dai segmenti delle ossa
     nomi = list(PADRE); W = np.zeros((len(V), len(nomi))); K = {n: i for i, n in enumerate(nomi)}
     coda = {"spine_01": G["spine_02"], "spine_02": G["neck"], "neck": G["head"], "head": G["head"] + [0, -.02, .15], "pelvis": G["spine_01"]}
@@ -137,6 +142,21 @@ def crea(chi):
         orlo = np.zeros(len(V), bool); orlo[pezzi["pelle"]] = orlo[pezzi["ciglia"]] = True
         t = (1 - gradino(alza, 30, 62)) * gradino(alza, -4, 6) * (1 - gradino(lontano, .021, .027)) * (1 - gradino(abs(e[:, 0]), .013, .019)) * orlo * (e[:, 1] < 0)
         solo(f"palpebra_{q}", t)
+    # Bocca: sopra e sotto si distinguono camminando sulla pelle. Dal naso si arriva prima al labbro di sopra, dal mento a quello di sotto.
+    testa = {i for i in range(len(P)) if vicini[i] and P[i, 2] > occhi[2] - .15 and P[i, 1] < occhi[1] + .13}
+    vicino = lambda z: min(testa, key=lambda i: abs(P[i, 0]) * 3 + abs(P[i, 2] - z) - .8 * (occhi[1] - P[i, 1]))
+    naso, mento = cammina([vicino(occhi[2] - .045)], vicini, testa), cammina([vicino(occhi[2] - .105)], vicini, testa)
+    lontano_ = np.array([(naso.get(k, .3) - mento.get(k, .3)) for k in unico]); r = V - G["mandibola"]
+    labbra = gradino(lontano_, -.010, .010)
+    giu = np.degrees(np.arctan2(-r[:, 2], -r[:, 1]))                       # sotto la linea tra l'orecchio e la bocca
+    guancia = gradino(giu, 14, 34) * (1 - gradino(giu, 74, 100))
+    bocca_ = np.linalg.norm((V - occhi - [0, -.012, -.070]) * [.8, .7, 1.], axis=1); q_ = 1 - gradino(bocca_, .020, .040)
+    dentro_ = np.zeros(len(V), bool); dentro_[pezzi["pelle"]] = True
+    solo("mandibola", (guancia * (1 - q_) + labbra * q_) * dentro_ * (V[:, 2] > occhi[2] - .15) * (V[:, 1] < G["mandibola"][1] + .03) * (abs(V[:, 0]) < .10))
+    # Fronte e sopracciglia: si alzano quando qualcosa sorprende.
+    ciglio = np.zeros(len(V), bool); ciglio[pezzi["pelle"]] = ciglio[pezzi["ciglia2"]] = True
+    alto = V[:, 2] - occhi[2]; palpebre = W[:, K["palpebra_l"]] + W[:, K["palpebra_r"]]
+    solo("fronte", gradino(alto, .010, .022) * (1 - gradino(alto, .034, .062)) * (V[:, 1] < occhi[1] + .03) * (1 - gradino(abs(V[:, 0]), .045, .066)) * ciglio * (1 - np.clip(palpebre * 1.5, 0, 1)))
     W /= W.sum(1, keepdims=True)
 
     # --- scheletro
@@ -159,7 +179,7 @@ def crea(chi):
     for b in ossa.pose.bones: b.matrix_basis = Matrix.Identity(4)
     me.transform(Matrix.Scale(100, 4)); arm.transform(Matrix.Scale(100, 4)); scena.unit_settings.scale_length = .01
     bpy.ops.object.select_all(action='DESELECT'); corpo.select_set(True); ossa.select_set(True); bpy.context.view_layer.objects.active = ossa
-    file = os.path.join(MODELLI, f"gigante_{chi}.fbx")
+    file = os.path.join(USCITA, f"gigante_{chi}.fbx")
     bpy.ops.export_scene.fbx(filepath=file, use_selection=True, object_types={'ARMATURE', 'MESH'}, axis_forward='Y', axis_up='Z', add_leaf_bones=False, bake_anim=False, mesh_smooth_type='FACE', path_mode='STRIP')
     print("GIGANTE", chi, "vertici", len(V), "ossa", len(nomi), round(os.path.getsize(file) / 1e6, 1), "MB")
 
@@ -182,6 +202,12 @@ def fotografa(chi, scena, corpo, ossa, G):
         scena.render.filepath = os.path.join(ARG[0], f"gigante_{chi}_{k}.png"); bpy.ops.render.render(write_still=True)
     viso = (G["occhio_l"] + G["occhio_r"]) / 2; m = (G["medio_1_l"] + G["hand_l"]) / 2
     scatta(0, viso + [0, -.45, 0], viso + [0, 0, -.02], 50)
+    if os.environ.get("GIGANTI_BOCCA"):
+        for k, (g, f) in enumerate(((5, 1), (11, 3), (17, 5))):
+            gira("mandibola", (1, 0, 0), g); gira("fronte", (1, 0, 0), -f)
+            scatta(f"bocca{k}", viso + [0, -.36, -.05], viso + [0, 0, -.05], 50); scatta(f"lato{k}", viso + [.30, -.22, -.05], viso + [0, 0, -.05], 50)
+        for b in ossa.pose.bones: b.rotation_quaternion = (1, 0, 0, 0)
+        return
     for q in "lr": gira(f"palpebra_{q}", (1, 0, 0), 32); gira(f"occhio_{q}", (0, 0, 1), 20)
     scatta(1, viso + [0, -.45, 0], viso + [0, 0, -.02], 50)
     for q in "lr": gira(f"palpebra_{q}", (1, 0, 0), 0)

@@ -25,6 +25,8 @@ protected:
 	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 1 ? EGesto::Stringe : EGesto::Spinge; }
 
 private:
+	UPROPERTY() TObjectPtr<AStaticMeshActor> Mercurio;
+	UPROPERTY() TObjectPtr<APointLight> LuceTermometro;
 	struct FBolla { FVector Posto = FVector::ZeroVector; float Sale = 0.f; float Misura = 0.f; float Fase = 0.f; int32 Colonna = 0; };
 
 	void Costruisci();

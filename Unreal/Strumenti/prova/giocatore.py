@@ -61,6 +61,7 @@ class G:
         s.cmd("Input.+key E 1"); yield from s.aspetta(t*.6)
         if n: s.foto(n)
         yield from s.aspetta(t*.4+.3); s.cmd("Input.-key E")
+    def gm_parla(s): return GS.get_game_mode(s.e).parla_prova()
     def esci(s,prossima):
         s.cmd("Input.+key E 1"); f=st["reale"]+25; a=st["reale"]; n=0
         while livello()==s.mappa and st["reale"]<f:

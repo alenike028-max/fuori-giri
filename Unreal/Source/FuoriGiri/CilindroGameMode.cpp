@@ -169,6 +169,8 @@ void ACilindroGameMode::CostruisciStanza()
 		Pezzo(TEXT("sala_guasto"), Punti.Last(), Gradi);
 	}
 	Punto(Polare(180.f, 480.f, PianoCamera + 110.f), FVector::ForwardVector, DurataRiparazione, Invito, true);
+	Aria(EAria::Vapore, 0.7f);
+	Aria(EAria::Braci, 0.35f);
 	Compito(0, TEXT("Chiudi la perdita nella nicchia"), TEXT("Il vapore esce da una nicchia della parete, al piano del pistone.|Guarda a destra delle nicchie azzurre: raggiungi il vapore e tieni premuto E. Nelle nicchie sei al sicuro."));
 	Compito(1, TEXT("Raggiungi la nicchia in alto"), TEXT("Con un salto non ci arrivi: ti serve il pistone.|Quando avviano, resta sul pistone vicino alla nicchia alta: ti porta su lui. Salta dentro mentre sale."));
 	Compito(2, TEXT("Sali alla candela"), TEXT("Al centro del soffitto c'è un foro.|Mettiti al centro del pistone e aspetta che avviino: salendo passi dal foro. La perdita è accanto alla candela."));

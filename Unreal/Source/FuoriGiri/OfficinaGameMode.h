@@ -100,6 +100,13 @@ private:
 	float SaltoTenuto = 0.f;
 	float Tirati = 0.f; // quanto il respiro ha gia trascinato i trucioli
 
+	// Finale B, "ripari": e mattina, l'auto e perfetta. Sara chiude il cofano, se ne va, e sente tre colpi.
+	void AggiornaFinale(float Delta);
+	UPROPERTY()
+	TObjectPtr<AGigante> Sara;
+	bool bFinale = false;
+	float TempoFinale = 0.f, CofanoFinale = -1.f;
+
 	int32 Passo = Foglio;
 	bool bCerca = false; // si cerca da dove vengono i colpi
 	int32 Fonte = 0;

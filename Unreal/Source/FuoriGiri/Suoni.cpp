@@ -13,26 +13,19 @@
 void USuoni::Initialize(FSubsystemCollectionBase& Collection)
 {
 	Super::Initialize(Collection);
-	const TCHAR* Nomi[] = {
-		TEXT("ciclo_fondo"), TEXT("ciclo_motore"), TEXT("ciclo_aria"), TEXT("ciclo_vapore"),
-		TEXT("avviamento"), TEXT("colpo_pistone"), TEXT("schiacciato"),
-		TEXT("passo_1"), TEXT("passo_2"), TEXT("passo_3"), TEXT("passo_4"), TEXT("salto"), TEXT("atterra"), TEXT("scatto"),
-		TEXT("chiave_1"), TEXT("chiave_2"), TEXT("chiave_3"), TEXT("scintille"), TEXT("riparato"), TEXT("toc"),
-		TEXT("carta"), TEXT("gancio"), TEXT("molle"), TEXT("pulsante") };
-	for (const TCHAR* Nome : Nomi)
-	{
-		if (USoundBase* Suono = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("/Game/Motore/Suoni/%s.%s"), Nome, Nome), nullptr, LOAD_NoWarn | LOAD_Quiet)) { Tutti.Add(Nome, Suono); }
-	}
-	// Le voci si trovano da sole: basta che il file si chiami come la battuta (Strumenti/crea_voci.py).
+	// Tutti i suoni della cartella, senza elenchi da tenere aggiornati: un nome dimenticato era un suono muto.
+	// Le voci hanno il nome della battuta (Strumenti/crea_voci.py).
 	IAssetRegistry& Registro = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
 	Registro.ScanPathsSynchronous({ TEXT("/Game/Motore/Suoni") });
 	TArray<FAssetData> Trovati;
 	Registro.GetAssetsByPath(TEXT("/Game/Motore/Suoni"), Trovati);
 	for (const FAssetData& A : Trovati)
 	{
-		if (!A.AssetName.ToString().StartsWith(TEXT("voce_"))) { continue; }
-		if (USoundBase* Suono = Cast<USoundBase>(A.GetAsset())) { Voci.Add(A.AssetName, Suono); }
+		USoundBase* Suono = Cast<USoundBase>(A.GetAsset());
+		if (!Suono) { continue; }
+		(A.AssetName.ToString().StartsWith(TEXT("voce_")) ? Voci : Tutti).Add(A.AssetName, Suono);
 	}
+	UE_LOG(LogTemp, Display, TEXT("SUONI %d, voci %d"), Tutti.Num(), Voci.Num());
 	// Pieno entro tre metri, poi cala fino a venticinque: la sala e larga venti.
 	Distanza = NewObject<USoundAttenuation>(this);
 	Distanza->Attenuation.AttenuationShapeExtents = FVector(300.f, 0.f, 0.f);
@@ -87,4 +80,16 @@ float USuoni::Parla(const FString& Battuta, const FVector* Verso)
 		? UGameplayStatics::SpawnSoundAtLocation(GetWorld(), *Voce, Vista->GetCameraLocation() + Verso->GetSafeNormal() * 250.f, FRotator::ZeroRotator, 1.f, 1.f, 0.f, Distanza)
 		: UGameplayStatics::SpawnSound2D(GetWorld(), *Voce, 1.f));
 	return (*Voce)->GetDuration();
+}
+
+float USuoni::Volume(const TCHAR* Chi) const
+{
+	float Forte = 0.f;
+	for (const TPair<FString, TObjectPtr<UAudioComponent>>& Voce : Parlano)
+	{
+		// "BRUNO" e "BRUNO (davanti)" sono la stessa bocca. Il volume sta nel file: lo prepara importa_suoni.py.
+		float Ora = 0.f;
+		if (Voce.Key.StartsWith(Chi) && IsValid(Voce.Value) && Voce.Value->GetCookedEnvelopeData(Ora)) { Forte = FMath::Max(Forte, Ora); }
+	}
+	return Forte;
 }

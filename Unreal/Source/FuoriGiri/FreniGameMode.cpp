@@ -74,6 +74,8 @@ void AFreniGameMode::Costruisci()
 	Pezzo(TEXT("freni_pistone"), FVector(5835.f, 0.f, 41.f));
 	Solido(FVector(5880.f, 0.f, 170.f), FVector(70.f, 300.f, 260.f));
 	Punto(FVector(5785.f, 0.f, 166.f), -FVector::ForwardVector, 3.2f, TEXT("rimetti in sede il pistoncino"), true);
+	Aria(EAria::Braci, 0.9f);
+	Aria(EAria::Vapore, 0.6f);
 	Compito(0, TEXT("Chiudi lo spurgo"), TEXT("È proprio accanto a te, sul primo braccio.|Accostati alla vite che sfiata, a destra, e tieni premuto E."));
 	Compito(1, TEXT("Strappa il sasso dal braccio di destra"), TEXT("Risali il disco, un braccio alla volta: destra, sinistra, destra.|Quando il pedale arretra Bruno sta per frenare: sali su un braccio e aspetta. Il sasso è sul terzo."));
 	Compito(2, TEXT("Rimetti in sede il pistoncino"), TEXT("È in fondo, sotto il pedale.|La scarpa di Bruno scende dalla tua parte: passa dall'altra metà del disco, poi sull'ultimo braccio tieni premuto E."));

@@ -62,7 +62,9 @@ AEliaCharacter::AEliaCharacter()
 
 	LuceTorcia = CreateDefaultSubobject<USpotLightComponent>(TEXT("Torcia"));
 	LuceTorcia->SetupAttachment(GetCapsuleComponent());
-	LuceTorcia->SetRelativeLocation(FVector(40.f, 0.f, 40.f));
+	LuceTorcia->SetRelativeLocation(FVector(34.f, -24.f, 52.f)); // sulla spalla: di taglio si leggono i rilievi
+	LuceTorcia->SetSourceRadius(3.f);
+	LuceTorcia->SetSpecularScale(0.45f);
 	// Illumina senza accecare, anche a pochi passi da una parete.
 	LuceTorcia->SetIntensityUnits(ELightUnits::Candelas);
 	LuceTorcia->SetIntensity(6.f);
@@ -137,8 +139,17 @@ void AEliaCharacter::BeginPlay()
 void AEliaCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	// A un palmo dal pezzo la torcia si abbassa, altrimenti il metallo diventa una macchia bianca.
-	LuceTorcia->SetIntensity(FMath::FInterpTo(LuceTorcia->Intensity, StaRiparando() ? 1.4f : 6.f, DeltaSeconds, 4.f));
+	if (LuceTorcia->IsVisible())
+	{
+		// Da vicino il fascio si allarga e si abbassa, come fa l'occhio che si abitua: altrimenti il metallo diventa una macchia bianca.
+		FHitResult Davanti;
+		const FVector Da = Occhi(), Verso = GetControlRotation().Vector();
+		const float Quanto = GetWorld()->LineTraceSingleByChannel(Davanti, Da, Da + Verso * 420.f, ECC_Visibility, FCollisionQueryParams(NAME_None, false, this)) ? FMath::Max(45.f, Davanti.Distance) : bLavora ? 60.f : 420.f;
+		const float Vicino = FMath::Clamp(Quanto / 360.f, 0.12f, 1.f);
+		LuceTorcia->SetIntensity(FMath::FInterpTo(LuceTorcia->Intensity, 6.f * Vicino * Vicino, DeltaSeconds, 6.f));
+		LuceTorcia->SetInnerConeAngle(FMath::Lerp(20.f, 6.f, Vicino));
+		LuceTorcia->SetOuterConeAngle(FMath::Lerp(44.f, 28.f, Vicino));
+	}
 	Passi();
 	UCharacterMovementComponent* Mov = GetCharacterMovement();
 	if (InTrasporto()) { Vola(DeltaSeconds); Sguardo(DeltaSeconds); return; }
@@ -632,6 +643,49 @@ void AEliaCharacter::LavoraSu(const FVector* Dado, EGesto Come, const FVector* F
 		if (GestoInCorso && !TuttiGesti[static_cast<int32>(GestoOra)].bCiclo) { GestoInCorso->bEnableAutoBlendOut = false; }
 	}
 	else if (GestoInCorso) { Anim->Montage_Stop(0.25f, GestoInCorso); }
+}
+
+void AEliaCharacter::Sogna(float Q)
+{
+	FPostProcessSettings& P = Camera->PostProcessSettings;
+	P.bOverride_ColorSaturation = P.bOverride_ColorGain = P.bOverride_VignetteIntensity = P.bOverride_BloomIntensity = Q > 0.005f;
+	P.ColorSaturation = FVector4(1.f, 1.f, 1.f, FMath::Lerp(0.94f, 0.46f, Q));
+	P.ColorGain = FVector4(FMath::Lerp(1.f, 0.80f, Q), FMath::Lerp(1.f, 0.95f, Q), FMath::Lerp(1.f, 1.24f, Q), 1.f);
+	P.VignetteIntensity = FMath::Lerp(0.4f, 0.95f, Q);
+	P.BloomIntensity = FMath::Lerp(0.3f, 1.05f, Q);
+	P.SceneFringeIntensity = FMath::Lerp(0.25f, 2.2f, Q);
+}
+
+void AEliaCharacter::Appendi(const FVector* Presa, const FVector& Verso)
+{
+	UAnimInstance* Anim = GetMesh()->GetAnimInstance();
+	const FGesto& G = TuttiGesti[static_cast<int32>(EGesto::Aggrappa)];
+	const float Delta = GetWorld()->GetDeltaSeconds();
+	if (Presa && !InTrasporto())
+	{
+		if (!bAppeso)
+		{
+			bAppeso = true;
+			bTorna = false;
+			ViaAppeso = FVector::ZeroVector;
+			GetCharacterMovement()->StopMovementImmediately();
+			GetCharacterMovement()->DisableMovement();
+			const TObjectPtr<UAnimSequenceBase>* Gesto = Gesti.Find(G.Nome);
+			if (Anim && Gesto) { GestoInCorso = Anim->PlaySlotAnimationAsDynamicMontage(*Gesto, TEXT("DefaultSlot"), 0.15f, 0.25f, 1.4f, 1, -1.f, 0.f); if (GestoInCorso) { GestoInCorso->bEnableAutoBlendOut = false; } }
+		}
+		const FVector Prima = GetActorLocation(), Piano = Verso.GetSafeNormal2D();
+		const FVector Posto = FMath::VInterpTo(Prima, *Presa - Piano * G.Distanza + FVector(0.f, 0.f, 90.f - G.Alto), Delta, 13.f);
+		SetActorLocation(Posto, false);
+		if (Delta > 0.f) { ViaAppeso = FMath::VInterpTo(ViaAppeso, (Posto - Prima) / Delta, Delta, 9.f); }
+		if (Controller) { Controller->SetControlRotation(FMath::RInterpTo(Controller->GetControlRotation(), (*Presa + Piano * 260.f + FVector(0.f, 0.f, 70.f) - Occhi()).Rotation(), Delta, 2.6f)); }
+	}
+	else if (bAppeso)
+	{
+		bAppeso = false;
+		if (Anim && GestoInCorso) { Anim->Montage_Stop(0.25f, GestoInCorso); }
+		GetCharacterMovement()->SetMovementMode(MOVE_Falling);
+		GetCharacterMovement()->Velocity = ViaAppeso.GetClampedToMaxSize(620.f) * 0.7f + FVector(0.f, 0.f, 260.f);
+	}
 }
 
 void AEliaCharacter::IniziaRiparazione() { bRipara = !bRegia; }

@@ -27,6 +27,8 @@ namespace
 	const FVector Ferma(7500.f, 40.f, 0.f); // dove si ferma l'auto di Vera
 	const FVector Sospeso(8300.f, 0.f, 520.f);
 	const FLinearColor Luna(0.42f, 0.58f, 1.f);
+	// Sette candeline, una per anno: segnano la strada.
+	const FVector Candeline[] = { { 620.f, 210.f, 150.f }, { 1350.f, -190.f, 165.f }, { 2550.f, 160.f, 150.f }, { 3950.f, 260.f, 330.f }, { 5560.f, -170.f, 160.f }, { 6500.f, 220.f, 155.f }, { 8450.f, -160.f, 170.f } };
 	const FLinearColor Sodio(1.f, 0.62f, 0.26f);
 	const FLinearColor Abbagliante(1.f, 0.92f, 0.78f);
 	const float Lati[] = { 290.f, 0.f, -290.f, 290.f, -290.f, 0.f, -290.f, 0.f };
@@ -44,7 +46,7 @@ void ANotteGameMode::StartPlay()
 {
 	Costruisci();
 	Super::StartPlay();
-	if (const USuoni* S = USuoni::Di(this)) { Pioggia = S->Ciclo(TEXT("ciclo_pioggia"), 0.f); }
+	if (const USuoni* S = USuoni::Di(this)) { Pioggia = S->Ciclo(TEXT("ciclo_pioggia"), 0.f); Canzone = S->Ciclo(TEXT("canzone_vera"), 0.1f); }
 	Adesso(TEXT("Scendi lungo la statale"), TEXT("Il tempo va avanti solo se ti muovi.|Segui la strada in discesa. Se qualcosa ti viene addosso, fermati: si ferma anche lui."));
 	Consiglia(TEXT("Il tempo va avanti solo se ti muovi"), 9.f);
 	Recita({ { 2.5f, TEXT("ELIA: Questa strada. No. Non questa.") }, { 1.8f, TEXT("VERA: Ore dieci e quaranta. Piove. La radio passa quella canzone.") } });
@@ -78,7 +80,7 @@ void ANotteGameMode::Costruisci()
 				const float L = G > 0.f ? 1.f : -1.f;
 				Schiera(TEXT("notte_bordo"), FTransform(FRotator(0.f, G, 0.f), FVector(X, 0.f, 0.f)));
 				for (const float D : { -200.f, 200.f }) { Schiera(TEXT("notte_guardrail"), FTransform(FRotator(0.f, G, 0.f), FVector(X + D, L * 490.f, 0.f))); }
-				for (int32 j = 0; j < 4; ++j) { const float A = Caso.FRandRange(0.8f, 1.35f); Schiera(TEXT("notte_abete"), FTransform(FRotator(0.f, Caso.FRandRange(0.f, 360.f), 0.f), FVector(X + Caso.FRandRange(-400.f, 400.f), L * Caso.FRandRange(950.f + 260.f * j, 1200.f + 330.f * j), -150.f), FVector(A, A, A * Caso.FRandRange(0.9f, 1.2f)))); }
+				for (int32 j = 0; j < 4; ++j) { const float A = Caso.FRandRange(7.5f, 14.f); Schiera(*FString::Printf(TEXT("vero_abete%d"), Caso.RandRange(0, 3)), FTransform(FRotator(0.f, Caso.FRandRange(0.f, 360.f), 0.f), FVector(X + Caso.FRandRange(-400.f, 400.f), L * Caso.FRandRange(950.f + 260.f * j, 1200.f + 330.f * j), -150.f), FVector(A, A, A * Caso.FRandRange(0.9f, 1.2f)))); }
 			}
 		}
 	};
@@ -113,6 +115,39 @@ void ANotteGameMode::Costruisci()
 	Chiarore(FVector(4300.f, -500.f, -200.f), Luna, 40.f, 1900.f);
 	Chiarore(FVector(4500.f, 600.f, 700.f), Luna, 40.f, 2000.f);
 
+	// Le visioni.
+	LunaBullone = Pezzo(TEXT("notte_luna"), FVector(15500.f, 1500.f, 4700.f));
+	if (LunaBullone) { LunaBullone->SetActorScale3D(FVector(34.f)); LunaBullone->GetStaticMeshComponent()->SetCastShadow(false); }
+	LuceLuna = Faro(FVector(6500.f, -5500.f, 9900.f), FVector(15500.f, 1500.f, 4700.f), FLinearColor(0.72f, 0.82f, 1.f), 900000.f, 22.f, 30000.f, 0.f);
+	LuceLuna->SpotLightComponent->SetCastShadows(false);
+	for (const FVector& P : Candeline)
+	{
+		Cere.Add(Pezzo(TEXT("notte_cera"), P));
+		if (Cere.Last()) { Cere.Last()->SetActorScale3D(FVector(8.f)); }
+		Fiamme.Add(Pezzo(TEXT("notte_fiamma"), P));
+		if (Fiamme.Last()) { Fiamme.Last()->SetActorHiddenInGame(true); }
+		LuciCere.Add(Chiarore(P, FLinearColor(1.f, 0.60f, 0.24f), 0.f, 900.f));
+		Accese.Add(0.f);
+	}
+	for (int32 k = 0; k < 3; ++k)
+	{
+		Saette.Add(Pezzo(*FString::Printf(TEXT("notte_saetta_%d"), k), FVector(9000.f + 2600.f * k, k % 2 ? -5200.f : 4300.f, 7600.f), 70.f * k));
+		if (Saette.Last()) { Saette.Last()->SetActorHiddenInGame(true); Saette.Last()->SetActorScale3D(FVector(1.15f)); }
+	}
+	for (int32 k = 0; k < 16; ++k)
+	{
+		const float L = k % 2 ? 1.f : -1.f;
+		const FVector P(Rottura - 300.f + 165.f * k, L * Caso.FRandRange(1050.f, 2600.f), Caso.FRandRange(-900.f, 1700.f));
+		AStaticMeshActor* A = Pezzo(k % 5 == 4 ? TEXT("notte_lampione") : k % 5 == 3 ? TEXT("notte_guardrail") : *FString::Printf(TEXT("notte_strada_%d"), k % 3), P);
+		if (!A) { continue; }
+		A->SetActorRotation(FRotator(Caso.FRandRange(-70.f, 70.f), Caso.FRandRange(0.f, 360.f), Caso.FRandRange(-160.f, 160.f)));
+		A->SetActorScale3D(FVector(Caso.FRandRange(0.45f, 1.f)));
+		Relitti.Add(A);
+		CasaRelitti.Add(P);
+	}
+	Chiarore(FVector(4300.f, 1500.f, 900.f), Luna, 90.f, 3000.f);
+	Chiarore(FVector(4300.f, -1500.f, 300.f), Luna, 90.f, 3000.f);
+
 	// La pioggia: una mattonella che si ripete, a due piani, cosi scende senza finire mai.
 	TArray<FVector> Punte;
 	for (int32 k = 0; k < 190; ++k) { Punte.Add(FVector(Caso.FRandRange(0.f, Mattonella), Caso.FRandRange(-1000.f, 1000.f), Caso.FRandRange(0.f, AltaPioggia))); }
@@ -144,6 +179,51 @@ void ANotteGameMode::Costruisci()
 	if (AStaticMeshActor* M = Pezzo(TEXT("notte_specchio"), Sospeso, 180.f)) { M->SetActorRotation(FRotator(0.f, 180.f, 0.f)); }
 	Specchio = Chiarore(Sospeso + FVector(-150.f, 0.f, 10.f), FLinearColor(1.f, 0.72f, 0.42f), 0.f, 700.f);
 	for (const float Y : { -200.f, 200.f }) { Sbarre.Add(Pezzo(TEXT("notte_guardrail"), FVector(Termine, Y, 0.f), 90.f)); }
+}
+
+void ANotteGameMode::AggiornaVisioni(float Delta)
+{
+	AEliaCharacter* Lui = Elia();
+	const FVector Qui = Lui->GetActorLocation();
+	const USuoni* S = USuoni::Di(this);
+	const float Ora = GetWorld()->GetTimeSeconds();
+	SognaSempre(0.55f, false);
+	// La luna e la testa di un bullone. A ogni cosa messa a posto fa un quarto di giro.
+	if (Riparati != QuartiLuna) { QuartiLuna = Riparati; VoltaLuna = 90.f * Riparati; if (S) { S->Suona(TEXT("quarto"), Qui + FVector(600.f, 100.f, 500.f), 1.f, 0.f, 0.42f); S->Suona(TEXT("svita"), Qui + FVector(900.f, 100.f, 700.f), 0.6f, 0.f, 0.4f); } Lui->Scossa(0.35f); }
+	GiroLuna = FMath::FInterpTo(GiroLuna, VoltaLuna, Delta, 1.1f);
+	if (LunaBullone)
+	{
+		const FVector Dove(Qui.X + 15500.f, 1500.f, 4700.f);
+		LunaBullone->SetActorLocationAndRotation(Dove, (Dove - Lui->Occhi()).Rotation() + FRotator(0.f, 0.f, GiroLuna));
+		if (LuceLuna) { const FVector Da = Dove + FVector(-9000.f, -7000.f, 5200.f); LuceLuna->SetActorLocationAndRotation(Da, (Dove - Da).Rotation()); }
+	}
+	for (int32 k = 0; k < Cere.Num(); ++k)
+	{
+		if (!Cere[k]) { continue; }
+		const FVector P = Candeline[k] + FVector(0.f, 0.f, 9.f * FMath::Sin(0.7f * Ora + 1.3f * k));
+		Cere[k]->SetActorLocationAndRotation(P, FRotator(5.f * FMath::Sin(0.6f * Ora + k), 0.f, 5.f * FMath::Cos(0.5f * Ora + k)));
+		if (Accese[k] <= 0.f && TempoFine < 0.f && FMath::Abs(Qui.X - P.X) < 420.f)
+		{
+			Accese[k] = 0.01f;
+			if (S) { S->Suona(*FString::Printf(TEXT("nota_%d"), 1 + (k * 2) % 5), P, 0.7f); S->Suona(TEXT("carta"), P, 0.2f, 0.f, 1.7f); }
+		}
+		// Alla fine si spengono insieme, come con un soffio.
+		if (TempoFine > 8.6f) { if (Accese[k] >= 1.f && k == 0 && S) { S->Suona(TEXT("respiro"), Lui->Occhi(), 1.f, 0.f, 0.9f); } Accese[k] = FMath::Max(0.f, Accese[k] - 3.f * Delta); }
+		else if (Accese[k] > 0.f) { Accese[k] = FMath::Min(1.f, Accese[k] + 1.4f * Delta); }
+		const float A = Accese[k] * (0.88f + 0.12f * FMath::PerlinNoise1D(8.f * Ora + 9.f * k));
+		if (Fiamme[k]) { Fiamme[k]->SetActorHiddenInGame(A < 0.02f); Fiamme[k]->SetActorLocation(P + FVector(0.f, 0.f, 8.f * 8.2f)); Fiamme[k]->SetActorScale3D(FVector(8.f * A, 8.f * A, 8.f * A * (1.f + 0.18f * FMath::PerlinNoise1D(11.f * Ora + k)))); }
+		if (LuciCere[k]) { LuciCere[k]->SetActorLocation(P + FVector(0.f, 0.f, 95.f)); LuciCere[k]->PointLightComponent->SetIntensity(15.f * A); }
+	}
+	// Il fulmine resta appeso quanto dura il lampo: e il lampo dura quanto lui si muove.
+	for (int32 k = 0; k < Saette.Num(); ++k) { if (Saette[k]) { Saette[k]->SetActorHiddenInGame(Bagliore < 0.22f || k != FMath::FloorToInt32(Notte / 8.f) % Saette.Num()); } }
+	// Quello che resta della strada galleggia intorno, e gira solo mentre il tempo passa.
+	for (int32 k = 0; k < Relitti.Num(); ++k)
+	{
+		if (!Relitti[k]) { continue; }
+		Relitti[k]->AddActorLocalRotation(FRotator(1.4f, 2.1f, 0.9f) * ((k % 2 ? 1.f : -1.f) * Scorre * Delta));
+		Relitti[k]->SetActorLocation(CasaRelitti[k] + FVector(0.f, 0.f, 45.f * FMath::Sin(0.25f * Notte + k)));
+	}
+	if (Canzone) { Canzone->SetPitchMultiplier(FMath::Max(0.12f, FMath::Min(1.f, Scorre))); Canzone->SetVolumeMultiplier(0.10f + 0.34f * FMath::Min(1.f, Scorre)); }
 }
 
 void ANotteGameMode::AggiornaPioggia(float Delta)
@@ -205,7 +285,7 @@ void ANotteGameMode::AggiornaTraffico(float Delta)
 	// Il telefono squilla finche qualcuno non risponde, ma solo se il tempo passa.
 	const bool bZitto = Uscite.Num() > 0 && Progresso.IsValidIndex(0) && Progresso[0] >= 1.f;
 	if (!bZitto && FMath::FloorToInt32(Notte / 2.6f) != FMath::FloorToInt32(Era / 2.6f) && S) { S->Suona(TEXT("squillo"), Sos + FVector(0.f, 0.f, 120.f), 0.8f); }
-	if (Squilla) { Squilla->PointLightComponent->SetIntensity(bZitto ? 2.f : FMath::Frac(Notte / 2.6f) < 0.45f ? 10.f : 2.5f); }
+	if (Squilla) { Squilla->PointLightComponent->SetIntensity(bZitto ? 0.7f : FMath::Frac(Notte / 2.6f) < 0.45f ? 3.2f : 0.9f); }
 }
 
 // La strada manca. Quello che resta dell'auto e fermo in aria: cade solo mentre lui si muove.
@@ -264,7 +344,7 @@ void ANotteGameMode::AggiornaVera(float Delta)
 	Chiarore(Ferma + FVector(20.f, -20.f, 105.f), FLinearColor(1.f, 0.74f, 0.45f), 4.f, 230.f); // la luce dell'abitacolo
 	Chiarore(Ferma + FVector(-230.f, 60.f, 210.f), Luna, 22.f, 620.f);
 	const FVector Dado = Ferma + FVector(-112.f, 128.f, 46.f);
-	Pezzo(TEXT("sala_guasto"), Dado, 0.f);
+	Pezzo(TEXT("guasto_ruota"), Dado, 0.f);
 	Punto(Dado, -FVector::ForwardVector, 3.f, TEXT("stringi il dado"), true);
 	Punto(Ferma + FVector(-135.f, -20.f, 128.f), -FVector::ForwardVector, 1.8f, TEXT("guarda dentro"), true);
 	Compito(1, TEXT("Va' alla macchina: stringi il dado"), TEXT("È ferma di traverso, più avanti.|La ruota davanti ha un dado allentato: luce rossa, tieni premuto E."));
@@ -291,6 +371,7 @@ void ANotteGameMode::AggiornaFine(float Delta)
 		Faro(FVector(Termine + 1100.f, -500.f, 1700.f), FVector(Termine + 1000.f, 0.f, 0.f), FLinearColor(1.f, 0.78f, 0.5f), 3600.f, 48.f, 4200.f, 3.f);
 		Chiarore(FVector(Termine + 700.f, 300.f, 900.f), FLinearColor(1.f, 0.8f, 0.56f), 60.f, 2200.f);
 		Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
+		if (Bruno) { Bruno->bOccupato = true; }
 		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("svita"), FVector(Termine, 0.f, 60.f), 0.9f, 0.f, 0.5f); }
 		Elia()->Scossa(0.4f);
 	}
@@ -338,6 +419,7 @@ void ANotteGameMode::Tick(float DeltaSeconds)
 	EffettiRiparazioni(DeltaSeconds, false);
 	SuoniRiparazioni(DeltaSeconds);
 	AggiornaPioggia(DeltaSeconds);
+	AggiornaVisioni(DeltaSeconds);
 	AggiornaTraffico(DeltaSeconds);
 	AggiornaVuoto(DeltaSeconds);
 	AggiornaVera(DeltaSeconds);

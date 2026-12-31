@@ -25,6 +25,8 @@ public:
 
 protected:
 	virtual void Riparato(int32 Quale) override;
+	// Prima di essere visto davvero, l'occhio in alto sale con il sospetto.
+	virtual float Attenzione() const override { const float A = Super::Attenzione(); return A > 0.f && A < 0.7f ? FMath::Max(A, 0.35f + 0.33f * FMath::Clamp(Visto, 0.f, 1.f)) : A; }
 	virtual bool Attivo(int32 Quale) const override { return Quale != 2 || Riparati >= 2; }
 	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 2 ? EGesto::Tocca : EGesto::Spinge; }
 

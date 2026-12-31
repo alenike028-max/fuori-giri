@@ -136,6 +136,8 @@ void AOfficinaGameMode::StartPlay()
 	}
 
 	Super::StartPlay();
+	bFinale = UGameplayStatics::ParseOption(OptionsString, TEXT("finale")) == TEXT("b");
+	if (bFinale) { Buio = 1.f; }
 	for (TActorIterator<ALight> It(GetWorld()); It; ++It)
 	{
 		if (*It == LuceColpi || Guasti.Contains(*It)) { continue; }
@@ -185,7 +187,7 @@ void AOfficinaGameMode::AggiornaAuto(float Delta)
 		const float Su = FMath::Clamp((T - 0.75f) / 1.9f, 0.f, 1.f);
 		const float Frena = 1.f - FMath::Pow(1.f - Su, 3.f) * (1.f + 1.2f * Su);
 		const float Assesta = T > 2.4f ? 0.7f * FMath::Exp(-(T - 2.4f) * 3.2f) * FMath::Sin((T - 2.4f) * 11.f) : 0.f;
-		const float Gradi = FMath::Max(0.f, FMath::Lerp(Balzo, GradiCofano, Frena) + Assesta);
+		const float Gradi = CofanoFinale >= 0.f ? GradiCofano * CofanoFinale : FMath::Max(0.f, FMath::Lerp(Balzo, GradiCofano, Frena) + Assesta);
 		Apertura = Gradi / GradiCofano;
 		Sportello->SetActorRotation(FRotator(-Gradi, 0.f, 0.f));
 		for (int32 i = 0; i < Molle.Num(); ++i)
@@ -628,11 +630,71 @@ void AOfficinaGameMode::AggiornaColpi(float Delta)
 	}
 }
 
+void AOfficinaGameMode::AggiornaFinale(float Delta)
+{
+	const float Prima = TempoFinale;
+	TempoFinale += Delta;
+	const float T = TempoFinale;
+	auto Passa = [&](float Q) { return Prima < Q && T >= Q; };
+	auto Tra = [T](float A, float B) { return FMath::SmoothStep(A, B, T); };
+	const USuoni* S = USuoni::Di(this);
+	AEliaCharacter* Lui = Elia();
+	if (Prima <= 0.f)
+	{
+		Lui->SetActorHiddenInGame(true);
+		Lui->SetActorLocation(FVector(330.f, 330.f, Lui->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
+		Progresso[Leva] = 1.f;
+		Obiettivo.Empty();
+		Sara = AGigante::Nasci(GetWorld(), TEXT("sara"), 1.f);
+		if (SuonoPioggia) { SuonoPioggia->SetVolumeMultiplier(0.f); }
+		// Il sole del mattino dalla porta: e finita la notte.
+		Faro(FVector(-560.f, -430.f, 330.f), FVector(-250.f, 10.f, 90.f), FLinearColor(1.f, 0.84f, 0.64f), 150.f, 38.f, 1500.f, 2.5f);
+		LuceTemporale->PointLightComponent->SetLightColor(FLinearColor(1.f, 0.90f, 0.78f));
+	}
+	Suggerimento.Empty();
+	InvitoAttivo = -1;
+	// Tre colpi a motore spento: i neon calano, come la prima volta.
+	Battito = FMath::Max(0.f, Battito - Delta * 3.4f);
+	for (const float Q : { 8.6f, 9.05f, 9.5f }) { if (Passa(Q)) { Battito = 1.f; if (S) { S->Suona(TEXT("toc"), Fonti[2], 1.f, 0.f); } } }
+	Neon(0.40f * (1.f - 0.5f * Battito));
+	LuceTemporale->PointLightComponent->SetIntensity(22.f);
+	LuceColpi->SetActorLocation(Fonti[2] + FVector(20.f, 0.f, 95.f));
+	LuceColpi->PointLightComponent->SetIntensity(9.f * Battito);
+
+	const float Giu = FMath::Square(FMath::Clamp((T - 3.1f) / 1.5f, 0.f, 1.f)), Su = Tra(12.4f, 14.2f);
+	CofanoFinale = T < 6.f ? 1.f - Giu : Su;
+	if (Passa(4.6f) && S) { S->Suona(TEXT("gancio"), FVector(-215.f, 0.f, 105.f), 1.f, 0.f, 0.8f); }
+	if (Passa(12.3f) && S) { S->Suona(TEXT("scatto"), FVector(-215.f, 0.f, 105.f), 0.8f); }
+	AggiornaAuto(Delta);
+
+	const float Via = Tra(5.6f, 7.8f) * (1.f - Tra(10.6f, 12.1f));
+	if (Sara && Sportello)
+	{
+		const FVector Bordo = Sportello->GetActorTransform().TransformPosition(FVector(-112.f, 16.f, -3.f));
+		Sara->Viso = FMath::Lerp(FVector(-300.f, 26.f, 151.f), FVector(-392.f, 96.f, 152.f), Via) - FVector(0.f, 0.f, 9.f * Tra(3.1f, 4.6f) * (1.f - Tra(4.8f, 5.6f)));
+		Sara->Verso = FRotator(0.f, 150.f * Via, 0.f);
+		Sara->Chino = 12.f * Tra(3.1f, 4.6f) * (1.f - Tra(4.8f, 5.6f)) + 20.f * Su;
+		const bool bSente = T > 9.7f;
+		Sara->Osserva(Via > 0.5f && !bSente ? FVector(-620.f, 260.f, 140.f) : T > 14.2f ? FVector(-150.f, 0.f, 112.f) : Bordo, bSente);
+		const float Mano = FMath::Max(Tra(1.4f, 2.6f) * (1.f - Tra(4.9f, 5.7f)), Tra(11.7f, 12.4f) * (1.f - 0.7f * Tra(14.2f, 15.f)));
+		Sara->Allunga(Bordo, FVector(0.80f, -0.15f, 0.35f), Mano, FVector(0.f, 0.6f, 0.8f));
+		Sara->Stringi(0.35f * Mano);
+	}
+	if (Passa(15.0f)) { Di(TEXT("SARA (davanti): Elia?"), 1.6f); }
+
+	const float K = FMath::SmoothStep(0.f, 16.f, T);
+	const FVector Da = FMath::Lerp(FVector(-452.f, -205.f, 158.f), FVector(-418.f, -168.f, 150.f), K), A(-268.f, 14.f, 126.f);
+	Lui->Regia(Da + FVector(1.2f * FMath::Sin(0.7f * T), 0.9f * FMath::Sin(0.53f * T), 0.7f * FMath::Sin(0.9f * T)), (A - Da).Rotation(), FMath::Lerp(56.f, 46.f, K), FVector::Dist(Da, A));
+	Buio = T < 3.f ? 1.f - Tra(0.4f, 3.f) : T > 17.f ? 1.f : 0.f;
+	if (Passa(19.5f)) { Titoli(2); }
+}
+
 void AOfficinaGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!LuceColpi || !Elia()) { return; }
 	if (const ACilindroController* Regia = Cast<ACilindroController>(Elia()->GetController()); Regia && Regia->Menu == EMenu::Inizio) { AggiornaVetrina(*Regia, DeltaSeconds); return; }
+	if (bFinale) { AggiornaFinale(DeltaSeconds); return; }
 	if (!bArrivato)
 	{
 		bArrivato = true;

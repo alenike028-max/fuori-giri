@@ -59,7 +59,7 @@ namespace Schizzo
 	}
 
 	// Fin dove il gioco e costruito: i luoghi dopo esistono solo sullo schizzo.
-	constexpr int32 Costruiti = 17;
+	constexpr int32 Costruiti = 19;
 
 	inline int32 Numero(const FString& Mappa)
 	{

@@ -20,6 +20,10 @@ public:
 
 	void Scintille(const FVector& Punto, const FVector& Verso, int32 Quante);
 	void Sbuffo(const FVector& Punto, const FVector& Velocita, float Misura, float Vita, float Densita);
+	// Una brace che sale piano e si spegne.
+	void Brace(const FVector& Punto, const FVector& Velocita);
+	// Una goccia che si stacca e scoppia dove cade.
+	void Goccia(const FVector& Punto);
 
 private:
 	struct FGranello
@@ -31,6 +35,9 @@ private:
 		float Misura = 0.f;
 		float Densita = 0.f;
 		float Terra = -1.e6f; // dove rimbalza
+		float Peso = 1.f;     // quanto cade: una brace sale
+		float Forza = 1.f;    // quanto brilla
+		bool bGoccia = false;
 	};
 	void Polvere(float Delta, const FVector& Vista, const FQuat& Verso);
 
