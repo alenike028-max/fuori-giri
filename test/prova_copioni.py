@@ -1,6 +1,6 @@
 # Gioca i copioni di Unreal/Strumenti/prova senza Unreal, in un mondo semplificato: scatole, gravita, vento, sbarramenti, battute.
 # Serve a trovare gli errori dei copioni prima di occupare il PC per un'ora. Non prova il gioco: le misure qui sotto sono copiate a mano dal C++.
-#   python test/prova_copioni.py e1 a5 c1        (altro giocatore: GIOCATORE=percorso; copioni altrove: COPIONI=cartella)
+#   python test/prova_copioni.py e1 a5 c1 f3        (altro giocatore: GIOCATORE=percorso; copioni altrove: COPIONI=cartella)
 import sys, os, re, math, types, wave, random
 QUI=os.path.dirname(os.path.abspath(__file__)); RADICE=os.path.dirname(QUI)
 PROVA=os.environ.get("COPIONI") or os.path.join(RADICE,"Unreal","Strumenti","prova"); GIOCATORE=os.environ.get("GIOCATORE") or os.path.join(RADICE,"Unreal","Strumenti","prova","giocatore.py")
@@ -281,6 +281,50 @@ class Testata(Capitolo):
             v=T>12.5 and s.fuori<0 and (T-12.5)%9.5<6.5; s.versa+=max(-2.6*DT,min(1.8*DT,(1 if v else 0)-s.versa)); s.colata.nascosto=s.versa<.02
             if s.versa>.6 and not e.volo and math.hypot(x-5620-170*math.sin(T*.55),y-250*math.sin(T*.8))<105 and x<6560: s.riporta((4700,0,110),(x,y*.5,520),2)
         if s.ricordo and not s.uscita and not s.recitando(): s.uscita=(7200,0,108); s.recita((1.4,"ELIA: Viene da sotto. Dallo scarico."))
+class Fanale(Capitolo):
+    """Il capitolo in Unreal/Strumenti/da_fare/fanale: piani, guasti e numeri si leggono da LogicaFanale.h, non sono copiati."""
+    cartella=os.path.join(RADICE,"Unreal","Strumenti","da_fare","fanale"); mappa="f3_fanale"; dopo="f2_parabrezza"; inizio=(110,-860,300)
+    def costruisci(s):
+        t=open(os.path.join(s.cartella,"LogicaFanale.h"),encoding="utf-8").read(); num=lambda q:[float(x) for x in re.findall(r"-?\d+(?:\.\d+)?",q)]
+        s.n={k:float(v) for k,v in re.findall(r"(\w+) = (-?[\d.]+)f?[,;]",t)}; s.piani=[num(q)[:5] for q in re.findall(r"^\t\t\{ (.+?) \},\s+// \d",t,re.M)]; assert len(s.piani)==10
+        for x,y,z,lx,ly in s.piani: s.solido((x,y,z-20),(lx,ly,40))
+        for y in (-1260,1260): s.solido((1300,y,750),(3000,60,2300))
+        for x in (-130,2730): s.solido((x,0,750),(60,2600,2300))
+        s.solido((500,0,620),(220,220,260)); s.solido((810,0,620),(420,130,130)); s.tela=s.solido((1580,0,900),(40,2460,1500))
+        g=[num(q)[:6] for q in re.findall(r"^\t\t\{ (.+?) \},\s+// l?[ai]",t[t.index("Guasto Guasti"):],re.M)][:3]; assert len(g)==3
+        for q,d,c in zip(g,(3.,2.6,3.),("Stringi la ghiera","Libera la falena","Raddrizza il fascio")): s.punto(tuple(q[:3]),tuple(q[3:5]),d,c)
+        s.sicuro=(150,-800,300); s.calore=s.visto=s.tb=0.; s.fase="ripara"; s.frena=-1; s.colpi=-1; s.massimo=0.; s.recita((1.4,"ELIA: Il fanale."),(1.,"BRUNO: Il faro balla."))
+    def riparato(s,k):
+        if k==0: s.recita((.7,"BRUNO: Oh."),(1.,"SARA: Cos'e?"),(.7,"BRUNO: Una falena."))
+        elif k==1: s.tela.vivo=False; s.recita((.8,"ELIA: Vai."),(1.8,"ELIA: Sono io."))
+        else: s.recita((.9,"VERA: Da lontano."),(1.2,"ELIA: Stavolta."))
+        s.ob=""
+    def regole(s):
+        e=s.e; x,y,z=e.p; d=x-s.n["LampadaX"]; fascio=60<d and x<2700 and abs(y)<s.n["Largo"]*d and abs(z-620)<260
+        if not e.volo:
+            for q in s.piani:
+                if abs(x-q[0])<q[3]/2 and abs(y-q[1])<q[4]/2 and abs(z-92-q[2])<20: s.sicuro=(max(q[0]-max(0,q[3]/2-80),min(q[0]+max(0,q[3]/2-80),x)),max(q[1]-max(0,q[4]/2-80),min(q[1]+max(0,q[4]/2-80),y)),q[2]+100)
+            if z-92<s.sicuro[2]-480 or z-92<-60: s.riporta(s.sicuro,((x+s.sicuro[0])/2,(y+s.sicuro[1])/2,s.sicuro[2]+420),1.5); return
+            luce=.45 if s.fatti<1 else 1; q=.45*max(0,1-d/s.n["Caldo"])*luce if fascio and s.fase in("ripara","mostrati") else 0
+            s.calore=min(1,s.calore+q*DT) if q>0 else max(0,s.calore-.35*DT); s.massimo=max(s.massimo,s.calore)
+            if s.calore>=1: s.calore=0; s.riporta((620,430,620),(x,y+160,z+260),1.2)
+        if s.fase=="ripara" and s.fatti==3 and not s.recitando(): s.fase="mostrati"; s.calore=min(s.calore,s.n["CalorePartenza"]); s.ob="Fai vedere la tua ombra: mettiti davanti alla lampada"
+        elif s.fase=="mostrati":
+            s.visto=min(1,s.visto+DT*640/d/s.n["Accorge"]) if fascio and d<=640 and not e.volo else max(0,s.visto-.15*DT)
+            if s.visto>=1: s.fase="frenata"; s.frena=0; s.ob="Tieniti"; s.recita((0,"SARA: Frena!")); print(f"      [{s.t:5.1f}s] visto; calore massimo finora {s.massimo:.2f}")
+        elif s.fase=="frenata":
+            s.frena+=DT
+            if s.frena>.8+5.5/4.5+1 and not s.recitando(): s.fase="fiori"; s.ob="Guarda fuori, oltre il vetro"; s.recita(*[(q,"BRUNO: Dove?") for q in (.6,.6,.9,.8,2.,.8,1.4,1.6)])
+        elif s.fase=="fiori" and not s.recitando(): s.fase="bussa"; s.ob="Aspetta: Bruno è sceso"
+        elif s.fase=="bussa":
+            p=s.tb; s.tb+=DT
+            if p<4.4<=s.tb: s.recita((0,"BRUNO (davanti): Vieni."))
+            if s.tb>4.5 and s.colpi<0 and not s.recitando(): s.colpi=0
+            if s.colpi>=0:
+                p=s.colpi; s.colpi+=DT
+                if p<3.2<=s.colpi: s.recita((0,"BRUNO (davanti): Niente."),(1.2,"ELIA: Tre colpi."))
+                if s.colpi>3.3 and not s.recitando(): s.colpi=3.3; s.via=getattr(s,"via",0)+DT
+                if getattr(s,"via",0)>2.6: s.fase="uscita"; s.ob="Segui il tubo dell'acqua, fino al vetro"; s.uscita=(2250,-1215,707); s.recita((.6,"BRUNO: Una falena."),(1.,"ELIA: Il tubo."))
 def gioca(cls,codice,limite=420):
     c=cls(); u=types.ModuleType("unreal"); chiama=[]; fine=[None]; mappa=[c.mappa]; errori=[]; righe=[]
     u.Vector=V; u.Character="c"; u.StaticMeshActor="s"; u.ObjectIterator=lambda k:[c.e] if k=="c" else c.pezzi; u.Rotator=lambda **k:None
@@ -298,7 +342,7 @@ def gioca(cls,codice,limite=420):
     gm=types.SimpleNamespace(parla_prova=c.recitando,obiettivo_prova=lambda:c.ob,riparati_prova=lambda:c.fatti,turno_prova=lambda:c.acceso)
     u.SystemLibrary=types.SimpleNamespace(execute_console_command=comando); u.GameplayStatics=types.SimpleNamespace(get_time_seconds=lambda e:c.t,get_player_controller=lambda e,i:ctl,get_current_level_name=lambda e:mappa[0],get_game_mode=lambda e:gm)
     u.register_slate_post_tick_callback=lambda f:chiama.append(f) or 1; u.unregister_slate_post_tick_callback=lambda h:None
-    sys.modules["unreal"]=u; os.environ.update(FOTO_USCITA="",CAPITOLO=codice,COPIONI=PROVA); exec(compile(open(GIOCATORE,encoding="utf-8").read(),GIOCATORE,"exec"),{"__name__":"giocatore"})
+    sys.modules["unreal"]=u; os.environ.update(FOTO_USCITA="",CAPITOLO=codice,COPIONI=getattr(cls,"cartella",PROVA)); exec(compile(open(GIOCATORE,encoding="utf-8").read(),GIOCATORE,"exec"),{"__name__":"giocatore"})
     while not fine[0] and c.t<limite:
         c.passo()
         if c.finito: mappa[0]=cls.dopo
@@ -306,6 +350,6 @@ def gioca(cls,codice,limite=420):
     if not fine[0]: errori.append("tempo scaduto"); print("  ERRORE tempo scaduto a",c.e.get_actor_location().to_tuple(),c.ob)
     return errori
 if __name__=="__main__":
-    TUTTI={"e1":Turbina,"a5":Raffreddamento,"c1":Testata}; male=0
+    TUTTI={"e1":Turbina,"a5":Raffreddamento,"c1":Testata,"f3":Fanale}; male=0
     for k in sys.argv[1:] or TUTTI: print("==",k); e=gioca(TUTTI[k],k); male+=bool(e); print("  ->",f"{len(e)} errori" if e else "arriva in fondo")
     sys.exit(male)
