@@ -95,7 +95,7 @@ void AVentolaGameMode::Costruisci()
 	Staffa = Pezzo(TEXT("vent_staffa"), StaffaVera, Mensole[2].Angolo + 90.f);
 	Punto(StaffaVera - Terza * 78.f - FVector(0.f, 0.f, 16.f), -Terza, 3.f, TEXT("stringi la staffa"), true);
 	Compito(0, TEXT("Rimetti lo spinotto della ventola"), TEXT("Sta sulla parete del pozzo, giù, dove sei adesso.|Cerca la luce rossa all'altezza degli occhi, accostati e tieni premuto E."));
-	Compito(1, TEXT("Sali con l'aria e strappa la foglia"), TEXT("Quando la ventola gira, le strisce d'aria salgono: entraci.|La prima corrente ti porta alla prima mensola. Da lì passa alla corrente vicina: la foglia tappa una bocchetta sopra la seconda mensola."));
+	Compito(1, TEXT("Sali con l'aria e strappa la foglia"), TEXT("Quando la ventola gira, le strisce d'aria salgono: entraci.|La prima corrente ti porta alla prima mensola. Da lì passa alla corrente vicina: la foglia tappa una bocchetta sopra la seconda mensola. Tieni premuto E."));
 	Compito(2, TEXT("Stringi la staffa che trema"), TEXT("La bocchetta è libera: c'è una corrente nuova.|Porta alla terza mensola. La staffa è sulla parete: tieni premuto E, anche se trema."));
 
 	Pezzo(TEXT("vent_tubicino"), FVector(0.f, -830.f, Mensole[4].Quota + 330.f));

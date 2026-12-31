@@ -313,7 +313,7 @@ void ADistribuzioneGameMode::AggiornaFine(float Delta)
 	if (TempoBruno > 3.f && !bUscita)
 	{
 		bUscita = true;
-		Adesso(TEXT("Dietro la parete, da dove viene il rumore"), TEXT("I tre colpi venivano da qui accanto.|In fondo alle mensole, a sinistra, c'è un'apertura nella parete: infilati prima che arrivi la mano."));
+		Adesso(TEXT("Dietro la parete, da dove viene il rumore"), TEXT("I tre colpi venivano da qui accanto.|In fondo alle mensole, a sinistra, c'è un'apertura nella parete: accostati e tieni premuto E, prima che arrivi la mano."));
 		Varco(Uscita, -FVector::RightVector, TEXT("/Game/Mappe/a8_il_bullone_e_lo_scarico"));
 	}
 }

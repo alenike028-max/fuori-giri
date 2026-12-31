@@ -120,7 +120,7 @@ void ASerbatoioGameMode::Costruisci()
 	Aria(EAria::Vapore, 0.5f);
 	Compito(0, TEXT("Trova la prima goccia: il filtro"), TEXT("Goccia più avanti, oltre le due pareti forate.|Batti con F e segui la goccia: è in fondo, un po' a sinistra. Tieni premuto E."));
 	Compito(1, TEXT("La goccia si è spostata: il perno"), TEXT("È vicino al filtro, sulla parete di sinistra.|Accostati alla parete di sinistra, dove l'eco disegna una leva, e tieni premuto E."));
-	Compito(2, TEXT("L'ultima goccia: la guarnizione"), TEXT("Adesso goccia dalla parte opposta, a destra, tornando indietro.|È sulla parete di destra, tra le due pareti forate. Attento al soffio: lì c'è vapore, non battere."));
+	Compito(2, TEXT("L'ultima goccia: la guarnizione"), TEXT("Adesso goccia dalla parte opposta, a destra, tornando indietro.|È sulla parete di destra, tra le due pareti forate. Attento al soffio: lì c'è vapore, non battere.|Accostati alla parete dove cade la goccia e tieni premuto E."));
 
 	for (const TObjectPtr<APointLight>& G : Guasti) { if (G) { G->PointLightComponent->SetIntensity(1.2f); G->PointLightComponent->SetAttenuationRadius(260.f); } } // qui si trovano a orecchio
 	// Nessuna luce accesa: solo l'alone di chi ascolta, gli echi e, alla fine, il giorno.

@@ -153,8 +153,8 @@ void AImpiantoGameMode::Costruisci()
 	Forma(Cubo, G2 + FVector(0.f, 90.f, -40.f), FVector(420.f, 50.f, 230.f), FLinearColor(0.02f, 0.02f, 0.022f));
 	Punto(G2, -FVector::RightVector, 2.8f, TEXT("strappa la guaina bruciata"), true);
 	Compito(0, TEXT("Accendi le luci: stringi il morsetto"), TEXT("È sul secondo isolato, sulla parete di destra.|Pulsante arancione, poi il ponte. Attraversa le strade accese quando la scintilla è passata, vai alla parete di destra e tieni premuto E."));
-	Compito(1, TEXT("Riaccendi la centralina: spingi il contatto"), TEXT("È sul terzo isolato, sulla parete di sinistra.|Ora funziona il pulsante blu, a sinistra: salici e passa il ponte. Bruno sfila i fusibili: se il ponte si alza, aspetta che lo rimetta."));
-	Compito(2, TEXT("Libera la radio: strappa la guaina bruciata"), TEXT("È sul quarto isolato, sulla parete di destra.|Pulsante arancione, a destra, poi il ponte. Non restare fermo in vista: Bruno ti nota."));
+	Compito(1, TEXT("Riaccendi la centralina: spingi il contatto"), TEXT("È sul terzo isolato, sulla parete di sinistra.|Ora funziona il pulsante blu, a sinistra: salici e passa il ponte. Bruno sfila i fusibili: se il ponte si alza, aspetta che lo rimetta.|Il contatto è vicino alla luce rossa, a sinistra: tieni premuto E."));
+	Compito(2, TEXT("Libera la radio: strappa la guaina bruciata"), TEXT("È sul quarto isolato, sulla parete di destra.|Pulsante arancione, a destra, poi il ponte. Non restare fermo in vista: Bruno ti nota.|La guaina è vicino alla luce rossa, a destra: tieni premuto E."));
 
 	for (int32 c = 0; c < 2; ++c)
 	{

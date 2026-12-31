@@ -98,8 +98,8 @@ void ABlocchettoGameMode::Costruisci()
 		Punto(FermiP[k] + FermiV[k] * 74.f, FermiV[k], 2.6f, TEXT("spingi giù il fermo"), true);
 	}
 	Compito(0, TEXT("Blocca il primo perno"), TEXT("Con i perni bloccati la chiave non gira.|Il primo fermo è di rame, a terra sul lato sinistro, poco più avanti.|Tieni premuto E quando la stanza è diritta."));
-	Compito(1, TEXT("Oltre il disco: il secondo fermo"), TEXT("La porta rossa del disco è in alto a destra: da qui non ci arrivi.|Quando girano la chiave la stanza fa un quarto di giro, e la parete di destra diventa il pavimento. Corri con lei.|Oltre la porta salta le fessure: il fermo è lì in fondo, prima del secondo disco."));
-	Compito(2, TEXT("Oltre il secondo disco: l'ultimo fermo"), TEXT("Questa porta è in basso a sinistra, quando la stanza è diritta.|Aspetta che la chiave torni indietro, poi passa.|L'ultimo fermo è a terra, a destra, quasi in fondo."));
+	Compito(1, TEXT("Oltre il disco: il secondo fermo"), TEXT("La porta rossa del disco è in alto a destra: da qui non ci arrivi.|Quando girano la chiave la stanza fa un quarto di giro, e la parete di destra diventa il pavimento. Corri con lei.|Oltre la porta salta le fessure: il fermo è lì in fondo, prima del secondo disco. Tieni premuto E."));
+	Compito(2, TEXT("Oltre il secondo disco: l'ultimo fermo"), TEXT("Questa porta è in basso a sinistra, quando la stanza è diritta.|Aspetta che la chiave torni indietro, poi passa.|L'ultimo fermo è a terra, a destra, quasi in fondo: tieni premuto E."));
 
 	// Il giorno entra dalla serratura; i contatti, in fondo, aspettano.
 	Faro(FVector(-900.f, 60.f, 160.f), FVector(2400.f, 0.f, -260.f), Giorno, 5200.f, 24.f, 5200.f, 2.4f);

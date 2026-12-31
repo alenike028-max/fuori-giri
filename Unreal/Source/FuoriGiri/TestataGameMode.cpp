@@ -122,7 +122,7 @@ void ATestataGameMode::Costruisci()
 	Punto(FVector(Mensola.X - 60.f, -665.f, Mensola.Z + 112.f), FVector::RightVector, Durata, TEXT("un quarto di giro al registro"), true);
 	Punto(FVector(6900.f, 660.f, 118.f), -FVector::RightVector, 2.4f, TEXT("strappa il fango dal foro dell'olio"), true);
 	Compito(Cappello, TEXT("Stringi il cappello che balla"), TEXT("È sul secondo cavalletto, contro la parete di sinistra.|Attraversa la prima fila di punterie, poi vai verso la luce rossa a sinistra e tieni premuto E."));
-	Compito(Registro, TEXT("Sali alla mensola e regola la punteria"), TEXT("La mensola è in alto, sulla sinistra: da terra non ci arrivi.|Mettiti su una punteria vicino alla parete sinistra. Quando Bruno dà gas la molla ti lancia: salta ancora, in volo."));
+	Compito(Registro, TEXT("Sali alla mensola e regola la punteria"), TEXT("La mensola è in alto, sulla sinistra: da terra non ci arrivi.|Mettiti su una punteria vicino alla parete sinistra. Quando Bruno dà gas la molla ti lancia: salta ancora, in volo.|Sulla mensola vai alla luce rossa e tieni premuto E."));
 	Compito(Filtrino, TEXT("Strappa il fango dal foro dell'olio"), TEXT("È in fondo alla navata, sulla parete di destra.|Sull'ultimo cavalletto, a destra: tieni premuto E finché il fango si stacca."));
 	Sbarra(Cappello, FVector(2830.f, 0.f, 330.f), FVector(60.f, 1360.f, 660.f), TEXT("il cappello sfiata: prima stringilo"));
 	Sbarra(Registro, FVector(4780.f, 0.f, 330.f), FVector(60.f, 1360.f, 660.f), TEXT("prima la punteria, sulla mensola"));
@@ -159,7 +159,7 @@ void ATestataGameMode::Riparato(int32 Quale)
 	else if (Quale == Registro)
 	{
 		Recita({ { 0.5f, TEXT("ELIA: Un quarto di giro. Basta un quarto di giro, e cambia tutto.") } });
-		Adesso(TEXT("Prosegui verso il fondo"), TEXT("Oltre il terzo cavalletto si sta aprendo qualcosa, in alto."));
+		Adesso(TEXT("Prosegui verso il fondo"), TEXT("Oltre il terzo cavalletto si sta aprendo qualcosa, in alto.|Vai avanti lungo la navata, da un cavalletto all'altro."));
 	}
 	else
 	{

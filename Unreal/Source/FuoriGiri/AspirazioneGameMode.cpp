@@ -462,13 +462,13 @@ void AAspirazioneGameMode::Racconta(float X)
 	case ETratto::Filtro: Adesso(TEXT("Attraversa il filtro"), TEXT("L'aria spinge a ondate: aspetta quella giusta.|Sul bordo della pedana, quando l'aria tira in avanti, salta due volte: ti porta di là.")); break;
 	case ETratto::Strappo: 
 		if (Turno() == 0 || Riparati == 0) { Adesso(TEXT("Stringi la prima fascetta"), TEXT("Lo strappo è a destra: da lì l'aria tira fuori tutto. I blocchi azzurri riparano.|Aspetta la calma dietro un blocco, poi corri al dado rosso e tieni premuto E. Se l'aria torna, molla e riparati: il lavoro fatto resta.")); }
-		else if (Riparati == 1) { Adesso(TEXT("Stringi la seconda fascetta"), TEXT("È tra il secondo e il terzo riparo azzurro, sulla destra.|Un'ondata, poi la calma: usa la calma per correre al dado rosso.")); }
-		else { Adesso(TEXT("Stringi l'ultima fascetta"), TEXT("Manca quella più avanti, sulla destra.|Dietro l'ultimo riparo azzurro sei al sicuro: esci quando l'aria smette di tirare.")); } break;
+		else if (Riparati == 1) { Adesso(TEXT("Stringi la seconda fascetta"), TEXT("È tra il secondo e il terzo riparo azzurro, sulla destra.|Un'ondata, poi la calma: usa la calma per correre al dado rosso, e tieni premuto E.")); }
+		else { Adesso(TEXT("Stringi l'ultima fascetta"), TEXT("Manca quella più avanti, sulla destra.|Dietro l'ultimo riparo azzurro sei al sicuro: esci quando l'aria smette di tirare, corri al dado rosso e tieni premuto E.")); } break;
 	case ETratto::Volo: Adesso(TEXT("Vola con l'aria"), TEXT("Lo strappo è chiuso: adesso l'aria corre tutta in avanti.|Salta nel vuoto e lasciati portare: il doppio salto ti tiene su.")); break;
 	default:
 		if (TempoPerno < 0.f) { Adesso(TEXT("Blocca la farfalla"), TEXT("La valvola sbatte: va fermata dal suo perno.|Il dado rosso è sulla parete di sinistra, prima della farfalla. Tieni premuto E.")); }
 		else if (X < PostoFarfalla) { Adesso(TEXT("Passa, prima che si richiuda"), TEXT("Il perno cede piano: hai pochi secondi.|Corri dritto e usa lo scatto, Maiusc.")); }
-		else { Adesso(TEXT("Prosegui verso la luce"), TEXT("In fondo al condotto c'è la valvola del cilindro.")); }
+		else { Adesso(TEXT("Prosegui verso la luce"), TEXT("In fondo al condotto c'è la valvola del cilindro.|Cammina dritto, verso la luce.")); }
 	}
 	if (!Suggerimento.IsEmpty()) { return; }
 	if (Ripresa == 0) { Suggerimento = TEXT("Aspetta che l'aria spinga, poi doppio salto: ti porta lei"); }

@@ -113,7 +113,7 @@ void AParabrezzaGameMode::Costruisci()
 	if (Specchietto) { Specchietto->SetActorRotation(FRotator(Pendenza, 0.f, 0.f)); }
 	Punto(Vetro(1960.f, -130.f) + FVector(0.f, 0.f, 100.f), -FVector::ForwardVector, 3.2f, TEXT("bussa sul vetro"), true);
 	Compito(0, TEXT("Stringi il dado del tergicristallo"), TEXT("Il braccio balla, e la spazzola non parte.|Il dado è alla base del braccio, sulla griglia davanti a te: luce rossa, tieni premuto E."));
-	Compito(1, TEXT("Aggrappati alla spazzola e fatti portare su"), TEXT("La spazzola parte dal basso, si ferma un momento in alto a destra, poi torna.|Quando è giù, avvicinati alla gomma e tieni premuto E: non mollare finché non si ferma in alto. Poi strappa il rametto."));
+	Compito(1, TEXT("Aggrappati alla spazzola e fatti portare su"), TEXT("La spazzola parte dal basso, si ferma un momento in alto a destra, poi torna.|Quando è giù, avvicinati alla gomma e tieni premuto E: non mollare finché non si ferma in alto. Lì il rametto è accanto a te: tieni premuto E di nuovo."));
 	Compito(2, TEXT("Raggiungi Sara: prendi l'altra spazzola"), TEXT("Tolto il rametto, si muove anche la seconda spazzola, quella al centro.|Scendi con la prima o lasciati scivolare. Aggrappati alla seconda quando è giù: si ferma in alto, davanti a Sara. Lì tieni premuto E e bussa."));
 	Pezzo(TEXT("vetro_spruzzo"), FVector(330.f, 300.f, 0.f));
 

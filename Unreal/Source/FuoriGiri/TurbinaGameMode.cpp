@@ -135,7 +135,7 @@ void ATurbinaGameMode::Costruisci()
 	Punto(FVector(Scarico.X, Scarico.Y - 50.f, Scarico.Z), -FVector::RightVector, 2.6f, TEXT("strappa l'olio cotto"), true);
 	Compito(Fascetta, TEXT("Stringi la fascetta che sfiata"), TEXT("È in fondo al tubo rovente, prima delle pale, a sinistra.|Fermati sull'ultimo scudo, poi accostati alla parete di sinistra e tieni premuto E."));
 	Compito(Dado, TEXT("Sblocca il dado gelato"), TEXT("È in fondo al tubo di ghiaccio, sulla parete di destra.|I ghiaccioli tremano prima di cadere: spostati, poi raggiungi il dado e tieni premuto E."));
-	Compito(Morchia, TEXT("Torna al centro e libera lo scarico"), TEXT("Lo scarico è sotto l'albero, tra le due girandole di pale: una crosta nera sulla parete.|Bruno dà gas a tratti: ripassa tra le pale quando rallentano, poi strappa la crosta."));
+	Compito(Morchia, TEXT("Torna al centro e libera lo scarico"), TEXT("Lo scarico è sotto l'albero, tra le due girandole di pale: una crosta nera sulla parete.|Bruno dà gas a tratti: ripassa tra le pale quando rallentano. Davanti alla crosta tieni premuto E."));
 	Sbarra(Fascetta, FVector(2775.f, 0.f, 330.f), FVector(50.f, 740.f, 660.f), TEXT("la fascetta sfiata: prima stringila"));
 	Pezzo(TEXT("guasto_fascetta"), Punti[Fascetta], -90.f);
 	Pezzo(TEXT("guasto_gelato"), Punti[Dado], 90.f);

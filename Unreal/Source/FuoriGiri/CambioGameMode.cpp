@@ -90,7 +90,7 @@ void ACambioGameMode::Costruisci()
 	Aria(EAria::Vapore, 0.7f);
 	Compito(0, TEXT("Stringi la forcella"), TEXT("È sulla prima isola ferma, a sinistra.|Attraversa le prime due giostre, sali sull'isola e tieni premuto E davanti alla luce rossa."));
 	Compito(1, TEXT("Strappa la scheggia dall'ingranaggio"), TEXT("È sulla seconda isola, dopo altre due giostre.|La leva scende dove eri: via da lì. Sulla seconda isola guarda a sinistra: tieni premuto E."));
-	Compito(2, TEXT("Metti in folle"), TEXT("L'ultima forcella è sull'isola in fondo.|L'ultima giostra ha due bracci e corre di più: aspetta il cambio di marcia, poi attraversala."));
+	Compito(2, TEXT("Metti in folle"), TEXT("L'ultima forcella è sull'isola in fondo.|L'ultima giostra ha due bracci e corre di più: aspetta il cambio di marcia, poi attraversala. Davanti alla luce rossa tieni premuto E."));
 	Sbarra(0, FVector(2482.f, -190.f, 300.f), FVector(36.f, 640.f, 640.f), TEXT("prima la forcella, qui a sinistra"), true);
 	Sbarra(1, FVector(4622.f, 100.f, 300.f), FVector(36.f, 640.f, 640.f), TEXT("prima la scheggia, qui a sinistra"));
 
