@@ -28,12 +28,13 @@ private:
 	enum EPasso { Foglio, Leva, Cofano, Candela, Bobina, Segno, Fatto };
 
 	// Una scena guidata: la vista passa da un'inquadratura all'altra senza stacchi.
-	enum class EScena { Nessuna, Foglio, Cofano, Motore };
+	enum class EScena { Nessuna, Ingresso, Foglio, Cofano, Motore };
 	struct FInquadratura { float Quando; FVector Dove; FVector Mira; float Gradi; float Fuoco; };
 
 	void Comincia(EScena Quale);
 	void AggiornaScena(float Delta);
 	void EntraNelMotore(float Prima);
+	void EntraDallaPorta(float Prima);
 	void ArrivaBruno(float Prima);
 	void Neon(float Quanto);
 	void TrovaAuto();
@@ -66,6 +67,13 @@ private:
 	TArray<TObjectPtr<ULightComponent>> Luci;
 	UPROPERTY()
 	TObjectPtr<UAudioComponent> SuonoAria;
+	UPROPERTY()
+	TObjectPtr<AStaticMeshActor> Porta;        // quella che Elia spinge per entrare
+	UPROPERTY()
+	TObjectPtr<UAudioComponent> SuonoPioggia;
+	UPROPERTY()
+	TObjectPtr<APointLight> LuceBussola;
+	bool bArrivato = false;
 	TArray<float> LuciBase;
 	TArray<FVector> TrucioliBase;
 	TArray<FInquadratura> Riprese;

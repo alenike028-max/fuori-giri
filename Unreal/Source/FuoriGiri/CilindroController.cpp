@@ -12,11 +12,13 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/GameUserSettings.h"
 #include "Gigante.h"
 #include "HAL/IConsoleManager.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetSystemLibrary.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/ConfigCacheIni.h"
 #include "Misc/FileHelper.h"
@@ -31,20 +33,26 @@ void ACilindroController::BeginPlay()
 	Super::BeginPlay();
 	SetInputMode(FInputModeGameOnly());
 	GConfig->GetBool(TEXT("FuoriGiri"), TEXT("Sottotitoli"), bSottotitoli, GGameUserSettingsIni);
+	GConfig->GetFloat(TEXT("FuoriGiri"), TEXT("Volume"), Volume, GGameUserSettingsIni);
+	GConfig->GetFloat(TEXT("FuoriGiri"), TEXT("Mouse"), Sensibile, GGameUserSettingsIni);
+	Applica();
 #if UE_BUILD_SHIPPING
 	// Lasciato aperto dietro altre finestre non deve impegnare la scheda video.
 	if (IConsoleVariable* Riposo = IConsoleManager::Get().FindConsoleVariable(TEXT("t.IdleWhenNotForeground"))) { Riposo->Set(1); }
 #endif
 	const bool bSubito = FParse::Param(FCommandLine::Get(), TEXT("nomenu")) || UGameplayStatics::HasOption(GetWorld()->GetAuthGameMode()->OptionsString, TEXT("subito"));
 	bContinua = UGameplayStatics::HasOption(GetWorld()->GetAuthGameMode()->OptionsString, TEXT("continua"));
-	Scelta = Attuale();
-	if (bSubito) { GConfig->SetInt(TEXT("FuoriGiri"), TEXT("Capitolo"), Scelta, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
+	Capitolo = Attuale();
+	if (bSubito) { GConfig->SetInt(TEXT("FuoriGiri"), TEXT("Capitolo"), Capitolo, GGameUserSettingsIni); GConfig->Flush(false, GGameUserSettingsIni); }
 	else
 	{
 		// Si riparte dal capitolo a cui si era arrivati.
-		int32 Ultimo = 0;
-		if (!bContinua && GConfig->GetInt(TEXT("FuoriGiri"), TEXT("Capitolo"), Ultimo, GGameUserSettingsIni)) { Scelta = FMath::Clamp(Ultimo, 0, Schizzo::Costruiti - 1); }
+		int32 Arrivato = 0;
+		if (!bContinua && GConfig->GetInt(TEXT("FuoriGiri"), TEXT("Capitolo"), Arrivato, GGameUserSettingsIni)) { Capitolo = FMath::Clamp(Arrivato, 0, Schizzo::Costruiti - 1); }
 		Menu = EMenu::Inizio;
+		Mostra(EPagina::Principale);
+		SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false));
+		bShowMouseCursor = true;
 		// Un attimo di gioco: Elia tocca terra e la visuale va al suo posto dietro la schermata.
 		FTimerHandle Attesa;
 		GetWorldTimerManager().SetTimer(Attesa, FTimerDelegate::CreateWeakLambda(this, [this]() { if (Menu == EMenu::Inizio) { SetPause(true); } }), 1.2f, false);
@@ -68,19 +76,19 @@ void ACilindroController::SetupInputComponent()
 		B.bExecuteWhenPaused = true;
 		B.bConsumeInput = false; // lo stesso pulsante del controller serve anche a saltare
 	};
+	Lega(EKeys::LeftMouseButton, &ACilindroController::Clic);
 	Lega(EKeys::Enter, &ACilindroController::Conferma);
 	Lega(EKeys::Gamepad_FaceButton_Bottom, &ACilindroController::Conferma);
 	Lega(EKeys::Escape, &ACilindroController::Indietro);
 	Lega(EKeys::Gamepad_Special_Right, &ACilindroController::Indietro);
-	Lega(EKeys::Left, &ACilindroController::Precedente);
-	Lega(EKeys::Gamepad_DPad_Left, &ACilindroController::Precedente);
-	Lega(EKeys::Right, &ACilindroController::Seguente);
-	Lega(EKeys::Gamepad_DPad_Right, &ACilindroController::Seguente);
-	Lega(EKeys::R, &ACilindroController::Ricomincia);
-	Lega(EKeys::Q, &ACilindroController::Esci);
-	Lega(EKeys::T, &ACilindroController::CambiaSottotitoli);
-	Lega(EKeys::Gamepad_FaceButton_Top, &ACilindroController::CambiaSottotitoli);
-	Lega(EKeys::Gamepad_Special_Left, &ACilindroController::Esci);
+	Lega(EKeys::Up, &ACilindroController::Su);
+	Lega(EKeys::Gamepad_DPad_Up, &ACilindroController::Su);
+	Lega(EKeys::Down, &ACilindroController::Giu);
+	Lega(EKeys::Gamepad_DPad_Down, &ACilindroController::Giu);
+	Lega(EKeys::Left, &ACilindroController::Sinistra);
+	Lega(EKeys::Gamepad_DPad_Left, &ACilindroController::Sinistra);
+	Lega(EKeys::Right, &ACilindroController::Destra);
+	Lega(EKeys::Gamepad_DPad_Right, &ACilindroController::Destra);
 }
 
 bool ACilindroController::SulTitolo() const
@@ -92,48 +100,183 @@ bool ACilindroController::SulTitolo() const
 void ACilindroController::Vai(EMenu Nuovo)
 {
 	Menu = Nuovo;
-	SetPause(Nuovo != EMenu::Gioco);
+	const bool bMenu = Nuovo != EMenu::Gioco;
+	if (bMenu) { Mostra(EPagina::Principale); SetInputMode(FInputModeGameAndUI().SetHideCursorDuringCapture(false)); }
+	else { SetInputMode(FInputModeGameOnly()); }
+	bShowMouseCursor = bMenu;
+	SetPause(bMenu);
+}
+
+void ACilindroController::Mostra(EPagina Nuova, int32 Riga)
+{
+	Pagina = Nuova;
+	Scelta = Riga;
+	Componi();
+}
+
+void ACilindroController::Componi()
+{
+	Voci.Reset();
+	auto Voce = [this](EAzione Azione, const FString& Testo, const FString& Nota = FString(), int32 Numero = 0, float Valore = -1.f)
+	{
+		FVoceMenu V;
+		V.Azione = Azione; V.Testo = Testo; V.Nota = Nota; V.Numero = Numero; V.Valore = Valore;
+		Voci.Add(V);
+	};
+	const bool bInizio = Menu == EMenu::Inizio;
+	if (Pagina == EPagina::Capitoli)
+	{
+		for (int32 k = 0; k < Schizzo::Costruiti; ++k) { Voce(EAzione::Apri, Schizzo::Luoghi[k].Nome, FString::Printf(TEXT("%02d"), k + 1), k); }
+		Voce(EAzione::Indietro, TEXT("Indietro"));
+	}
+	else if (Pagina == EPagina::Impostazioni)
+	{
+		const UGameUserSettings* U = GEngine->GetGameUserSettings();
+		Voce(EAzione::Volume, TEXT("Volume"), FString::Printf(TEXT("%d%%"), FMath::RoundToInt(100.f * Volume)), 0, Volume);
+		Voce(EAzione::Mouse, TEXT("Sensibilità del mouse"), FString::Printf(TEXT("%d%%"), FMath::RoundToInt(100.f * Sensibile)), 0, Sensibile / 2.f);
+		Voce(EAzione::Sottotitoli, TEXT("Sottotitoli"), bSottotitoli ? TEXT("Sì") : TEXT("No"));
+		Voce(EAzione::Schermo, TEXT("Schermo intero"), U && U->GetFullscreenMode() != EWindowMode::Windowed ? TEXT("Sì") : TEXT("No"));
+		Voce(EAzione::Indietro, TEXT("Indietro"));
+	}
+	else if (bInizio)
+	{
+		if (Capitolo > 0) { Voce(EAzione::Gioca, TEXT("Continua"), FString::Printf(TEXT("%02d  %s"), Capitolo + 1, Schizzo::Luoghi[Capitolo].Nome)); }
+		Voce(EAzione::Nuova, TEXT("Nuova partita"));
+		Voce(EAzione::Capitoli, TEXT("Capitoli"));
+		Voce(EAzione::Impostazioni, TEXT("Impostazioni"));
+		Voce(EAzione::Esci, TEXT("Esci"));
+	}
+	else
+	{
+		Voce(EAzione::Gioca, TEXT("Riprendi"));
+		Voce(EAzione::Ricomincia, TEXT("Ricomincia il capitolo"), Schizzo::Luoghi[Attuale()].Nome);
+		Voce(EAzione::Capitoli, TEXT("Capitoli"));
+		Voce(EAzione::Impostazioni, TEXT("Impostazioni"));
+		Voce(EAzione::MenuIniziale, TEXT("Menu iniziale"));
+		Voce(EAzione::Esci, TEXT("Esci dal gioco"));
+	}
+	Scelta = FMath::Clamp(Scelta, 0, Voci.Num() - 1);
+}
+
+void ACilindroController::Suona(float Tono) const
+{
+	if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("gancio"), GetPawn() ? GetPawn()->GetActorLocation() : FVector::ZeroVector, 0.12f, 0.f, Tono); }
+}
+
+void ACilindroController::ApriCapitolo(int32 Quale, const TCHAR* Opzioni)
+{
+	UGameplayStatics::OpenLevel(this, *FString::Printf(TEXT("/Game/Mappe/%s"), Schizzo::Luoghi[Quale].Mappa), true, Opzioni);
+}
+
+void ACilindroController::Fai(const FVoceMenu& Voce)
+{
+	Suona(1.5f);
+	switch (Voce.Azione)
+	{
+	case EAzione::Gioca: if (Menu == EMenu::Inizio) { ApriCapitolo(Capitolo); } else { Vai(EMenu::Gioco); } break;
+	case EAzione::Nuova: ApriCapitolo(0, TEXT("subito?ingresso")); break;
+	case EAzione::Apri: ApriCapitolo(Voce.Numero, Voce.Numero == 0 ? TEXT("subito?ingresso") : TEXT("subito")); break;
+	case EAzione::Ricomincia: ApriCapitolo(Attuale()); break;
+	case EAzione::MenuIniziale: UGameplayStatics::OpenLevel(this, TEXT("/Game/Mappe/a1_officina")); break;
+	case EAzione::Capitoli: Mostra(EPagina::Capitoli, Menu == EMenu::Pausa ? Attuale() : Capitolo); break;
+	case EAzione::Impostazioni: Mostra(EPagina::Impostazioni); break;
+	case EAzione::Indietro: Indietro(); break;
+	case EAzione::Esci: Esci(); break;
+	case EAzione::Sottotitoli: bSottotitoli = !bSottotitoli; Salva(); Componi(); break;
+	case EAzione::Schermo:
+		if (UGameUserSettings* U = GEngine->GetGameUserSettings())
+		{
+			U->SetFullscreenMode(U->GetFullscreenMode() == EWindowMode::Windowed ? EWindowMode::WindowedFullscreen : EWindowMode::Windowed);
+			U->ApplySettings(false);
+		}
+		Componi();
+		break;
+	default: break;
+	}
+}
+
+void ACilindroController::Regola(EAzione Quale, float Valore)
+{
+	// A passi di cinque: si legge meglio e non trema sotto il mouse.
+	if (Quale == EAzione::Volume) { Volume = FMath::Clamp(FMath::RoundToFloat(Valore * 20.f) / 20.f, 0.f, 1.f); }
+	if (Quale == EAzione::Mouse) { Sensibile = FMath::Clamp(FMath::RoundToFloat(Valore * 40.f) / 20.f, 0.1f, 2.f); }
+	Applica();
+	Componi();
+}
+
+void ACilindroController::Applica() { FApp::SetVolumeMultiplier(Volume); }
+
+void ACilindroController::Salva()
+{
+	GConfig->SetBool(TEXT("FuoriGiri"), TEXT("Sottotitoli"), bSottotitoli, GGameUserSettingsIni);
+	GConfig->SetFloat(TEXT("FuoriGiri"), TEXT("Volume"), Volume, GGameUserSettingsIni);
+	GConfig->SetFloat(TEXT("FuoriGiri"), TEXT("Mouse"), Sensibile, GGameUserSettingsIni);
+	GConfig->Flush(false, GGameUserSettingsIni);
+}
+
+void ACilindroController::AggiornaMouse()
+{
+	float X = 0.f, Y = 0.f;
+	if (Menu == EMenu::Gioco || !GetMousePosition(X, Y)) { return; }
+	const FVector2D Qui(X, Y);
+	if (bTrascina && !IsInputKeyDown(EKeys::LeftMouseButton)) { bTrascina = false; Salva(); }
+	if (bTrascina && Voci.IsValidIndex(Scelta) && Voci[Scelta].Barra.bIsValid)
+	{
+		const FBox2D& B = Voci[Scelta].Barra;
+		Regola(Voci[Scelta].Azione, (X - B.Min.X) / FMath::Max(1.f, B.Max.X - B.Min.X));
+		return;
+	}
+	// Solo se il mouse si muove: altrimenti toglierebbe la riga scelta con le frecce.
+	if (Qui.Equals(MouseDa, 0.5f)) { return; }
+	MouseDa = Qui;
+	for (int32 k = 0; k < Voci.Num(); ++k) { if (Voci[k].Dove.bIsValid && Voci[k].Dove.IsInside(Qui) && k != Scelta) { Scelta = k; Suona(2.2f); break; } }
+}
+
+void ACilindroController::Clic()
+{
+	float X = 0.f, Y = 0.f;
+	if (Menu == EMenu::Gioco || !GetMousePosition(X, Y)) { return; }
+	for (int32 k = 0; k < Voci.Num(); ++k)
+	{
+		if (!Voci[k].Dove.bIsValid || !Voci[k].Dove.IsInside(FVector2D(X, Y))) { continue; }
+		Scelta = k;
+		if (Voci[k].Valore >= 0.f) { bTrascina = Voci[k].Barra.bIsValid && X > Voci[k].Barra.Min.X - 12.f; }
+		else { const FVoceMenu Voce = Voci[k]; Fai(Voce); }
+		return;
+	}
 }
 
 void ACilindroController::Conferma()
 {
-	if (Menu != EMenu::Gioco && Scelta != Attuale()) { UGameplayStatics::OpenLevel(this, *FString::Printf(TEXT("/Game/Mappe/%s"), Schizzo::Luoghi[Scelta].Mappa), true, TEXT("subito")); }
-	else if (Menu != EMenu::Gioco) { Vai(EMenu::Gioco); }
-	else if (SulTitolo()) { UGameplayStatics::OpenLevel(this, TEXT("/Game/Mappe/a1_officina")); }
+	if (Menu != EMenu::Gioco && Voci.IsValidIndex(Scelta)) { const FVoceMenu Voce = Voci[Scelta]; Fai(Voce); }
+	else if (Menu == EMenu::Gioco && SulTitolo()) { UGameplayStatics::OpenLevel(this, TEXT("/Game/Mappe/a1_officina")); }
 }
 
 void ACilindroController::Indietro()
 {
-	if (Menu == EMenu::Inizio || SulTitolo()) { UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); }
-	else { Scelta = Attuale(); Vai(Menu == EMenu::Pausa ? EMenu::Gioco : EMenu::Pausa); }
+	if (Menu != EMenu::Gioco && Pagina != EPagina::Principale) { Mostra(EPagina::Principale); }
+	else if (Menu == EMenu::Pausa) { Vai(EMenu::Gioco); }
+	else if (Menu == EMenu::Gioco && SulTitolo()) { Esci(); }
+	else if (Menu == EMenu::Gioco) { Vai(EMenu::Pausa); }
+	else { Scelta = Voci.Num() - 1; } // nel menu iniziale ESC indica "Esci", non chiude di colpo
 }
 
-void ACilindroController::Ricomincia()
-{
-	if (Menu == EMenu::Pausa) { UGameplayStatics::OpenLevel(this, *UGameplayStatics::GetCurrentLevelName(this), true, TEXT("subito")); }
-}
-
-void ACilindroController::Esci()
-{
-	if (Menu == EMenu::Pausa) { UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); }
-}
-
-void ACilindroController::CambiaSottotitoli()
-{
-	if (Menu == EMenu::Gioco) { return; }
-	bSottotitoli = !bSottotitoli;
-	GConfig->SetBool(TEXT("FuoriGiri"), TEXT("Sottotitoli"), bSottotitoli, GGameUserSettingsIni);
-	GConfig->Flush(false, GGameUserSettingsIni);
-}
+void ACilindroController::Esci() { UKismetSystemLibrary::QuitGame(this, this, EQuitPreference::Quit, false); }
 
 int32 ACilindroController::Attuale() const
 {
 	return FMath::Max(0, Schizzo::Numero(UGameplayStatics::GetCurrentLevelName(this)));
 }
 
-void ACilindroController::Scorri(int32 Quanto)
+void ACilindroController::Scorri(int32 Quanto, bool bVerticale)
 {
-	if (Menu != EMenu::Gioco) { Scelta = (Scelta + Quanto + Schizzo::Costruiti) % Schizzo::Costruiti; }
+	if (Menu == EMenu::Gioco || Voci.IsEmpty()) { return; }
+	const FVoceMenu& V = Voci[Scelta];
+	if (!bVerticale && V.Valore >= 0.f) { Regola(V.Azione, V.Valore + 0.05f * Quanto); Salva(); return; }
+	if (!bVerticale && Pagina != EPagina::Capitoli) { return; }
+	const int32 Passo = bVerticale && Pagina == EPagina::Capitoli ? 3 * Quanto : Quanto; // i capitoli stanno su tre colonne
+	Scelta = Passo == Quanto ? (Scelta + Quanto + Voci.Num()) % Voci.Num() : FMath::Clamp(Scelta + Passo, 0, Voci.Num() - 1);
+	Suona(2.2f);
 }
 
 namespace
@@ -158,12 +301,32 @@ bool ACilindroController::Prova(float Delta)
 	auto Foto = [this](const FString& Nome) { FScreenshotRequest::RequestScreenshot(FPaths::GetPath(FileProva) / Nome, true, false); };
 	if (Giro == INDEX_NONE) // la schermata iniziale, che tiene fermo il gioco
 	{
+		if (FParse::Param(FCommandLine::Get(), TEXT("menuprova"))) // fotografa le pagine del menu e chiude
+		{
+			static int32 Foglio = 0;
+			if (TempoProva < 3.f + 1.2f * Foglio) { return true; }
+			if (!bFoto) { bFoto = true; if (Foglio == 3) { Menu = EMenu::Pausa; } Mostra(Foglio == 1 ? EPagina::Capitoli : Foglio == 2 ? EPagina::Impostazioni : EPagina::Principale, Foglio == 1 ? 4 : 1); return true; }
+			if (TempoProva < 3.6f + 1.2f * Foglio) { return true; }
+			Foto(FString::Printf(TEXT("menu_%d.png"), Foglio)); bFoto = false;
+			if (++Foglio < 4) { return true; }
+			Giro = -2;
+			ApriCapitolo(0, TEXT("subito?ingresso"));
+			return false;
+		}
 		if (TempoProva > 4.f && !bFoto) { bFoto = true; Foto(TEXT("prova_menu.png")); }
 		if (TempoProva < 5.f) { return true; }
 		Rapporto += FString::Printf(TEXT("menu in pausa: %s") LINE_TERMINATOR, IsPaused() ? TEXT("si") : TEXT("NO"));
 		Giro = 0;
 		Apri(Giro);
 		return false;
+	}
+	if (Giro == -2) // la scena della porta, una foto ogni otto decimi
+	{
+		static int32 Scatto = 0;
+		if (TempoProva < 0.5f + 0.8f * Scatto) { return true; }
+		if (Scatto > 10) { Esci(); return false; }
+		Foto(FString::Printf(TEXT("porta_%02d.png"), Scatto++));
+		return true;
 	}
 	if (TempoProva > 3.f) { Fotogrammi.Add(Delta); }
 	if (TempoProva > 5.f && !bFoto) { bFoto = true; Foto(FString::Printf(TEXT("prova_%02d.png"), Giro + 1)); }

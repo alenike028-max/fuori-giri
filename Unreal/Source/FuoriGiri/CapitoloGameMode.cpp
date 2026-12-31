@@ -54,6 +54,27 @@ void ACapitoloGameMode::StartPlay()
 	Super::StartPlay();
 }
 
+void ACapitoloGameMode::AggiornaAiuto(float Delta)
+{
+	if (Obiettivo != ObiettivoPrima || Riparati != RiparatiPrima) { ObiettivoPrima = Obiettivo; RiparatiPrima = Riparati; TempoFermo_ = 0.f; }
+	if (Obiettivo.IsEmpty() || InUscita()) { return; }
+	TempoFermo_ += Delta;
+	if (TempoFermo_ < 50.f) { return; }
+	TempoFermo_ = 15.f; // se serve ancora, si ripete dopo trentacinque secondi
+	// Inizio dell'obiettivo, quante riparazioni fatte (-1: qualunque), aiuto.
+	static const struct { const TCHAR* Quale; int32 Fatte; const TCHAR* Aiuto; } Aiuti[] = {
+		{ TEXT("Strappa il fango"), -1, TEXT("Oltre la colata d'olio, accostati al muro di destra e tieni premuto E") },
+		{ TEXT("Ricollega i tre circuiti"), 0, TEXT("Pulsante arancione per il primo ponte. Il morsetto è sul muro di destra, dopo il ponte") },
+		{ TEXT("Ricollega i tre circuiti"), 1, TEXT("Pulsante blu a sinistra, poi il ponte. Nel terzo isolato il contatto è sul muro di sinistra") },
+		{ TEXT("Ricollega i tre circuiti"), 2, TEXT("Pulsante arancione a destra, poi il ponte. Nel quarto isolato la guaina è sul muro di destra") },
+		{ TEXT("Spegni la radio"), -1, TEXT("Il pulsante rosso è al centro dell'ultimo isolato: salici sopra") },
+		{ TEXT("Attraversa il banco"), -1, TEXT("Resta tre secondi sul primo pulsante, poi aspetta sul secondo: l'ombra salirà sul primo") },
+		{ TEXT("La dinamometrica"), -1, TEXT("La chiave è nella custodia aperta, a sinistra: avvicinati e tieni premuto E") },
+		{ TEXT("Oltre il catalogo"), 1, TEXT("Resta due secondi sul capo sinistro del righello, poi aspetta sul destro: l'ombra ti solleva") },
+		{ TEXT("Rispondi tu"), -1, TEXT("Sali sui tasti del telefono come su una scala e tieni premuto E davanti alla cornetta") } };
+	for (const auto& A : Aiuti) { if (Obiettivo.StartsWith(A.Quale) && (A.Fatte < 0 || A.Fatte == Riparati)) { Consiglia(A.Aiuto, 9.f); return; } }
+}
+
 void ACapitoloGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -71,6 +92,7 @@ void ACapitoloGameMode::Tick(float DeltaSeconds)
 		}
 	}
 
+	AggiornaAiuto(DeltaSeconds);
 	if (!InUscita())
 	{
 		// I primi istanti di una mappa sono a scatti: si resta al buio finche non e tutto pronto.

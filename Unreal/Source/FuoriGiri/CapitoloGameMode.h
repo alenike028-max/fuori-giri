@@ -137,6 +137,11 @@ private:
 	float Attesa = 0.f;
 	FString Consiglio;
 	float TempoConsiglio = 0.f;
+	// Chi non va avanti da un po' riceve un aiuto piu preciso dell'obiettivo.
+	void AggiornaAiuto(float Delta);
+	FString ObiettivoPrima;
+	int32 RiparatiPrima = 0;
+	float TempoFermo_ = 0.f;
 	float AttesaVapore = 0.f;
 	float AttesaScintille = 0.f;
 	float AttesaChiave = 0.f;

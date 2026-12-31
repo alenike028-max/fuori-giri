@@ -323,7 +323,7 @@ void ATestataGameMode::AggiornaSara(float Delta)
 		auto Dopo = [F, FP](float Istante) { return FP < Istante && F >= Istante; };
 		if (Dopo(1.4f)) { Di(TEXT("SARA (davanti): Aspetta. Ti ho visto."), 2.5f); }
 		if (Dopo(6.2f)) { Di(TEXT("BRUNO: Sara, chiudi. Ci va dentro la polvere."), 2.5f); }
-		if (Dopo(10.4f)) { Lui->Scossa(0.5f); if (S) { S->Suona(TEXT("svita"), Foro, 1.f, 0.f, 0.8f); } Di(TEXT("ELIA: Lei guarda. Lui no. È sempre stato così."), 3.f); Obiettivo = TEXT("Libera il foro dell'olio"); }
+		if (Dopo(10.4f)) { Lui->Scossa(0.5f); if (S) { S->Suona(TEXT("svita"), Foro, 1.f, 0.f, 0.8f); } Di(TEXT("ELIA: Lei guarda. Lui no. È sempre stato così."), 3.f); Obiettivo = TEXT("Strappa il fango dalla parete destra, in fondo"); }
 		// Due dita entrano dal foro e arrivano fin dove possono.
 		Sara->Allunga(FMath::Lerp(Foro + FVector(100.f, 0.f, 200.f), FVector(6250.f, FMath::Clamp(Qui.Y, -200.f, 200.f), 330.f), Cerca), FVector(0.55f, 0.f, -0.83f), Cerca);
 		Sara->Stringi(0.25f + 0.35f * FMath::Sin(F * 2.4f), true);

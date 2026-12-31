@@ -80,33 +80,122 @@ float ACilindroHUD::Comando(const FString& Nome, const FString& Cosa, float X, f
 	return X + Lungo + 12.f * S + Scrivi(Cosa, X + Lungo + 12.f * S, Y + 3.5f * S, 12.f * S, Con(Latte, 0.8f * Alfa));
 }
 
-void ACilindroHUD::Menu(const ACilindroController& Regia, float W, float H, float S)
+void ACilindroHUD::Menu(ACilindroController& Regia, float W, float H, float S)
 {
 	const bool bInizio = Regia.Menu == EMenu::Inizio;
-	const float Ora = GetWorld()->GetRealTimeSeconds();
-	DrawRect(FLinearColor(0.004f, 0.005f, 0.007f, bInizio ? 0.80f : 0.70f), 0.f, 0.f, W, H);
-	// Il contagiri al minimo, mezzo fuori dallo schermo: la lancetta trema come un motore acceso.
-	const float Giro = 0.17f + 0.012f * FMath::Sin(Ora * 23.f) + 0.02f * FMath::PerlinNoise1D(Ora * 1.3f);
-	const float Grande = 820.f * S;
-	Disegna(Contagiri, W - Grande * 0.72f, H / 2.f - Grande / 2.f, Grande, Grande, 0.55f, bInizio ? Giro : 0.0001f);
+	const float Ora = GetWorld()->GetRealTimeSeconds(), Passo = FMath::Clamp(Ora - MenuOra, 0.f, 0.05f);
+	const int32 Foglio = int32(Regia.Menu) * 10 + int32(Regia.Pagina);
+	if (Foglio != PaginaPrima || Ora - MenuOra > 0.5f) { PaginaPrima = Foglio; MenuDa = Ora; Accese.Reset(); }
+	MenuOra = Ora;
+	Regia.AggiornaMouse();
+	const float Entra = FMath::InterpEaseOut(0.f, 1.f, FMath::Clamp((Ora - MenuDa) / 0.45f, 0.f, 1.f), 3.f);
 
-	const float X = 96.f * S;
-	float Y = H * 0.23f;
-	Scrivi(bInizio ? TEXT("A QUARTER TURN") : TEXT("IN PAUSA"), X - 3.f * S, Y, 52.f * S, Latte, TEXT("Light"), 9.f * S);
-	Y += 84.f * S;
-	Disegna(Filo, X - 60.f * S, Y, 420.f * S, FMath::Max(1.f, 1.5f * S), 0.8f, 0.f, Ambra);
-	Y += 18.f * S;
-	Scrivi(bInizio && Regia.bContinua ? TEXT("Fin qui, per ora. Il resto della strada è in costruzione.") : bInizio ? TEXT("Un'officina di notte. Un motore spento che bussa.") : TEXT("Il motore ti aspetta."), X, Y, 14.f * S, Con(Latte, 0.75f), TEXT("Light"));
-	Y += 62.f * S;
-	const TCHAR* Righe[][2] = { { TEXT("W A S D"), TEXT("cammina") }, { TEXT("Spazio"), TEXT("salta, e salta ancora in volo") }, { TEXT("Maiusc"), TEXT("scatta") }, { TEXT("E"), TEXT("tieni premuto: tocca, apri, ripara") }, { TEXT("F"), TEXT("torcia") } };
-	for (const auto& R : Righe) { Comando(R[0], R[1], X, Y, S, 0.9f); Y += 36.f * S; }
-	Y += 14.f * S;
-	Comando(TEXT("Frecce"), *FString::Printf(TEXT("capitolo %d di %d: %s"), Regia.Scelta + 1, Schizzo::Costruiti, Schizzo::Luoghi[Regia.Scelta].Nome), X, Y, S * 1.15f, 1.f);
-	Y += 50.f * S;
-	float Qui = Comando(TEXT("Invio"), bInizio ? TEXT("gioca") : TEXT("riprendi"), X, Y, S * 1.15f, 1.f) + 30.f * S;
-	if (!bInizio) { Qui = Comando(TEXT("R"), TEXT("ricomincia"), Qui, Y, S * 1.15f, 1.f) + 30.f * S; }
-	Qui = Comando(TEXT("T"), Regia.bSottotitoli ? TEXT("sottotitoli: sì") : TEXT("sottotitoli: no"), Qui, Y, S * 1.15f, 1.f) + 30.f * S;
-	Comando(bInizio ? TEXT("Esc") : TEXT("Q"), TEXT("esci"), Qui, Y, S * 1.15f, 1.f);
+	// Il buio sta dalla parte delle scritte: a destra si vede il gioco.
+	const FLinearColor Notte(0.006f, 0.0045f, 0.0035f);
+	const bool bPrima = Regia.Pagina == EPagina::Principale;
+	for (int32 k = 0; k < 64; ++k)
+	{
+		const float T = (k + 0.5f) / 64.f, Curva = FMath::SmoothStep(0.18f, 0.80f, T);
+		DrawRect(Con(Notte, FMath::Lerp(0.94f, bPrima ? (bInizio ? 0.10f : 0.42f) : 0.80f, Curva)), FMath::RoundToFloat(W * k / 64.f), 0.f, FMath::RoundToFloat(W * (k + 1) / 64.f) - FMath::RoundToFloat(W * k / 64.f), H);
+	}
+	for (int32 k = 0; k < 24; ++k) { DrawRect(Con(Notte, 0.70f * FMath::Square(k / 23.f)), 0.f, FMath::RoundToFloat(H * (0.72f + 0.28f * k / 24.f)), W, FMath::RoundToFloat(H * (0.72f + 0.28f * (k + 1) / 24.f)) - FMath::RoundToFloat(H * (0.72f + 0.28f * k / 24.f))); }
+
+	// Il contagiri: la lancetta va sulla riga scelta e trema come un motore acceso.
+	const float Quale = Regia.Voci.Num() > 1 ? float(Regia.Scelta) / (Regia.Voci.Num() - 1) : 0.f;
+	Lancetta = FMath::FInterpTo(Lancetta, 0.12f + 0.62f * Quale, Passo, 7.f);
+	const float Grande = 560.f * S;
+	if (bPrima) { Disegna(Contagiri, W - Grande * 0.86f, H - Grande * 0.80f, Grande, Grande, 0.55f * Entra, Lancetta + 0.006f * FMath::Sin(Ora * 23.f) + 0.010f * FMath::PerlinNoise1D(Ora * 1.3f)); }
+
+	const float X = 104.f * S, Alto = 92.f * S;
+	DrawRect(Con(Ambra, Entra), X - 26.f * S, Alto, 3.f * S, 128.f * S * Entra);
+	Scrivi(TEXT("SERRA GARAGE"), X, Alto - 2.f * S, 10.f * S, Con(Ambra, Entra), TEXT("Bold"), 4.f * S);
+	const TCHAR* Titolo = Regia.Pagina == EPagina::Capitoli ? TEXT("Capitoli") : Regia.Pagina == EPagina::Impostazioni ? TEXT("Impostazioni") : bInizio ? TEXT("A Quarter Turn") : TEXT("In pausa");
+	Scrivi(Titolo, X - 3.f * S, Alto + 18.f * S, 50.f * S, Con(Latte, Entra), TEXT("Light"));
+	const FString Sotto = bInizio && Regia.bContinua ? FString(TEXT("Fin qui, per ora. Il resto della strada è in costruzione.")) : bPrima && bInizio ? FString(TEXT("Un quarto di giro. Un rumore da niente.")) : !bInizio && bPrima ? FString(Schizzo::Luoghi[FMath::Max(0, Schizzo::Numero(GetWorld()->GetMapName()))].Nome) : Regia.Pagina == EPagina::Capitoli ? FString(TEXT("Scegli da dove ripartire.")) : FString(TEXT("Si salvano da sole."));
+	Scrivi(Sotto, X, Alto + 100.f * S, 14.f * S, Con(Fumo, Entra), TEXT("Italic"));
+
+	const float Righe_ = Alto + 186.f * S;
+	if (Regia.Pagina == EPagina::Capitoli) { Capitoli(Regia, X, Righe_ - 18.f * S, S, Passo); }
+	else { Righe(Regia, X + (1.f - Entra) * -24.f * S, Righe_, S, Passo); }
+	if (Regia.Pagina == EPagina::Impostazioni) { Comandi(W * 0.62f, Righe_ - 6.f * S, S); }
+
+	Scrivi(TEXT("di Alessandro Fina"), X, H - 58.f * S, 9.5f * S, Con(Fumo, 0.9f * Entra));
+	const FString Guida = TEXT("Mouse o frecce per scegliere   ·   Clic o Invio per confermare   ·   Esc per tornare");
+	Scrivi(Guida, W - 60.f * S - Largo(Guida, 9.5f * S), H - 58.f * S, 9.5f * S, Con(Fumo, 0.9f * Entra));
+}
+
+void ACilindroHUD::Righe(ACilindroController& Regia, float X, float Y, float S, float Passo)
+{
+	Accese.SetNumZeroed(Regia.Voci.Num());
+	const bool bOpzioni = Regia.Pagina == EPagina::Impostazioni;
+	const float Alta = 58.f * S, Lunga = (bOpzioni ? 620.f : 560.f) * S;
+	for (int32 k = 0; k < Regia.Voci.Num(); ++k, Y += Alta)
+	{
+		FVoceMenu& V = Regia.Voci[k];
+		float& Luce = Accese[k];
+		Luce = FMath::FInterpTo(Luce, k == Regia.Scelta ? 1.f : 0.f, Passo, 14.f);
+		if (bOpzioni && V.Azione == EAzione::Indietro) { Y += 22.f * S; }
+		V.Dove = FBox2D(FVector2D(X - 26.f * S, Y), FVector2D(X + Lunga, Y + Alta));
+		// La riga scelta: una lama di luce che sfuma verso destra.
+		for (int32 i = 0; i < 20 && Luce > 0.01f; ++i) {
+			const float Da = FMath::RoundToFloat(X - 26.f * S + Lunga * i / 20.f), Al = FMath::RoundToFloat(X - 26.f * S + Lunga * (i + 1) / 20.f);
+			DrawRect(Con(Ambra, 0.20f * Luce * FMath::Square(1.f - i / 20.f)), Da, Y + 4.f * S, Al - Da, Alta - 8.f * S);
+		}
+		DrawRect(Con(Ambra, Luce), X - 26.f * S, Y + 4.f * S, 3.f * S, Alta - 8.f * S);
+		const float Corpo = (bOpzioni ? 17.f : 22.f) * S, Qui = X + 10.f * S * Luce;
+		const float Testo_ = Scrivi(V.Testo, Qui, Y + Alta / 2.f - Corpo * 0.92f, Corpo, FMath::Lerp(Con(Latte, 0.66f), Con(FLinearColor(1.f, 0.97f, 0.92f), 1.f), Luce), Luce > 0.5f ? TEXT("Regular") : TEXT("Light"));
+		if (V.Valore >= 0.f)
+		{
+			// Venti tacche come sul quadrante, le ultime rosse.
+			const float Da = X + 290.f * S, Larga = 230.f * S;
+			V.Barra = FBox2D(FVector2D(Da, Y), FVector2D(Da + Larga, Y + Alta));
+			for (int32 i = 0; i < 20; ++i)
+			{
+				const bool bPiena = (i + 0.5f) / 20.f < V.Valore;
+				const float Su = (12.f + 10.f * i / 19.f) * S;
+				DrawRect(bPiena ? (i > 16 ? FLinearColor(0.9f, 0.16f, 0.06f, 0.95f) : Con(Ambra, 0.75f + 0.25f * Luce)) : Con(Fumo, 0.28f), Da + Larga * i / 20.f, Y + Alta / 2.f + 11.f * S - Su, Larga / 20.f - 4.f * S, Su);
+			}
+			Scrivi(V.Nota, Da + Larga + 18.f * S, Y + Alta / 2.f - 11.f * S, 12.f * S, Con(Latte, 0.6f + 0.4f * Luce));
+		}
+		else if (!V.Nota.IsEmpty() && bOpzioni) { Scrivi(V.Nota, X + 290.f * S, Y + Alta / 2.f - 15.f * S, 16.f * S, Con(FMath::Lerp(Latte, Ambra, Luce), 0.7f + 0.3f * Luce)); }
+		else if (!V.Nota.IsEmpty()) { Scrivi(V.Nota, Qui + Testo_ + 20.f * S, Y + Alta / 2.f - 7.f * S, 11.f * S, Con(Fumo, 0.5f + 0.5f * Luce)); }
+	}
+}
+
+void ACilindroHUD::Capitoli(ACilindroController& Regia, float X, float Y, float S, float Passo)
+{
+	Accese.SetNumZeroed(Regia.Voci.Num());
+	const float Larga = 372.f * S, Alta = 54.f * S, Vuoto = 10.f * S;
+	for (int32 k = 0; k < Regia.Voci.Num(); ++k)
+	{
+		FVoceMenu& V = Regia.Voci[k];
+		float& Luce = Accese[k];
+		Luce = FMath::FInterpTo(Luce, k == Regia.Scelta ? 1.f : 0.f, Passo, 14.f);
+		const float Qx = X - 26.f * S + (k % 3) * (Larga + Vuoto), Qy = Y + (k / 3) * (Alta + Vuoto);
+		V.Dove = FBox2D(FVector2D(Qx, Qy), FVector2D(Qx + Larga, Qy + Alta));
+		DrawRect(FMath::Lerp(FLinearColor(0.05f, 0.042f, 0.036f, 0.72f), FLinearColor(0.20f, 0.115f, 0.045f, 0.92f), Luce), Qx, Qy, Larga, Alta);
+		DrawRect(Con(Ambra, 0.18f + 0.82f * Luce), Qx, Qy, 3.f * S, Alta);
+		const bool bLuogo = V.Azione == EAzione::Apri;
+		if (bLuogo) { Scrivi(V.Nota, Qx + 20.f * S, Qy + 11.f * S, 20.f * S, Con(FMath::Lerp(Fumo, Ambra, Luce), 0.6f + 0.4f * Luce), TEXT("Light")); }
+		FString Nome = V.Testo;
+		if (!Nome.IsEmpty()) { Nome[0] = FChar::ToUpper(Nome[0]); }
+		Scrivi(Nome, Qx + (bLuogo ? 78.f : 22.f) * S, Qy + 16.f * S, 13.f * S, Con(Latte, 0.72f + 0.28f * Luce));
+		if (bLuogo && k == Regia.Capitolo) { Scrivi(TEXT("SEI QUI"), Qx + Larga - 62.f * S, Qy + 20.f * S, 7.f * S, Ambra, TEXT("Bold"), 2.f * S); }
+	}
+}
+
+void ACilindroHUD::Comandi(float X, float Y, float S)
+{
+	Scrivi(TEXT("COMANDI"), X, Y, 9.f * S, Ambra, TEXT("Bold"), 3.4f * S);
+	Y += 32.f * S;
+	const TCHAR* Tasti[][2] = { { TEXT("W A S D"), TEXT("Camminare") }, { TEXT("Spazio"), TEXT("Saltare, anche due volte") }, { TEXT("Maiusc"), TEXT("Scattare") }, { TEXT("Ctrl"), TEXT("Passo piano") }, { TEXT("E"), TEXT("Tieni premuto per toccare e riparare") }, { TEXT("F"), TEXT("Torcia") } };
+	for (const auto& T : Tasti)
+	{
+		DrawRect(Con(Fumo, 0.16f), X, Y + 34.f * S, 430.f * S, 1.f);
+		Scrivi(T[0], X, Y + 6.f * S, 12.f * S, Latte);
+		Scrivi(T[1], X + 120.f * S, Y + 6.f * S, 12.f * S, Con(Fumo, 1.f));
+		Y += 40.f * S;
+	}
 }
 
 void ACilindroHUD::Invito(const ACapitoloGameMode& Gioco, float W, float H, float S, float Delta)
@@ -247,7 +336,7 @@ void ACilindroHUD::DrawHUD()
 	const float W = Canvas->ClipX, H = Canvas->ClipY;
 	const float S = H / 720.f; // le scritte crescono con lo schermo
 	const float Delta = GetWorld()->GetDeltaSeconds();
-	const ACilindroController* Regia = Cast<ACilindroController>(GetOwningPlayerController());
+	ACilindroController* Regia = Cast<ACilindroController>(GetOwningPlayerController());
 	if (Regia && Regia->Menu != EMenu::Gioco) { Menu(*Regia, W, H, S); return; }
 	if (Gioco->bTitolo)
 	{

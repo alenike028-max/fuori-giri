@@ -30,11 +30,18 @@ private:
 	float Largo(const FString& Testo, float Corpo, const TCHAR* Peso = TEXT("Regular"), float Aria = 0.f) const;
 	// Un tasto con accanto cosa fa. Rende dove finisce.
 	float Comando(const FString& Nome, const FString& Cosa, float X, float Y, float S, float Alfa);
-	void Menu(const class ACilindroController& Regia, float W, float H, float S);
+	void Menu(class ACilindroController& Regia, float W, float H, float S);
+	void Capitoli(ACilindroController& Regia, float X, float Y, float S, float Passo);
+	void Righe(ACilindroController& Regia, float X, float Y, float S, float Passo);
+	void Comandi(float X, float Y, float S);
 	void DisegnaSchizzo(const ACapitoloGameMode& Gioco, float W, float H, float S);
 	// Un segmento a penna, con i bordi morbidi.
 	void Penna(const FVector2D& Da, const FVector2D& A, float Peso, const FLinearColor& Colore);
 	void Invito(const ACapitoloGameMode& Gioco, float W, float H, float S, float Delta);
+
+	TArray<float> Accese;  // quanto e illuminata ogni riga del menu
+	int32 PaginaPrima = -1;
+	float MenuDa = 0.f, MenuOra = 0.f, Lancetta = 0.f;
 
 	FVector2D Posto = FVector2D::ZeroVector; // dove sta il contagiri: insegue il punto senza scatti
 	FString Voce;

@@ -19,10 +19,12 @@
 #include "GameFramework/PlayerController.h"
 #include "Gigante.h"
 #include "InputCoreTypes.h"
+#include "Kismet/GameplayStatics.h"
 #include "Suoni.h"
 
 namespace
 {
+	const FVector Soglia(-556.f, -160.f, 0.f); // il centro del vano della porta d'ingresso
 	constexpr float Sollevata = 95.f;    // quanto sta in alto l'auto all'inizio
 	constexpr float GradiCofano = 55.f;
 	constexpr float Arrivo = 210.f;      // a questa distanza si e trovata la fonte dei colpi
@@ -57,7 +59,12 @@ void AOfficinaGameMode::StartPlay()
 	Luce(FVector(-330.f, -120.f, 330.f), FLinearColor(0.7f, 0.85f, 1.f), 12.f);
 	Luce(FVector(60.f, -330.f, 300.f), FLinearColor(0.5f, 0.7f, 1.f), 9.f);
 	Luce(FVector(330.f, 150.f, 320.f), FLinearColor(0.5f, 0.7f, 1.f), 9.f);
-	Luce(FVector(-640.f, -230.f, 270.f), FLinearColor(1.f, 0.75f, 0.5f), 5.f); // dove comincia Elia
+	Luce(FVector(-470.f, -230.f, 270.f), FLinearColor(1.f, 0.75f, 0.5f), 5.f); // dove comincia Elia
+	// La bussola contro il muro di fondo: da li Elia entra dalla strada.
+	Pezzo(TEXT("ingresso_bussola"), Soglia);
+	Porta = Pezzo(TEXT("ingresso_porta"), Soglia + FVector(0.f, 51.f, 0.f));
+	LuceBussola = Luce(Soglia + FVector(-70.f, 0.f, 236.f), FLinearColor(0.72f, 0.84f, 1.f), 2.f);
+	LuceBussola->PointLightComponent->SetAttenuationRadius(260.f);
 	LuceColpi = Luce(Fonti[0], FLinearColor(1.f, 0.75f, 0.35f), 0.f);
 
 	// La scheda di lavoro e sul banco, storta come l'ha lasciata il cliente.
@@ -109,7 +116,6 @@ void AOfficinaGameMode::StartPlay()
 		SuonoAria = S->Ciclo(TEXT("ciclo_aria"), 0.f);
 		SuonoPonte = S->Ciclo(TEXT("ciclo_motore"), 0.f, &Punti[Leva]);
 	}
-	Di(TEXT("ELIA: Ultima macchina, e poi a casa."), 5.f);
 }
 
 void AOfficinaGameMode::TrovaAuto()
@@ -211,6 +217,27 @@ void AOfficinaGameMode::Riparato(int32 Quale)
 	}
 }
 
+void AOfficinaGameMode::EntraDallaPorta(float Prima)
+{
+	const float T = TempoScena;
+	auto Ora = [Prima, T](float Quando) { return Prima < Quando && T >= Quando; };
+	const USuoni* S = USuoni::Di(this);
+	if (S && !SuonoPioggia) { SuonoPioggia = S->Ciclo(TEXT("ciclo_pioggia"), 0.55f); }
+	// Si apre sotto la spinta e il chiudiporta la riporta indietro: rallenta poco prima di battere.
+	const float Aperta = FMath::SmoothStep(2.55f, 4.0f, T) * (1.f - FMath::Pow(FMath::Clamp((T - 4.7f) / 2.1f, 0.f, 1.f), 1.6f));
+	Porta->SetActorRotation(FRotator(0.f, 86.f * Aperta, 0.f));
+	Elia()->ManiInScena(TEXT("Spinge"), 0.93f * FMath::SmoothStep(1.7f, 2.6f, T), FMath::SmoothStep(1.5f, 2.2f, T) * (1.f - FMath::SmoothStep(3.0f, 3.7f, T)));
+	// Con la porta chiusa la pioggia resta fuori.
+	if (SuonoPioggia) { SuonoPioggia->SetVolumeMultiplier(FMath::Lerp(0.55f, 0.07f, FMath::SmoothStep(3.2f, 6.8f, T))); }
+	if (!S) { return; }
+	const float Passi_[] = { 0.5f, 1.3f, 3.3f, 3.9f, 4.6f, 5.3f, 6.2f };
+	for (int32 k = 0; k < UE_ARRAY_COUNT(Passi_); ++k) { if (Ora(Passi_[k])) { S->Suona(*FString::Printf(TEXT("passo_%d"), k % 4 + 1), Elia()->GetActorLocation(), 0.5f, 0.f, 0.95f + 0.03f * (k % 3)); } }
+	const FVector Maniglia = Soglia + FVector(0.f, -30.f, 105.f);
+	if (Ora(2.5f)) { S->Suona(TEXT("gancio"), Maniglia, 0.7f, 0.f, 0.8f); }
+	if (Ora(2.7f)) { S->Suona(TEXT("molla"), Maniglia, 0.25f, 0.f, 0.6f); }
+	if (Ora(6.8f)) { S->Suona(TEXT("gancio"), Maniglia, 0.8f, 0.f, 0.6f); S->Suona(TEXT("toc"), Maniglia, 0.5f, 0.f, 0.7f); }
+}
+
 void AOfficinaGameMode::Neon(float Quanto)
 {
 	for (int32 i = 0; i < Luci.Num(); ++i) { Luci[i]->SetIntensity(LuciBase[i] * Quanto); }
@@ -228,7 +255,19 @@ void AOfficinaGameMode::Comincia(EScena Quale)
 	const FVector Da = Lui->Occhi();
 	const FVector Avanti = Lui->GetControlRotation().Vector();
 	Riprese = { { 0.f, Da, Da + Avanti * 100.f, 95.f, 0.f } };
-	if (Quale == EScena::Foglio)
+	if (Quale == EScena::Ingresso)
+	{
+		// Fuori piove. Dal vetro si vede la luce dell'officina: due palmi sul maniglione, la porta cede, due passi, e si e dentro.
+		const float Z = Da.Z;
+		const FVector Vetro = Soglia + FVector(0.f, 0.f, 142.f), Auto_(-150.f, 0.f, 105.f);
+		Riprese = { { 0.f, FVector(Soglia.X - 92.f, Soglia.Y + 5.f, Z - 5.f), Vetro + FVector(0.f, 6.f, -34.f), 84.f, 0.f },
+			{ 1.7f, FVector(Soglia.X - 80.f, Soglia.Y, Z), Vetro + FVector(0.f, 0.f, 8.f), 80.f, 0.f },
+			{ 2.6f, FVector(Soglia.X - 68.f, Soglia.Y, Z - 5.f), Vetro + FVector(0.f, 0.f, -20.f), 82.f, 0.f },
+			{ 4.3f, FVector(Soglia.X - 2.f, Soglia.Y - 10.f, Z - 1.f), Auto_ + FVector(0.f, -60.f, 30.f), 88.f, 0.f },
+			{ 5.6f, FVector(Soglia.X + 80.f, Soglia.Y - 6.f, Z), FVector(-250.f, 260.f, 120.f), 90.f, 0.f },
+			{ 7.4f, FVector(Soglia.X + 118.f, Soglia.Y, Z), Auto_, 95.f, 0.f } };
+	}
+	else if (Quale == EScena::Foglio)
 	{
 		// Elia guarda il banco, prende la scheda, la legge da vicino e la rimette giu: li resta.
 		const FVector Banco = CartaBase.GetLocation();
@@ -313,6 +352,7 @@ void AOfficinaGameMode::AggiornaScena(float Delta)
 	Lui->Regia(Dove, Verso, FMath::Lerp(A.Gradi, B.Gradi, S), Fuoco);
 
 	if (bMotore) { EntraNelMotore(Prima); }
+	if (Scena == EScena::Ingresso) { EntraDallaPorta(Prima); }
 	if (Scena == EScena::Foglio)
 	{
 		PrendiFoglio(Dove, Verso, Prima);
@@ -325,6 +365,12 @@ void AOfficinaGameMode::AggiornaScena(float Delta)
 	}
 	if (TempoScena < Riprese.Last().Quando) { return; }
 	if (bMotore) { VaiA(TEXT("/Game/Mappe/a2_aspirazione"), 0.35f); return; }
+	if (Scena == EScena::Ingresso)
+	{
+		Lui->SetActorLocation(FVector(Soglia.X + 118.f, Soglia.Y, Lui->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
+		Solido(Soglia + FVector(-70.f, 0.f, 131.f), FVector(152.f, 186.f, 262.f));
+		Di(TEXT("ELIA: Ultima macchina, e poi a casa."), 5.f);
+	}
 	Scena = EScena::Nessuna;
 	Lui->Guarda(Verso);
 	Lui->FineRegia();
@@ -534,6 +580,15 @@ void AOfficinaGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!LuceColpi || !Elia()) { return; }
+	if (!bArrivato)
+	{
+		bArrivato = true;
+		const bool bPorta = Porta && UGameplayStatics::HasOption(OptionsString, TEXT("ingresso"));
+		Elia()->SetActorLocation(FVector(Soglia.X + (bPorta ? -100.f : 118.f), Soglia.Y, Elia()->GetActorLocation().Z), false, nullptr, ETeleportType::TeleportPhysics);
+		Elia()->Guarda(FRotator(0.f, bPorta ? 0.f : 20.f, 0.f));
+		if (bPorta) { Comincia(EScena::Ingresso); }
+		else { Solido(Soglia + FVector(-70.f, 0.f, 131.f), FVector(152.f, 186.f, 262.f)); Di(TEXT("ELIA: Ultima macchina, e poi a casa."), 5.f); }
+	}
 	if (Scena != EScena::Nessuna)
 	{
 		AggiornaAuto(DeltaSeconds);
