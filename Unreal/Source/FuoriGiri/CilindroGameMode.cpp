@@ -328,7 +328,7 @@ void ACilindroGameMode::GuardaBruno(float Prima)
 	if (Passa(6.6f)) { Di(TEXT("BRUNO: Fammi vedere la candela. Un secondo solo."), 3.f); }
 	if (Passa(10.8f)) { Lui->Scossa(0.35f); Bruno->Batti(); if (S) { S->Suona(TEXT("scatto"), Io, 0.7f, 0.f, 0.3f); } }
 	if (Passa(11.f)) { Di(TEXT("BRUNO (davanti): Ma... c'è qualcosa che luccica, qui dentro."), 3.2f); }
-	if (Passa(14.4f)) { Di(TEXT("BRUNO (davanti): Un truciolo. Mah. Richiudo."), 2.6f); }
+	if (Passa(15.3f)) { Di(TEXT("BRUNO (davanti): Un truciolo. Mah. Richiudo."), 2.6f); }
 	if (Passa(15.6f)) { Bruno->Batti(); }
 }
 

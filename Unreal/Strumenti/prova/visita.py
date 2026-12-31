@@ -2,7 +2,7 @@
 # CAPITOLI="a2 a3 ..." per farne solo alcuni. Si lancia con visita.ps1.
 import unreal, os, math, traceback, time
 O=os.environ["FOTO_USCITA"]; SL=unreal.SystemLibrary; GS=unreal.GameplayStatics; V=unreal.Vector
-MAPPE=["a2_aspirazione","a3_cilindri","c1_testata","e1_turbina","a4_coppa_dell_olio","a5_raffreddamento","d3_ventola","c2_serbatoio","a6_impianto_elettrico","f1_radio","a9_autostrada","d4_il_banco","c4_abitacolo","d1_cambio","d2_freni","f2_parabrezza","a7_distribuzione","a8_il_bullone_e_lo_scarico"]
+MAPPE=["a2_aspirazione","a3_cilindri","c1_testata","e1_turbina","a4_coppa_dell_olio","a5_raffreddamento","d3_ventola","c2_serbatoio","a6_impianto_elettrico","f1_radio","a9_autostrada","d4_il_banco","c4_abitacolo","d1_cambio","d2_freni","d5_sospensioni","f2_parabrezza","a7_distribuzione","a8_il_bullone_e_lo_scarico"]
 SOLO=os.environ.get("CAPITOLI","").split() or [m[:2] for m in MAPPE[:16]]
 # Dove mettersi perche il capitolo faccia succedere quello che manca: prima di un guasto (indice) o alla fine ("fine").
 POSTI={("a2","fine"):(25400,0,120),("a3","fine"):(0,0,1330),("c1",2):(6700,0,110),("e1",1):(5200,0,110),("a5","fine"):(7050,0,140),("d3","fine"):(0,-690,2900),("c2","fine"):(4060,320,300),("a6","fine"):(5700,0,100),("a9",1):(6050,0,110),("d4",2):(4700,-100,120),("a4","fine"):(3000,-300,215)}

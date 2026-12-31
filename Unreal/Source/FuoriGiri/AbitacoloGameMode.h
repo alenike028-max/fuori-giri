@@ -38,6 +38,8 @@ private:
 	void AggiornaGiganti(float Delta);
 	void AggiornaScritta(float Delta);
 	void AggiornaFine(float Delta);
+	void AggiornaRadio(float Delta);
+	void AggiornaVetro(float Delta); // Sara legge e tocca il vetro; Bruno cancella tutto con la manica
 
 	UPROPERTY() TArray<TObjectPtr<ASpotLight>> Torce;
 	UPROPERTY() TArray<TObjectPtr<AStaticMeshActor>> Lettere;
@@ -47,6 +49,9 @@ private:
 	UPROPERTY() TObjectPtr<AStaticMeshActor> Manopola;
 	UPROPERTY() TObjectPtr<AStaticMeshActor> Volante;
 	UPROPERTY() TObjectPtr<AStaticMeshActor> Sponda;
+	UPROPERTY() TArray<TObjectPtr<AStaticMeshActor>> Barre; // il ballo del suono sul display
+	UPROPERTY() TObjectPtr<UAudioComponent> SuonoRadio;
+	UPROPERTY() TObjectPtr<APointLight> LuceRadio;
 
 	TArray<FBox> Ripari;
 	FVector Punta[2] = { FVector(1700.f, 0.f, 0.f), FVector(4600.f, 0.f, 0.f) };
@@ -54,6 +59,10 @@ private:
 	FVector Schiaffo = FVector::ZeroVector;
 	FVector Sicuro = FVector(200.f, -200.f, 100.f);
 	float Attira = 0.f;
+	float Musica = 0.f, TempoRadio = -1.f;
+	float DitoSara = 0.f, Manica = -1.f; // quanto e arrivato il dito, dove passa la manica
+	FVector DoveSara = FVector::ZeroVector;
+	bool bCancellata = false;
 	float TempoMano = -1.f;
 	float TempoFine = -1.f;
 	float TempoFrecce = -1.f;

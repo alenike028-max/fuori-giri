@@ -26,6 +26,7 @@ namespace Schizzo
 		{ TEXT("c4_abitacolo"), TEXT("sotto i sedili"), 0.530f, 0.205f },
 		{ TEXT("d1_cambio"), TEXT("il cambio"), 0.365f, 0.235f },
 		{ TEXT("d2_freni"), TEXT("il freno davanti"), 0.190f, 0.255f },
+		{ TEXT("d5_sospensioni"), TEXT("le sospensioni"), 0.200f, 0.190f },
 		{ TEXT("f2_parabrezza"), TEXT("il parabrezza"), 0.370f, 0.085f },
 		{ TEXT("a7_distribuzione"), TEXT("la distribuzione"), 0.188f, 0.185f },
 		{ TEXT("a8_il_bullone_e_lo_scarico"), TEXT("il bullone"), 0.262f, 0.236f },
@@ -59,7 +60,7 @@ namespace Schizzo
 	}
 
 	// Fin dove il gioco e costruito: i luoghi dopo esistono solo sullo schizzo.
-	constexpr int32 Costruiti = 19;
+	constexpr int32 Costruiti = 20;
 
 	inline int32 Numero(const FString& Mappa)
 	{

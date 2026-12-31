@@ -66,9 +66,9 @@ for s in (-1, 1): p.blocco((.4, 2.4, 2.3), "plastica", T((s * 3.1, 0, 1.15)), .1
 p.blocco((6.2, 2.2, .25), "plastica", T((0, 0, 2.2)), .08); [p.blocco((5.8, .5, .10), "nylon", T((0, -1.05, .45 + .42 * k)) @ giro(24, 'X'), .03) for k in range(4)]; p.tornito([(.0, .30), (.34, .26), (.36, 0)], "alluminio", 32, T((0, -1.3, 1.1)) @ giro(90, 'X')); fatto(p)
 # L'autoradio: display, tasti, la manopola a parte.
 p = Pezzo("abit_radio"); p.blocco((9.0, 2.4, 2.6), "plastica", T((0, 0, 1.3)), .14); p.blocco((4.6, .06, 1.0), "nylon", T((.9, -1.21, 1.75)), .02)
-for k in range(28): h = .15 + .55 * abs(math.sin(k * 1.7)); p.blocco((.09, .03, h), "luce", T((-1.1 + .15 * k, -1.25, 1.35 + h / 2)), .01)
 for k in range(6): p.blocco((.62, .16, .34), "scuro", T((-.95 + .75 * k, -1.24, .62)), .05); p.blocco((.3, .03, .04), "luce", T((-.95 + .75 * k, -1.33, .62)), .008)
 p.tornito([(1.25, 0), (1.25, .08), (1.42, .08), (1.45, 0)], "alluminio", 64, T((-3.1, -1.2, 1.3)) @ giro(90, 'X')); fatto(p)
+p = Pezzo("abit_barra"); [p.blocco((.21, .03, .085), "luce", T((0, 0, .05 + .1 * k)), .01) for k in range(10)]; fatto(p, 1)  # una colonnina del display: il gioco la allunga a tempo
 p = Pezzo("abit_manopola"); prof = [(0, .70)]  # tornita, con i cerchi dell'utensile, il segno e il tasto in mezzo
 for q in range(11): r = .30 + .055 * q; prof += [(r, .70), (r + .012, .712), (r + .043, .712)]
 p.tornito(prof + [(.93, .75), (.99, .72), (1.02, .64), (1.03, 0)], "acciaio", 72); [p.blocco((.075, .07, .50), "scuro", giro(6 * k) @ T((1.04, 0, .32)), .024) for k in range(60)]

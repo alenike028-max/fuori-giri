@@ -276,7 +276,7 @@ def metti(modello, etichetta, pos, giro=0, scala=1, cofano=0):
 
 
 # I capitoli costruiti dal gioco: codice della mappa e nome della classe.
-DAL_CODICE = {"a2": "Aspirazione", "a3": "Cilindro", "c1": "Testata", "e1": "Turbina", "a4": "Coppa", "a5": "Raffreddamento", "d3": "Ventola", "c2": "Serbatoio", "a6": "Impianto", "f1": "Radio", "a9": "Notte", "d4": "Banco", "c4": "Abitacolo", "d1": "Cambio", "d2": "Freni", "f2": "Parabrezza", "a7": "Distribuzione", "a8": "Bullone"}
+DAL_CODICE = {"a2": "Aspirazione", "a3": "Cilindro", "c1": "Testata", "e1": "Turbina", "a4": "Coppa", "a5": "Raffreddamento", "d3": "Ventola", "c2": "Serbatoio", "a6": "Impianto", "f1": "Radio", "a9": "Notte", "d4": "Banco", "c4": "Abitacolo", "d1": "Cambio", "d2": "Freni", "f2": "Parabrezza", "a7": "Distribuzione", "a8": "Bullone", "d5": "Sospensione"}
 
 
 def crea_mappa(codice, d, pezzi, modelli, veri):

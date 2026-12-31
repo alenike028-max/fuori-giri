@@ -122,7 +122,8 @@ void AParabrezzaGameMode::Costruisci()
 	Faro(FVector(3080.f, 1880.f, 480.f), FVector(3700.f, 1350.f, 520.f), Quadro, 120.f, 40.f, 2200.f, 0.f);
 	Faro(FVector(3060.f, -900.f, 1500.f), FVector(3700.f, -1350.f, 600.f), Nuvole, 230.f, 34.f, 3000.f, 0.f);
 	Faro(FVector(3060.f, 900.f, 1450.f), FVector(3700.f, 1350.f, 540.f), Nuvole, 230.f, 34.f, 3000.f, 0.f);
-	for (const float Y : { -1700.f, 1200.f }) { Faro(FVector(-1300.f, Y, 2600.f), Vetro(1100.f, Y), Nuvole, 7000.f, 56.f, 6000.f, 0.15f); }
+	for (const float Y : { -1700.f, 1200.f }) { Faro(FVector(-1300.f, Y, 2600.f), Vetro(1100.f, Y), Nuvole, 11000.f, 56.f, 6000.f, 0.15f); }
+	for (const float Y : { -1900.f, -400.f, 1100.f }) { Chiarore(FVector(430.f, Y, 460.f), Nuvole, 46.f, 1500.f); } // i bracci e le gomme si devono vedere
 	Chiarore(FVector(3300.f, 0.f, 1000.f), Nuvole, 160.f, 3200.f);
 
 	// Gli abeti lungo la strada, lontani e grandi, che scorrono.

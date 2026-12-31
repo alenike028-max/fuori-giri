@@ -70,7 +70,7 @@ for k in ("metallo", "ottone", "rame", "alluminio", "acciaio", "ghisa", "gomma",
     MOTORE[k + "_fine"] = MOTORE[k][:-1] + (38,)
 # Quanto si vede la grana fine da vicino: i liquidi e il ghiaccio non ne hanno, la carta e la gomma poca.
 GRANA = {"olio": 0.0, "acqua": 0.0, "ghiaccio": .15, "brina": .4, "foglio": .25, "carta": .5, "gomma": .6, "nylon": .5, "plastica": .5, "bianco": .3, "tela": .5, "pelle": .5, "foglia": .5}
-FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco", "abit", "cambio", "freni", "vetro", "ingresso", "garage", "guasto", "distr", "bull")
+FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco", "abit", "cambio", "freni", "vetro", "ingresso", "garage", "guasto", "distr", "bull", "sosp")
 # Questi si toccano per come sono fatti: la collisione e la loro forma (ABancoGameMode::Vero e simili).
 TOCCABILI = {"banco_" + k for k in ("batteria", "bussole", "foto", "tazza", "straccio", "oliatore", "nastro", "morsa", "scatola", "fiammiferi", "radiolina", "pennarello")}
 SPECIALI = {("sala_parete", "metallo"): "canna", ("sala_pistone", "metallo"): "pistone"}

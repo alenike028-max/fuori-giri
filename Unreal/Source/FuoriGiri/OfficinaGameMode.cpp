@@ -576,7 +576,7 @@ void AOfficinaGameMode::ArrivaBruno(float Prima)
 	Bruno->Piega = 9.f * Tra(12.9f, 13.6f) * (1.f - China);
 	LuceBruno->PointLightComponent->SetIntensity(0.075f * Arriva * (1.f - Via));
 	if (Passa(12.7f)) { Elia()->Scossa(0.35f); if (S) { S->Suona(TEXT("scatto"), Io, 0.7f, 0.f, 0.3f); } }
-	if (Passa(13.2f)) { Bruno->Batti(); Di(TEXT("BRUNO (davanti): E tu cosa sei? Un moscerino?"), 2.8f); }
+	if (Passa(13.7f)) { Bruno->Batti(); Di(TEXT("BRUNO (davanti): E tu cosa sei? Un moscerino?"), 2.8f); }
 
 	// La mano si ferma sopra Elia, poi scatta: un attimo troppo tardi, il condotto lo ha gia tirato via.
 	const float Presa = Tra(16.6f, 17.2f);

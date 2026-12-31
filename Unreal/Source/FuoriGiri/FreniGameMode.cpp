@@ -225,7 +225,7 @@ void AFreniGameMode::AggiornaFine(float Delta)
 		Pezzo(TEXT("varco_gomma"), Uscita, -90.f);
 		Chiarore(Uscita + FVector(0.f, 170.f, 70.f), Giorno, 16.f, 560.f);
 		Adesso(TEXT("Su per il passaruota, verso il parabrezza"), TEXT("Nel riparo di lamiera, a sinistra dell'ultimo braccio, c'è un passaggio.|Cammina sui bracci affiancati verso la lamiera, accostati al bordo e tieni premuto E."));
-		Varco(Uscita, -FVector::RightVector, TEXT("/Game/Mappe/f2_parabrezza"));
+		Varco(Uscita, -FVector::RightVector, TEXT("/Game/Mappe/d5_sospensioni"));
 	}
 }
 
