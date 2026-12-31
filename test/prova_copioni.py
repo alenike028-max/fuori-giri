@@ -228,7 +228,7 @@ class Raffreddamento(Capitolo):
         if s.caldo>=0:
             p=s.caldo; s.caldo+=DT
             if p<9<=s.caldo: s.di("ELIA: Il termostato si apre solo col caldo. Ancora un po'.")
-            if p<18<=s.caldo: s.ob="Lasciati portare dalla corrente"
+            if p<18<=s.caldo: s.ob="La valvola è aperta: vai in fondo al tubo"
             if s.caldo>21 and not s.uscita and x>6880: s.uscita=(7350,0,125); s.recita((.4,"ELIA: Signora, è un rumore da niente. Viaggi tranquilla."),(1.4,"ELIA: Così le dissi."))
 class Testata(Capitolo):
     mappa="c1_testata"; dopo="e1_turbina"; inizio=(160,0,100); CAV=(300,2500,4700,6900)

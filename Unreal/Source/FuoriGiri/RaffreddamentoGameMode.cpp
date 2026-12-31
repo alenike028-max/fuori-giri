@@ -124,8 +124,8 @@ void ARaffreddamentoGameMode::Costruisci()
 	Punto(FVector(2980.f, -372.f, 452.f), FVector::RightVector, 3.f, TEXT("stringi la fascetta"), true);
 	Punto(FVector(5700.f, 646.f, 126.f), -FVector::RightVector, 2.8f, TEXT("chiudi la crepa"), true);
 	Compito(0, TEXT("Chiudi il tappo che perde"), TEXT("È sulla parete di sinistra, dopo la prima canna.|Respira nella seconda colonna di bolle, poi raggiungi la luce rossa a sinistra e tieni premuto E."));
-	Compito(1, TEXT("Sali sui ripiani e stringi la fascetta"), TEXT("La fascetta è in alto, a sinistra: qui sotto pesi poco, i salti sono lunghi.|Salta da un ripiano all'altro lungo la parete sinistra, fino alla luce rossa."));
-	Compito(2, TEXT("Nella vaschetta, chiudi la crepa"), TEXT("Oltre il muro c'è una vasca aperta, con l'acqua ferma: lì si respira.|La crepa è sulla parete di destra, verso il fondo della vasca: tieni premuto E."));
+	Compito(1, TEXT("Sali sui ripiani e stringi la fascetta"), TEXT("La fascetta è in alto, a sinistra: qui sotto pesi poco, i salti sono lunghi.|Dal ripiano di destra salta a quello di sinistra, più su: davanti alla luce rossa tieni premuto E."));
+	Compito(2, TEXT("Nella vaschetta, chiudi la crepa"), TEXT("Il corridoio finisce contro un muro: dal ripiano della fascetta saltaci sopra, in avanti.|Di là c'è una vasca con l'acqua ferma, piena a metà: si respira in superficie.|La crepa è sulla parete di destra, verso il fondo della vasca: luce rossa, tieni premuto E."));
 	for (int32 i = 0; i < 3; ++i)
 	{
 		AStaticMeshActor* A = Pezzo(i == 1 ? TEXT("guasto_fascetta_gomma") : TEXT("raffr_tappo"), Punti[i], i == 2 ? 90.f : -90.f);
@@ -190,7 +190,9 @@ void ARaffreddamentoGameMode::Riparato(int32 Quale)
 	{
 		TempoCaldo = 0.f;
 		Recita({ { 0.6f, TEXT("BRUNO: La lancetta sale. Lasciala andare un attimo.") }, { 0.5f, TEXT("ELIA: Un attimo per te.") } });
-		Adesso(TEXT("Lascia scaldare l'acqua fino a 88 gradi"), TEXT("Chiusa la perdita, l'acqua si scalda da sola: guarda il termometro sulla parete in fondo.|Quando la colonna rossa arriva a APRE, la valvola nel tubo si apre. Intanto entra nel tubo accanto al termometro."));
+		// Tre cose da capire, dette subito: la strada e chiusa da una valvola, il caldo la apre, e intanto si aspetta dove c'e aria.
+		Adesso(TEXT("Aspetta nel tubo che l'acqua si scaldi"), TEXT("Il tubo è in fondo alla vasca, al centro. Appena dentro ci sono le bolle per respirare.|Una valvola chiude il tubo: si apre da sola quando l'acqua è calda. Non devi premere niente.|Quanto manca lo dice il termometro in fondo alla vasca: quando il rosso arriva a APRE, si passa."));
+		Consiglia(TEXT("L'acqua si scalda, e il caldo apre la valvola: aspetta nel tubo in fondo, tra le bolle"), 10.f);
 	}
 }
 
@@ -332,7 +334,8 @@ void ARaffreddamentoGameMode::AggiornaTermostato(float Delta)
 	{
 		if (S) { S->Suona(TEXT("scatto"), FVector(FineTubo, 0.f, AsseTubo), 1.f, 0.f, 0.45f); }
 		Lui->Scossa(0.8f);
-		Adesso(TEXT("Lasciati portare dalla corrente"), TEXT("La valvola è aperta: l'acqua corre tutta di là.|Entra nel tubo, vai fino al disco e tieni premuto E."));
+		Adesso(TEXT("La valvola è aperta: vai in fondo al tubo"), TEXT("L'acqua corre tutta da quella parte: lasciati portare.|Il tubo è in fondo alla vasca, al centro. Arriva fino al disco di metallo, accostati e tieni premuto E."));
+		Consiglia(TEXT("La valvola si è aperta: la corrente ti porta fuori"), 7.f);
 	}
 	if (T > 21.f && !bUscita && Lui->GetActorLocation().X > FineTubo - 420.f)
 	{
