@@ -200,7 +200,7 @@ void ARadioGameMode::AggiornaCono(float Delta)
 	AEliaCharacter* Lui = Elia();
 	const FVector Qui = Lui->GetActorLocation();
 	const int32 B = FMath::FloorToInt32(Battute);
-	const bool bBatte = B != FMath::FloorToInt32(Prima), bBasso = bBatte && B % 4 == 0 && TempoFine < 0.f;
+	const bool bBatte = B != FMath::FloorToInt32(Prima), bBasso = bBatte && B % 4 == 0 && (TempoFine < 0.f || Qui.Z < Piano); // alla fine spinge ancora chi e tornato di sotto
 	if (bBatte) { VaMolla += bBasso ? (Riparati ? 520.f : 210.f) : 130.f; }
 	VaMolla += (-900.f * Molla - 13.f * VaMolla) * Delta;
 	Molla = FMath::Clamp(Molla + VaMolla * Delta, -16.f, 22.f);
@@ -209,6 +209,7 @@ void ARadioGameMode::AggiornaCono(float Delta)
 	{
 		for (int32 k = 0; k < 10; ++k) { const float A = 0.628f * k; Effetti->Sbuffo(Altoparlante + FVector(230.f * FMath::Cos(A), 230.f * FMath::Sin(A), 20.f), FVector(120.f * FMath::Cos(A), 120.f * FMath::Sin(A), 150.f), 40.f, 0.8f, 0.22f); }
 		UCharacterMovementComponent* Mov = Lui->GetCharacterMovement();
+		if (TempoFine >= 0.f) { Consiglia(TEXT("Mettiti sull'altoparlante: il basso ti riporta di sopra"), 3.f); }
 		if (Riparati == 0 && FVector::Dist2D(Qui, Altoparlante) < 265.f && Qui.Z < 300.f) { Consiglia(TEXT("Il cestello balla: il basso non spinge"), 4.f); }
 		if (Riparati > 0 && FVector::Dist2D(Qui, Altoparlante) < 265.f && Mov->IsMovingOnGround() && !Lui->InTrasporto())
 		{

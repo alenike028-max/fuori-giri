@@ -358,6 +358,13 @@ void ACilindroGameMode::Finale(float Delta)
 		Varco(Polare(GradiLato * LatoVarco, 644.f, PianoCamera + 108.f), Polare(GradiLato * LatoVarco, 1.f, 0.f), TEXT("/Game/Mappe/c1_testata"));
 	}
 	if (TempoFinale > 18.f + Visita) { AggiornaRiparazioni(Delta); }
+	// Il pistone non sale piu: chi cade dal foro resterebbe sotto per sempre, percio torna nella camera.
+	AEliaCharacter* Caduto = Elia();
+	if (Caduto && !InPassaggio() && !Caduto->InTrasporto() && Caduto->GetActorLocation().Z < PianoCamera)
+	{
+		const FVector A = Polare(60.f, 470.f, PianoCamera + 100.f);
+		Riporta(A, FVector(0.f, 0.f, PianoCamera + 320.f), Polare(GradiLato * LatoVarco, 650.f, PianoCamera + 120.f), 1.8f, TEXT("soffio"));
+	}
 }
 
 void ACilindroGameMode::Tick(float DeltaSeconds)

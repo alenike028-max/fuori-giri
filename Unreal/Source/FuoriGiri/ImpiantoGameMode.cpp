@@ -171,7 +171,8 @@ void AImpiantoGameMode::Cade()
 	AEliaCharacter* Lui = Elia();
 	const FVector Qui = Lui->GetActorLocation();
 	if (Qui.Z > -170.f || Lui->InTrasporto()) { return; }
-	const int32 i = FMath::Clamp(FMath::FloorToInt32(Qui.X / Passo), 0, 4);
+	// A corrente spenta i ponti non scendono piu: chi cade torna sull'ultimo isolato, dove c'e l'uscita.
+	const int32 i = bSpento ? 4 : FMath::Clamp(FMath::FloorToInt32(Qui.X / Passo), 0, 4);
 	const FVector A(Termina(i) - 270.f, FMath::Clamp(Qui.Y, -300.f, 100.f), 100.f);
 	Riporta(A, (Qui + A) / 2.f + FVector(0.f, 0.f, 520.f), FVector(Termina(i) + 700.f, 0.f, 120.f), 1.7f, TEXT("gancio"));
 }
