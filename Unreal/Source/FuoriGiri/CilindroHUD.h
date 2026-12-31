@@ -31,9 +31,23 @@ private:
 	// Un tasto con accanto cosa fa. Rende dove finisce.
 	float Comando(const FString& Nome, const FString& Cosa, float X, float Y, float S, float Alfa);
 	void Menu(class ACilindroController& Regia, float W, float H, float S);
+	void Quadrante(ACilindroController& Regia, const FVector2D& C, float R, float S, float Passo, float Alfa);
+	void Bullone(const FVector2D& C, float R, float Gradi, float S, float Alfa);
+	void Didascalia(const ACilindroController& Regia, FString& Testa, FString& Testo) const;
+	void Insegna(float X, float Y, float Corpo, float Alfa);
+	void Strada(ACilindroController& Regia, const FVector2D& O, float Lato, float S, float Passo, float Alfa);
 	void Capitoli(ACilindroController& Regia, float X, float Y, float S, float Passo);
-	void Righe(ACilindroController& Regia, float X, float Y, float S, float Passo);
+	void Righe(ACilindroController& Regia, float X, float Y, float S, float Passo, const FVector2D& Centro, float Raggio_);
+	void Centrato(const FString& Testo, float Mezzo, float Y, float Largo_, float Corpo, const FLinearColor& Colore);
+	// Disegna i triangoli raccolti e svuota la lista. Luce: si sommano a quello che c'e sotto.
+	void Stendi(TArray<struct FCanvasUVTri>& Lista, bool bLuce = false);
+	// Quello che si disegna dentro Cosa gira attorno al perno, scritte comprese.
+	void Girata(const FVector2D& Perno, float Gradi, TFunctionRef<void()> Cosa);
+	void Favilla(const FVector2D& Da, int32 Quante, float S);
+	void AggiornaBraci(float Passo, float W, float H, float S, float Alfa);
 	void Comandi(float X, float Y, float S);
+	void Suggerimenti(float X, float Y, float Largo_, float S);
+	float Paragrafo(const FString& Testo, float X, float Y, float Largo_, float Corpo, const FLinearColor& Colore, const TCHAR* Peso = TEXT("Regular"));
 	void DisegnaSchizzo(const ACapitoloGameMode& Gioco, float W, float H, float S);
 	// Un segmento a penna, con i bordi morbidi.
 	void Penna(const FVector2D& Da, const FVector2D& A, float Peso, const FLinearColor& Colore);
@@ -41,7 +55,15 @@ private:
 
 	TArray<float> Accese;  // quanto e illuminata ogni riga del menu
 	int32 PaginaPrima = -1;
-	float MenuDa = 0.f, MenuOra = 0.f, Lancetta = 0.f;
+	float MenuDa = 0.f, MenuOra = 0.f;
+	struct FBrace { FVector2D Dove = FVector2D::ZeroVector, Via = FVector2D::ZeroVector; float Eta = 0.f, Durata = 1.f, Peso = 1.f; };
+	TArray<FBrace> Braci;                                   // le scintille del menu
+	float AttesaBrace = 0.f, Ombra = 0.1f, GrandeAlfa = 0.f;
+	float Angolo = 262.f, AngoloVia = 0.f;                  // la lancetta, che va a molla
+	float Dado = 0.f, DadoVerso = 0.f, DadoVia = 0.f;       // il bullone al centro
+	int32 SceltaPrima = -1;
+	float SceltaDa = 0.f, ClicVisto = 0.f;
+	FVector2D Segnale = FVector2D::ZeroVector;              // il mirino sull'auto disegnata
 
 	FVector2D Posto = FVector2D::ZeroVector; // dove sta il contagiri: insegue il punto senza scatti
 	FString Voce;

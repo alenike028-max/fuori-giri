@@ -7,6 +7,6 @@ public class FuoriGiri : ModuleRules
 		// Ogni capitolo si compila da solo: hanno costanti con gli stessi nomi.
 		bUseUnity = false;
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
-		PublicDependencyModuleNames.AddRange(new[] { "AssetRegistry", "Core", "CoreUObject", "Engine", "InputCore", "Slate", "SlateCore" });
+		PublicDependencyModuleNames.AddRange(new[] { "AssetRegistry", "Core", "CoreUObject", "Engine", "InputCore", "RenderCore", "Slate", "SlateCore" });
 	}
 }

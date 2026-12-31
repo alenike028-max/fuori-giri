@@ -20,6 +20,8 @@
 #include "Gigante.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 #include "Schizzo.h"
 #include "Suoni.h"
 
@@ -54,25 +56,136 @@ void ACapitoloGameMode::StartPlay()
 	Super::StartPlay();
 }
 
+void ACapitoloGameMode::Adesso(const FString& Cosa, const FString& Come)
+{
+	if (Obiettivo == Cosa && AiutiPer == Cosa && AiutiOra.Num()) { return; } // si puo richiamare a ogni fotogramma
+	Obiettivo = Cosa;
+	AiutiPer = Cosa;
+	AiutiOra.Reset();
+	Come.ParseIntoArray(AiutiOra, TEXT("|"));
+	Visti = 0;
+	TempoFermo_ = 0.f;
+}
+
+void ACapitoloGameMode::Compito(int32 Quale, const TCHAR* Cosa, const TCHAR* Come) { Compiti.Add(Quale, { Cosa, Come }); }
+
+float ACapitoloGameMode::AttesaAiuto() const { return FMath::Max(0.f, float(UltimoAiuto + 25.0 - GetWorld()->GetRealTimeSeconds())); }
+
+bool ACapitoloGameMode::ChiediAiuto()
+{
+	if (Visti >= AiutiOra.Num() || AttesaAiuto() > 0.f) { return false; }
+	++Visti;
+	UltimoAiuto = GetWorld()->GetRealTimeSeconds();
+	return true;
+}
+
 void ACapitoloGameMode::AggiornaAiuto(float Delta)
 {
-	if (Obiettivo != ObiettivoPrima || Riparati != RiparatiPrima) { ObiettivoPrima = Obiettivo; RiparatiPrima = Riparati; TempoFermo_ = 0.f; }
-	if (Obiettivo.IsEmpty() || InUscita()) { return; }
+	if (Obiettivo != ObiettivoPrima || Riparati != RiparatiPrima)
+	{
+		if (Obiettivo != AiutiPer) { AiutiOra.Reset(); AiutiPer = Obiettivo; Visti = 0; }
+		ObiettivoPrima = Obiettivo;
+		RiparatiPrima = Riparati;
+		TempoFermo_ = 0.f;
+	}
+	if (Obiettivo.IsEmpty() || InUscita() || !AiutiOra.Num()) { return; }
 	TempoFermo_ += Delta;
-	if (TempoFermo_ < 50.f) { return; }
-	TempoFermo_ = 15.f; // se serve ancora, si ripete dopo trentacinque secondi
-	// Inizio dell'obiettivo, quante riparazioni fatte (-1: qualunque), aiuto.
-	static const struct { const TCHAR* Quale; int32 Fatte; const TCHAR* Aiuto; } Aiuti[] = {
-		{ TEXT("Strappa il fango"), -1, TEXT("Oltre la colata d'olio, accostati al muro di destra e tieni premuto E") },
-		{ TEXT("Ricollega i tre circuiti"), 0, TEXT("Pulsante arancione per il primo ponte. Il morsetto è sul muro di destra, dopo il ponte") },
-		{ TEXT("Ricollega i tre circuiti"), 1, TEXT("Pulsante blu a sinistra, poi il ponte. Nel terzo isolato il contatto è sul muro di sinistra") },
-		{ TEXT("Ricollega i tre circuiti"), 2, TEXT("Pulsante arancione a destra, poi il ponte. Nel quarto isolato la guaina è sul muro di destra") },
-		{ TEXT("Spegni la radio"), -1, TEXT("Il pulsante rosso è al centro dell'ultimo isolato: salici sopra") },
-		{ TEXT("Attraversa il banco"), -1, TEXT("Resta tre secondi sul primo pulsante, poi aspetta sul secondo: l'ombra salirà sul primo") },
-		{ TEXT("La dinamometrica"), -1, TEXT("La chiave è nella custodia aperta, a sinistra: avvicinati e tieni premuto E") },
-		{ TEXT("Oltre il catalogo"), 1, TEXT("Resta due secondi sul capo sinistro del righello, poi aspetta sul destro: l'ombra ti solleva") },
-		{ TEXT("Rispondi tu"), -1, TEXT("Sali sui tasti del telefono come su una scala e tieni premuto E davanti alla cornetta") } };
-	for (const auto& A : Aiuti) { if (Obiettivo.StartsWith(A.Quale) && (A.Fatte < 0 || A.Fatte == Riparati)) { Consiglia(A.Aiuto, 9.f); return; } }
+	if (TempoFermo_ < 60.f) { return; }
+	// Chi non va avanti da un minuto riceve il primo suggerimento; se non basta, il successivo.
+	TempoFermo_ = 20.f;
+	if (Visti < AiutiOra.Num()) { ++Visti; }
+	Consiglia(AiutiOra[Visti - 1], 9.f);
+}
+
+bool ACapitoloGameMode::TocaA(int32 Quale) const
+{
+#if !UE_BUILD_SHIPPING
+	static const bool bTutti = FParse::Param(FCommandLine::Get(), TEXT("puntiliberi")); // per fotografare ogni gesto
+	if (bTutti && Quale != PuntoVarco) { return true; }
+#endif
+	if (Quale == PuntoVarco) { return !StaRecitando() || AttesaUscita > 16.f; }
+	return Attivo(Quale) && (!Guasti[Quale] || !InOrdine() || Quale == AccesoOra);
+}
+
+// Il guasto dopo si accende quando quello prima e a posto e nessuno sta parlando: cosi chi corre non si perde niente.
+void ACapitoloGameMode::AggiornaTurno(float Delta)
+{
+	AttesaUscita = PuntoVarco >= 0 ? AttesaUscita + Delta : 0.f;
+	int32 Prossimo = -1;
+	for (int32 i = 0; i < Punti.Num() && Prossimo < 0; ++i) { if (Guasti[i] && Progresso[i] < 1.f) { Prossimo = i; } }
+	if (Prossimo == AccesoOra) { AttesaTurno = 0.f; return; }
+	AttesaTurno += Delta;
+	if (Prossimo >= 0 && (!Attivo(Prossimo) || (StaRecitando() && AttesaTurno < 16.f))) { return; }
+	AccesoOra = Prossimo;
+	AttesaTurno = 0.f;
+	if (Prossimo < 0) { return; }
+	if (InOrdine() && Riparati > 0)
+	{
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("scintille"), Punti[Prossimo], 0.8f, 0.05f, 0.9f); }
+		Effetti->Scintille(Punti[Prossimo], Uscite[Prossimo], 40);
+	}
+	if (const FCompito* C = Compiti.Find(Prossimo)) { Adesso(C->Cosa, C->Come); }
+}
+
+void ACapitoloGameMode::Sbarra(int32 Quale, const FVector& Centro, const FVector& Misure, const TCHAR* Perche, bool bSubito, bool bScintille)
+{
+	Getti.Add({ Quale, Centro, Misure, Perche, bSubito, bScintille, 0.f, 0.f });
+	MuriGetti.Add(Solido(Centro, Misure));
+	LuciGetti.Add(Chiarore(Centro - FVector(0.f, 0.f, Misure.Z * 0.5f - 90.f), FLinearColor(1.f, 0.74f, 0.50f), 7.f, 520.f));
+	const USuoni* S = USuoni::Di(this);
+	SuoniGetti.Add(S ? S->Ciclo(bScintille ? TEXT("ciclo_aria") : TEXT("ciclo_vapore"), bScintille ? 0.3f : 0.55f, &Centro) : nullptr);
+}
+
+void ACapitoloGameMode::AggiornaGetti(float Delta)
+{
+	const AEliaCharacter* Lui = Elia();
+	for (int32 k = Getti.Num() - 1; k >= 0; --k)
+	{
+		FGetto& G = Getti[k];
+		const FVector Meta = G.Misure * 0.5f;
+		const bool bFatto = Libero(G.Quale);
+		if (bFatto) { G.Attesa += Delta; }
+		if (bFatto && (G.bSubito || !StaRecitando() || G.Attesa > 14.f))
+		{
+			// Il getto si spegne con un ultimo sbuffo: la strada e aperta.
+			for (int32 i = 0; i < 10; ++i) { Effetti->Sbuffo(G.Centro + FVector(FMath::FRandRange(-Meta.X, Meta.X), FMath::FRandRange(-Meta.Y, Meta.Y), -Meta.Z + 30.f), FVector(0.f, 0.f, 240.f), 170.f, 1.4f, 0.35f); }
+			if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("soffio"), G.Centro, 0.9f, 0.05f, 0.8f); }
+			if (SuoniGetti[k]) { SuoniGetti[k]->FadeOut(0.7f, 0.f); }
+			if (MuriGetti[k]) { MuriGetti[k]->Destroy(); }
+			if (LuciGetti[k]) { LuciGetti[k]->Destroy(); }
+			Getti.RemoveAt(k); MuriGetti.RemoveAt(k); SuoniGetti.RemoveAt(k); LuciGetti.RemoveAt(k);
+			continue;
+		}
+		if (!Lui) { continue; }
+		const FVector Da = Lui->GetActorLocation() - G.Centro;
+		if (Da.SizeSquared2D() > FMath::Square(3200.f)) { continue; } // lontano non si vede: niente sprechi
+		G.Pausa -= Delta;
+		if (G.bScintille)
+		{
+			// Corrente libera: cade a grappoli dal bordo alto, con un lampo azzurro.
+			const bool bScocca = G.Pausa <= 0.f;
+			if (bScocca)
+			{
+				G.Pausa = FMath::FRandRange(0.05f, 0.16f);
+				const FVector Dove = G.Centro + FVector(0.f, FMath::FRandRange(-Meta.Y, Meta.Y), FMath::FRandRange(0.1f, 0.9f) * Meta.Z);
+				Effetti->Scintille(Dove, -FVector::UpVector, 7);
+				if (FMath::FRand() < 0.16f) { if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("scintille"), Dove, 0.5f, 0.15f, 1.3f); } }
+				LuciGetti[k]->SetActorLocation(Dove);
+			}
+			LuciGetti[k]->PointLightComponent->SetLightColor(FLinearColor(0.45f, 0.68f, 1.f));
+			LuciGetti[k]->PointLightComponent->SetIntensity(bScocca ? 26.f : LuciGetti[k]->PointLightComponent->Intensity * FMath::Exp(-14.f * Delta));
+		}
+		else if (G.Pausa <= 0.f)
+		{
+			G.Pausa = 0.05f;
+			for (int32 i = 0; i < 2; ++i)
+			{
+				const FVector Dove = G.Centro + FVector(FMath::FRandRange(-Meta.X, Meta.X), FMath::FRandRange(-Meta.Y, Meta.Y), -Meta.Z + 12.f);
+				Effetti->Sbuffo(Dove, FVector(0.f, 0.f, FMath::FRandRange(300.f, 460.f)), 105.f, 1.05f, 0.42f);
+			}
+		}
+		if (FMath::Abs(Da.X) < Meta.X + 95.f && FMath::Abs(Da.Y) < Meta.Y + 95.f && !G.Perche.IsEmpty() && TempoConsiglio <= 0.f && Suggerimento.IsEmpty()) { Consiglia(G.Perche, 3.5f); }
+	}
 }
 
 void ACapitoloGameMode::Tick(float DeltaSeconds)
@@ -86,9 +199,11 @@ void ACapitoloGameMode::Tick(float DeltaSeconds)
 		if (Attesa >= Copione[0].Pausa)
 		{
 			const FString Testo = Copione[0].Testo;
+			const float Durata = Copione[0].Durata;
 			Copione.RemoveAt(0);
+			InCoda = FMath::Max(0, InCoda - 1);
 			Attesa = 0.f;
-			Di(Testo, 2.f);
+			Di(Testo, Durata);
 		}
 	}
 
@@ -135,12 +250,27 @@ void ACapitoloGameMode::Varco(const FVector& Bordo, const FVector& Avanti, const
 	PuntoVarco = Punto(Bordo, -Avanti, 0.8f, Invito, false);
 	MappaVarco = Mappa;
 	VarcoAvanti = Avanti.GetSafeNormal();
+	// Dentro la cavita si accende una luce: da lontano si vede che li c'e un buco, e che e quello giusto.
+	LuceVarco = Chiarore(Bordo + VarcoAvanti * 62.f + FVector(0.f, 0.f, 8.f), FLinearColor(1.f, 0.78f, 0.50f), 0.f, 300.f);
 }
 
 // Le mani tirano, la testa passa sotto il bordo, il buio e quello di un posto stretto.
 void ACapitoloGameMode::AggiornaVarco(float Delta)
 {
 	AEliaCharacter* Lui = Elia();
+	if (PuntoVarco >= 0 && TempoVarco < 0.f && Effetti)
+	{
+		// L'aria ci entra piano e porta con se un filo di polvere.
+		if (LuceVarco) { LuceVarco->PointLightComponent->SetIntensity(4.2f + 1.6f * FMath::Sin(2.2f * GetWorld()->GetTimeSeconds())); }
+		AttesaRichiamo -= Delta;
+		if (AttesaRichiamo <= 0.f)
+		{
+			AttesaRichiamo = 0.22f;
+			const FVector Lato = FVector::CrossProduct(FVector::UpVector, VarcoAvanti);
+			const FVector Da = Punti[PuntoVarco] - VarcoAvanti * FMath::FRandRange(90.f, 190.f) + Lato * FMath::FRandRange(-70.f, 70.f) + FVector(0.f, 0.f, FMath::FRandRange(-50.f, 60.f));
+			Effetti->Sbuffo(Da, (Punti[PuntoVarco] + VarcoAvanti * 90.f - Da) * 1.15f, 15.f, 1.1f, 0.22f);
+		}
+	}
 	if (TempoVarco < 0.f || !Lui) { return; }
 	TempoVarco += Delta;
 	const float T = FMath::Min(1.f, TempoVarco / DurataVarco);
@@ -310,6 +440,13 @@ APointLight* ACapitoloGameMode::Luce(const FVector& Posizione, const FLinearColo
 
 void ACapitoloGameMode::Di(const FString& Testo, float Durata)
 {
+	// Nessuno interrompe chi sta parlando: la battuta aspetta, davanti a quelle gia in fila.
+	if (TempoTesto > 0.35f)
+	{
+		Copione.Insert({ 0.12f, Testo, Durata }, FMath::Min(InCoda, Copione.Num()));
+		++InCoda;
+		return;
+	}
 	Sottotitolo = Testo.Replace(TEXT(" (davanti):"), TEXT(":"));
 	float Voce = 0.f;
 	if (USuoni* S = USuoni::Di(this))
@@ -324,7 +461,7 @@ void ACapitoloGameMode::Di(const FString& Testo, float Durata)
 			Voce = S->Parla(Sottotitolo, &Verso);
 		}
 	}
-	TempoTesto = FMath::Max(Durata, Voce);
+	TempoTesto = Voce > 0.f ? Voce + 0.25f : Durata;
 }
 
 int32 ACapitoloGameMode::Punto(const FVector& Dove, const FVector& Uscita, float Durata, const FString& Invito, bool bGuasto)
@@ -346,11 +483,18 @@ void ACapitoloGameMode::AggiornaRiparazioni(float Delta)
 	InRiparazione = -1;
 	AEliaCharacter* Lui = Elia();
 	if (!Lui) { return; }
+	AggiornaTurno(Delta);
 
 	for (int32 i = 0; i < Punti.Num(); ++i)
 	{
 		const bool bVicino = FVector::Dist(Lui->GetActorLocation(), Punti[i]) < DistanzaRiparazione;
-		if (Progresso[i] >= 1.f || !bVicino || !(i == PuntoVarco || Attivo(i))) { continue; }
+		if (Progresso[i] >= 1.f || !bVicino) { continue; }
+		if (!TocaA(i))
+		{
+			// Davanti all'uscita, ma qualcuno parla ancora: si dice perche non ci si puo infilare.
+			if (i == PuntoVarco) { Suggerimento = TEXT("ascolta"); }
+			continue;
+		}
 
 		if (Lui->StaRiparando())
 		{
@@ -360,39 +504,43 @@ void ACapitoloGameMode::AggiornaRiparazioni(float Delta)
 		AvanzamentoRiparazione = Progresso[i];
 		InvitoAttivo = i;
 		Suggerimento = Inviti[i];
-		if (Progresso[i] >= 1.f)
-		{
-			InRiparazione = -1;
-			if (Guasti[i])
-			{
-				++Riparati;
-				Guasti[i]->PointLightComponent->SetLightColor(FLinearColor(0.2f, 1.f, 0.4f));
-				// Piu in alto: dov'era, a un palmo dal viso, tingeva Elia di verde.
-				Guasti[i]->SetActorLocation(Punti[i] + Uscite[i] * 10.f + FVector(0.f, 0.f, 110.f));
-				Guasti[i]->PointLightComponent->SetIntensity(0.4f);
-				Effetti->Scintille(Punti[i], Uscite[i], 50);
-				Lui->Lampo(0.3f);
-				Lui->Scossa(0.35f);
-				if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("riparato"), Punti[i], 0.7f, 0.f, 1.f + 0.06f * Riparati); }
-				if (SuoniVapore.IsValidIndex(i) && SuoniVapore[i]) { SuoniVapore[i]->FadeOut(0.5f, 0.f); }
-				Effetti->Sbuffo(Punti[i] - Uscite[i] * 5.f, FVector(0.f, 0.f, 90.f), 45.f, 1.2f, 0.5f); // in alto, non negli occhi
-			}
-			if (i == PuntoVarco)
-			{
-				TempoVarco = 0.f;
-				VarcoDa = Lui->Occhi();
-				VarcoVerso = Lui->GetControlRotation();
-				VarcoVerso.Yaw = VarcoAvanti.Rotation().Yaw + FRotator::NormalizeAxis(VarcoVerso.Yaw - VarcoAvanti.Rotation().Yaw);
-				VarcoVerso.Pitch = FRotator::NormalizeAxis(VarcoVerso.Pitch);
-				continue;
-			}
-			Riparato(i);
-		}
+		if (Progresso[i] >= 1.f) { InRiparazione = -1; Finito(i); }
 	}
+	AggiornaGetti(Delta);
 	TempoConsiglio -= Delta;
 	if (Suggerimento.IsEmpty() && TempoConsiglio > 0.f) { Suggerimento = Consiglio; }
 	const EGesto Come = InRiparazione < 0 ? EGesto::Niente : InRiparazione == PuntoVarco ? EGesto::Aggrappa : GestoPer(InRiparazione);
 	Lui->LavoraSu(Come != EGesto::Niente ? &Punti[InRiparazione] : nullptr, Come);
+}
+
+void ACapitoloGameMode::Finito(int32 i)
+{
+	AEliaCharacter* Lui = Elia();
+	if (!Lui) { return; }
+	if (Guasti[i])
+	{
+		++Riparati;
+		Guasti[i]->PointLightComponent->SetLightColor(FLinearColor(0.2f, 1.f, 0.4f));
+		// Piu in alto: dov'era, a un palmo dal viso, tingeva Elia di verde.
+		Guasti[i]->SetActorLocation(Punti[i] + Uscite[i] * 10.f + FVector(0.f, 0.f, 110.f));
+		Guasti[i]->PointLightComponent->SetIntensity(0.4f);
+		Effetti->Scintille(Punti[i], Uscite[i], 50);
+		Lui->Lampo(0.3f);
+		Lui->Scossa(0.35f);
+		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("riparato"), Punti[i], 0.7f, 0.f, 1.f + 0.06f * Riparati); }
+		if (SuoniVapore.IsValidIndex(i) && SuoniVapore[i]) { SuoniVapore[i]->FadeOut(0.5f, 0.f); }
+		Effetti->Sbuffo(Punti[i] - Uscite[i] * 5.f, FVector(0.f, 0.f, 90.f), 45.f, 1.2f, 0.5f); // in alto, non negli occhi
+	}
+	if (i == PuntoVarco)
+	{
+		TempoVarco = 0.f;
+		VarcoDa = Lui->Occhi();
+		VarcoVerso = Lui->GetControlRotation();
+		VarcoVerso.Yaw = VarcoAvanti.Rotation().Yaw + FRotator::NormalizeAxis(VarcoVerso.Yaw - VarcoAvanti.Rotation().Yaw);
+		VarcoVerso.Pitch = FRotator::NormalizeAxis(VarcoVerso.Pitch);
+		return;
+	}
+	Riparato(i);
 }
 
 void ACapitoloGameMode::EffettiRiparazioni(float Delta, bool bVapore)
@@ -408,6 +556,9 @@ void ACapitoloGameMode::EffettiRiparazioni(float Delta, bool bVapore)
 	for (int32 i = 0; i < Punti.Num(); ++i)
 	{
 		if (!Guasti[i] || Progresso[i] >= 1.f) { continue; }
+		const bool bTocca = !InOrdine() || i == AccesoOra;
+		if (SuoniVapore.IsValidIndex(i) && SuoniVapore[i]) { SuoniVapore[i]->SetVolumeMultiplier(bTocca ? 1.f : 0.f); }
+		if (!bTocca) { Guasti[i]->PointLightComponent->SetIntensity(0.f); continue; }
 		// Da lontano chiama, da vicino si abbassa: a un palmo dagli occhi coprirebbe tutto di rosso.
 		const float Lontano = Elia() ? FVector::Dist(Elia()->Occhi(), Punti[i]) / 450.f : 1.f;
 		Guasti[i]->PointLightComponent->SetIntensity(FMath::Clamp(Lontano * Lontano, 0.05f, 1.f) * (5.5f + 3.5f * FMath::Sin(4.f * GetWorld()->GetTimeSeconds())));

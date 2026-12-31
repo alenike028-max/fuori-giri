@@ -17,6 +17,7 @@ class FUORIGIRI_API AOfficinaGameMode : public ACapitoloGameMode
 public:
 	virtual void StartPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
+	virtual bool HaVetrina() const override { return true; }
 
 protected:
 	virtual bool Attivo(int32 Quale) const override { return Quale == Passo && !bCerca; }
@@ -40,6 +41,14 @@ private:
 	void TrovaAuto();
 	void AggiornaAuto(float Delta);
 	void AggiornaColpi(float Delta);
+	// Il menu iniziale e l'officina stessa: a ogni riga la ripresa vola in un altro angolo, tra pioggia, lampi e tre colpi.
+	void AggiornaVetrina(const class ACilindroController& Regia, float Delta);
+	FVector VetrinaDove = FVector::ZeroVector, VetrinaMira = FVector::ZeroVector, VetrinaVia = FVector::ZeroVector, VetrinaGira = FVector::ZeroVector;
+	float TempoVetrina = 0.f, VetrinaCampo = 78.f, VetrinaFuoco = 330.f, VetrinaCofano = -1.f, ProssimoLampo = 5.f, ProssimiColpi = 8.f;
+	bool bTuono = false;
+	UPROPERTY()
+	TObjectPtr<APointLight> LuceTemporale;
+	int32 PassoDetto = -1;
 
 	UPROPERTY()
 	TArray<TObjectPtr<AStaticMeshActor>> Auto; // tutto quello che sale e scende con il ponte

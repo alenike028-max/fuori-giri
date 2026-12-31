@@ -49,7 +49,7 @@ void AParabrezzaGameMode::StartPlay()
 	Costruisci();
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_pioggia"), 0.5f); S->Ciclo(TEXT("ciclo_aria"), 0.45f); S->Ciclo(TEXT("ciclo_motore"), 0.14f); }
-	Obiettivo = TEXT("Stringi il dado del tergicristallo");
+	Adesso(TEXT("Guarda la spazzola"), TEXT("Dove è appena passata il vetro tiene; poi torna l'acqua e si scivola.|Il primo guasto è vicino a te: cerca la luce rossa."));
 	Consiglia(TEXT("Dove è passata la spazzola il vetro tiene. Poi torna l'acqua"), 10.f);
 	Recita({ { 1.6f, TEXT("ELIA: Fuori. Siamo fuori, sulla statale.") }, { 1.6f, TEXT("VERA: Segui la spazzola. Dove passa lei, per un po' si sta in piedi.") } });
 }
@@ -108,6 +108,9 @@ void AParabrezzaGameMode::Costruisci()
 	if (Specchietto) { Specchietto->SetActorRotation(FRotator(Pendenza, 14.f, 0.f)); }
 	Solido(Vetro(2450.f, 1080.f, 110.f), FVector(110.f, 210.f, 260.f));
 	Punto(Vetro(2375.f, 1080.f) + FVector(0.f, 0.f, 120.f), -FVector::ForwardVector, 3.2f, TEXT("raddrizza la base dello specchietto"), true);
+	Compito(0, TEXT("Stringi il dado del tergicristallo"), TEXT("Il braccio balla: il dado è alla sua base.|Raggiungi il perno, davanti a te sulla griglia, e tieni premuto E."));
+	Compito(1, TEXT("Sali sul vetro fino al rametto"), TEXT("Si sale solo sul vetro appena asciugato.|Parti subito dopo la spazzola, fermati sul bollo o sull'adesivo, poi riparti: il rametto è a sinistra. Quando la spazzola torna, saltala."));
+	Compito(2, TEXT("Raggiungi la base dello specchietto"), TEXT("È in alto, al centro del vetro.|Sali con la spazzola, da un punto fermo all'altro. Il getto cade dove sei: spostati."));
 	Pezzo(TEXT("vetro_spruzzo"), FVector(330.f, -300.f, 0.f));
 
 	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
@@ -301,14 +304,14 @@ void AParabrezzaGameMode::Riparato(int32 Quale)
 {
 	if (Quale == 0)
 	{
-		Obiettivo = TEXT("Sali sul vetro fino al rametto");
+		Adesso(TEXT("Sali sul vetro fino al rametto"), TEXT("Si sale solo sul vetro appena asciugato.|Parti subito dopo la spazzola e fermati sul bollo o sull'adesivo."));
 		Consiglia(TEXT("Il bollo e l'adesivo non scivolano"), 6.f);
 		Recita({ { 0.6f, TEXT("SARA: Lì. Sul vetro. L'hai visto?") }, { 1.2f, TEXT("BRUNO: È una foglia.") } });
 	}
 	else if (Quale == 1)
 	{
 		if (Rametto) { Rametto->SetActorHiddenInGame(true); }
-		Obiettivo = TEXT("Raggiungi la base dello specchietto");
+		Adesso(TEXT("Raggiungi la base dello specchietto"), TEXT("È in alto, al centro del vetro.|Sali con la spazzola, da un punto fermo all'altro."));
 		TempoSpruzzo = 0.f;
 		Consiglia(TEXT("Il getto cade dove sei adesso: spostati"), 6.f);
 		Recita({ { 0.4f, TEXT("SARA: Le foglie non si arrampicano, Bruno.") }, { 0.6f, TEXT("BRUNO: Adesso la lavo via.") } });
@@ -335,7 +338,7 @@ void AParabrezzaGameMode::AggiornaFine(float Delta)
 		bUscita = true;
 		Pezzo(TEXT("varco_plastica"), Uscita, 90.f);
 		Chiarore(Uscita + FVector(0.f, -170.f, 70.f), FLinearColor(1.f, 0.5f, 0.2f), 16.f, 560.f);
-		Obiettivo = TEXT("Giù per lo scolo dell'acqua, in fondo alla griglia");
+		Adesso(TEXT("Giù per lo scolo dell'acqua, in fondo alla griglia"), TEXT("L'acqua corre via da una parte: seguila.|In fondo alla griglia c'è lo scolo: accostati al bordo e tieni premuto E."));
 		Varco(Uscita, FVector::RightVector, TEXT("/Game/Mappe/a7_distribuzione"));
 	}
 }

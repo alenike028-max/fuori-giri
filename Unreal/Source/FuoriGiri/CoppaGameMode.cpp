@@ -47,7 +47,7 @@ void ACoppaGameMode::StartPlay()
 		SuonoLago = S->Ciclo(TEXT("ciclo_olio"), 0.06f);
 		SuonoGorgo = S->Ciclo(TEXT("ciclo_olio"), 0.f, &Foro);
 	}
-	Obiettivo = TEXT("Libera le bocche della pompa");
+	Adesso(TEXT("Avanza sulle costole, sopra l'olio"), TEXT("Le costole di metallo spuntano dal lago: resta su quelle.|Il Battito nuota e ascolta: cammina piano, tenendo CTRL, quando i cerchi si avvicinano."));
 	Recita({ { 2.6f, TEXT("ELIA: La coppa. Tutto l'olio, prima o poi, finisce qui.") }, { 2.f, TEXT("ELIA: C'è qualcosa, là in mezzo. Fa i cerchi.") } });
 }
 
@@ -98,6 +98,9 @@ void ACoppaGameMode::Costruisci()
 	const FVector Bocche[] = { FVector(Paratie[0], -Meta + 30.f, 235.f), FVector(Paratie[2], Meta - 30.f, 235.f), Pescante + FVector(-85.f, 0.f, 175.f) };
 	const FVector Versi[] = { FVector::RightVector, -FVector::RightVector, -FVector::ForwardVector };
 	const TCHAR* Detti[] = { TEXT("strappa la limatura"), TEXT("stringi la griglia"), TEXT("libera la pompa") };
+	Compito(Sinistra, TEXT("Libera la prima bocca della pompa"), TEXT("È sulla prima parete che attraversa il lago, contro il fianco sinistro.|Sali sulla parete, vai a sinistra fino in fondo e tieni premuto E. Le viti che trovi si possono spingere giù: il rumore attira il Battito altrove."));
+	Compito(Destra, TEXT("Raggiungi l'altra bocca"), TEXT("È sulla terza parete, contro il fianco destro.|Passa da una parete all'altra lungo le costole, piano con CTRL. Una vite buttata lontano ti dà tempo."));
+	Compito(Centro, TEXT("Libera il pescante, in mezzo al lago"), TEXT("Sta al centro, tra la seconda e la terza parete.|Butta giù una vite dalla parte opposta, poi raggiungi la testa della pompa e tieni premuto E."));
 	for (int32 i = 0; i < 3; ++i)
 	{
 		const FRotator Fuori = FRotationMatrix::MakeFromZ(Versi[i]).Rotator();
@@ -154,11 +157,11 @@ void ACoppaGameMode::Riparato(int32 Quale)
 		return;
 	}
 	if (Limature[Quale]) { Limature[Quale]->SetActorHiddenInGame(true); }
-	if (Riparati == 1) { Recita({ { 0.6f, TEXT("ELIA: Limatura. Qualcosa si sta consumando, più su. Qualcosa che balla.") } }); Obiettivo = TEXT("Raggiungi l'altra bocca"); }
-	else if (Riparati == 2) { Obiettivo = TEXT("Libera il pescante, in mezzo al lago"); Recita({ { 0.8f, TEXT("SARA: Guarda l'olio, sull'astina. È pieno di metallo.") } }); }
+	if (Riparati == 1) { Recita({ { 0.6f, TEXT("ELIA: Limatura. Qualcosa si sta consumando, più su. Qualcosa che balla.") } }); }
+	else if (Riparati == 2) { Recita({ { 0.8f, TEXT("SARA: Guarda l'olio, sull'astina. È pieno di metallo.") } }); }
 	else
 	{
-		Obiettivo = TEXT("Tieniti in alto");
+		Adesso(TEXT("Tieniti in alto"), TEXT("Stanno svuotando la coppa: l'olio corre tutto verso il foro.|Resta sulle pareti o sulle costole finché il lago non è sceso."));
 		TempoScarico = 0.f;
 		Recita({ { 0.8f, TEXT("BRUNO: Cambialo, e non dirlo in giro.") }, { 0.8f, TEXT("ELIA: Diglielo, Sara. Diglielo tu.") } });
 	}
@@ -315,12 +318,12 @@ void ACoppaGameMode::AggiornaScarico(float Delta)
 	if (Passa(49.f)) { Obiettivo.Empty(); }
 	if (T > 50.f && Obiettivo.IsEmpty() && !StaRecitando())
 	{
-		Obiettivo = TEXT("In fondo al lago vuoto c'è un'apertura");
+		Adesso(TEXT("In fondo al lago vuoto c'è un'apertura"), TEXT("È dalla parte opposta a dove sei entrato, al livello del fondo.|Scendi sul fondo asciutto e vai verso la luce verde. Accostati al bordo e tieni premuto E."));
 		if (S) { S->Suona(TEXT("toc"), Uscita, 1.f); }
 		Chiarore(Uscita + FVector(-160.f, 0.f, 120.f), FLinearColor(0.35f, 0.85f, 0.55f), 4.f, 900.f);
 		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/a5_raffreddamento"));
 	}
-	if (Passa(25.f)) { Obiettivo = TEXT("Il lago è vuoto: scendi"); }
+	if (Passa(25.f)) { Adesso(TEXT("Il lago è vuoto: scendi e guarda"), TEXT("Vicino al foro di scarico c'è qualcuno.|Scendi dalle costole sul fondo e avvicinati alla luce.")); }
 }
 
 void ACoppaGameMode::Tick(float DeltaSeconds)

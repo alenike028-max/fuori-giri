@@ -189,3 +189,21 @@ for i, f in enumerate((220.0, 261.63, 329.63, 392.0, 440.0), 1):
     salva(f"nota_{i}", stanza(x * np.minimum(1, t / .004) * (1 + .10 * np.sin(2 * np.pi * 4.6 * t)), .9, .30, 2600), .5)
 s = 2.6; t = tempo(s); f = 900 + 700 * np.sin(2 * np.pi * .55 * t) + 500 * np.sin(2 * np.pi * 1.7 * t); g = np.sin(np.pi * t / s) ** .6
 salva("sintonia", (.55 * rumore(s, banda(2300, 1.0)) * (.6 + .4 * np.sin(2 * np.pi * 7 * t)) + .30 * np.sin(2 * np.pi * np.cumsum(f) / F) * (np.sin(2 * np.pi * .9 * t) > -.2)) * g, .6)
+
+# Menu ------------------------------------------------------------------
+# Il motore sale di giri e ricade: quattro cilindri, due scoppi a giro.
+s = 1.95; t = tempo(s); rpm = 900 + 5900 * np.clip(t / 1.2, 0, 1) ** 1.6; rpm = np.where(t > 1.28, 900 + (rpm - 900) * np.exp(-(t - 1.28) / .42), rpm)
+fase = 2 * np.pi * np.cumsum(rpm / 60 * 2) / F; sale = (rpm - 900) / 5900
+x = sum(np.sin(k * fase + .7 * k) * (1 / k ** .85) * (.35 + .65 * sale ** (.15 * k)) for k in range(1, 15)) + .55 * np.sin(.5 * fase) + .3 * np.sin(1.5 * fase)
+x = np.tanh(1.5 * x * (1 + .3 * np.sin(.5 * fase))) + .22 * rumore(s, banda(1900, 1.2)) * sale ** 1.5 * (.6 + .4 * np.sin(fase))
+salva("giri", stanza(x * np.minimum(1, t / .05) * np.clip((s - t) / .35, 0, 1), .9, .22, 1700), .8)
+# Un quarto di giro: quattro denti del cricco, poi la chiave che si ferma.
+s = .60; x = np.zeros(int(s * F))
+for quando, forza in ((0, .45), (.055, .55), (.108, .68), (.158, .8)):
+    e = forza * (modi(.06, ((2300, .012, 1), (3700, .009, .6), (5200, .006, .4))) + .5 * rumore(.06, banda(5200, .7)) * urto(.06, .0004, .004)); k = int(quando * F); x[k:k + len(e)] += e
+e = modi(.34, ((118, .05, 1), (210, .045, .7), (620, .06, .35), (1480, .05, .22))); k = int(.225 * F); x[k:k + len(e)] += e
+salva("quarto", stanza(x, .6, .2, 3000), .7)
+# Un tuono lontano: lo schianto, poi il brontolio che rotola.
+s = 5.2; t = tempo(s); onda = sum(a * np.exp(-((t - q) / l) ** 2) for q, l, a in ((.25, .16, 1), (.7, .3, .8), (1.35, .45, .7), (2.2, .6, .45), (3.2, .8, .25)))
+x = rumore(s, lambda f: (f > 22) / (1 + (f / 95) ** 2)) * onda + .35 * rumore(s, banda(700, 1.3)) * urto(s, .03, .16) + .12 * rumore(s, banda(330, 1)) * onda
+salva("tuono", stanza(x, 2.4, .5, 700), .85)

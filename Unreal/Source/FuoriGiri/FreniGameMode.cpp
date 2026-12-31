@@ -35,7 +35,7 @@ void AFreniGameMode::StartPlay()
 	Costruisci();
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_motore"), 0.22f); S->Ciclo(TEXT("ciclo_aria"), 0.4f); }
-	Obiettivo = TEXT("Risali il disco del freno");
+	Adesso(TEXT("Guarda il disco"), TEXT("Il disco gira verso la pinza e ti trascina con sé.|I bracci di metallo ai lati sono fermi: lì non scotta e non si muove niente."));
 	Consiglia(TEXT("Quando frena il disco scotta: aspetta sui bracci fermi"), 10.f);
 	Recita({ { 1.8f, TEXT("ELIA: La ruota davanti. Ogni volta che frena, passa tutto da qui.") }, { 1.6f, TEXT("VERA: Guarda il suo piede. Te lo dice prima.") } });
 }
@@ -74,6 +74,11 @@ void AFreniGameMode::Costruisci()
 	Pezzo(TEXT("freni_pistone"), FVector(5835.f, 0.f, 41.f));
 	Solido(FVector(5880.f, 0.f, 170.f), FVector(70.f, 300.f, 260.f));
 	Punto(FVector(5785.f, 0.f, 166.f), -FVector::ForwardVector, 3.2f, TEXT("rimetti in sede il pistoncino"), true);
+	Compito(0, TEXT("Chiudi lo spurgo"), TEXT("È proprio accanto a te, sul primo braccio.|Accostati alla vite che sfiata, a destra, e tieni premuto E."));
+	Compito(1, TEXT("Strappa il sasso dal braccio di destra"), TEXT("Risali il disco, un braccio alla volta: destra, sinistra, destra.|Quando il pedale arretra Bruno sta per frenare: sali su un braccio e aspetta. Il sasso è sul terzo."));
+	Compito(2, TEXT("Rimetti in sede il pistoncino"), TEXT("È in fondo, sotto il pedale.|La scarpa di Bruno scende dalla tua parte: passa dall'altra metà del disco, poi sull'ultimo braccio tieni premuto E."));
+	Sbarra(0, FVector(1190.f, 0.f, 340.f), FVector(50.f, 1000.f, 640.f), TEXT("lo spurgo sfiata: prima chiudilo"));
+	Sbarra(1, FVector(3190.f, 0.f, 340.f), FVector(50.f, 1000.f, 640.f), TEXT("prima il sasso, sul braccio di destra"), true);
 
 	Pedale = Pezzo(TEXT("freni_pedale"), FVector(6400.f, 0.f, 600.f));
 	Scarpa = Pezzo(TEXT("freni_scarpa"), Suola);
@@ -184,7 +189,6 @@ void AFreniGameMode::AggiornaPiede(float Delta)
 
 void AFreniGameMode::Riparato(int32 Quale)
 {
-	Obiettivo = Riparati >= 2 ? TEXT("L'ultimo: il pistoncino, sotto il pedale") : TEXT("Risali il disco del freno");
 	if (Quale == 0)
 	{
 		Recita({ { 0.6f, TEXT("ELIA: Chiuso. Niente aria nel tubo.") }, { 1.8f, TEXT("BRUNO: Senti che pedale. Duro, bello pieno.") } });
@@ -218,7 +222,7 @@ void AFreniGameMode::AggiornaFine(float Delta)
 		bUscita = true;
 		Pezzo(TEXT("varco_gomma"), Uscita, -90.f);
 		Chiarore(Uscita + FVector(0.f, 170.f, 70.f), Giorno, 16.f, 560.f);
-		Obiettivo = TEXT("Su per il passaruota, verso il parabrezza");
+		Adesso(TEXT("Su per il passaruota, verso il parabrezza"), TEXT("Nel riparo di lamiera, a sinistra dell'ultimo braccio, c'è un passaggio.|Cammina sui bracci affiancati verso la lamiera, accostati al bordo e tieni premuto E."));
 		Varco(Uscita, -FVector::RightVector, TEXT("/Game/Mappe/f2_parabrezza"));
 	}
 }

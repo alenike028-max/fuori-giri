@@ -60,7 +60,7 @@ for k, (sup, tinta, r0, r1, sporco, usura, passo, salta) in FOTO.items():
 # Quello che si guarda a mezzo metro vuole una grana piu fine.
 for k in ("metallo", "ottone", "rame", "alluminio", "acciaio", "ghisa", "gomma", "plastica"):
     MOTORE[k + "_fine"] = MOTORE[k][:-1] + (38,)
-FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco", "abit", "cambio", "freni", "vetro", "ingresso")
+FAMIGLIE = ("sala", "varco", "condotto", "testata", "turbina", "coppa", "raffr", "vent", "serb", "imp", "rad", "notte", "banco", "abit", "cambio", "freni", "vetro", "ingresso", "garage")
 SPECIALI = {("sala_parete", "metallo"): "canna", ("sala_pistone", "metallo"): "pistone"}
 SPECIALI.update({(pezzo, k): k + "_fine" for pezzo in ("sala_chiave", "sala_guasto", "sala_candela", "sala_tubo") for k in ("metallo", "ottone", "rame")})
 

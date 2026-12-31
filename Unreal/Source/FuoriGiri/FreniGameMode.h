@@ -18,7 +18,7 @@ public:
 
 protected:
 	virtual void Riparato(int32 Quale) override;
-	virtual bool Attivo(int32 Quale) const override { return Quale != 2 || Riparati >= 2; }
+	virtual bool Attivo(int32 Quale) const override { return true; }
 	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Stringe : Quale == 1 ? EGesto::Strappa : EGesto::Spinge; }
 
 private:

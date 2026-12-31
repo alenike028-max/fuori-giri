@@ -22,7 +22,7 @@ public:
 
 protected:
 	virtual void Riparato(int32 Quale) override;
-	virtual bool Attivo(int32 Quale) const override { return Quale == Riparati; }
+	virtual bool Attivo(int32 Quale) const override { return Quale == Riparati && (Quale != Dado || bDettoFreddo); }
 	virtual EGesto GestoPer(int32 Quale) const override { return Quale == Morchia ? EGesto::Strappa : Super::GestoPer(Quale); }
 
 private:

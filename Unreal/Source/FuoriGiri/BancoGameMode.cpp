@@ -47,7 +47,7 @@ void ABancoGameMode::StartPlay()
 	Costruisci();
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_fondo"), 0.25f); }
-	Obiettivo = TEXT("Attraversa il banco");
+	Adesso(TEXT("Attraversa il banco"), TEXT("Un pulsante alza una rampa, ma solo finché qualcuno ci sta sopra.|Resta tre secondi sul primo pulsante, poi vai sul secondo e aspetta: l'ombra rifà i tuoi passi e sale sul primo."));
 	Consiglia(TEXT("La tua ombra rifà i tuoi passi, sei secondi dopo. E pesa"), 10.f);
 	Recita({ { 2.2f, TEXT("ELIA: Il mio banco. Tre anni fa.") }, { 1.2f, TEXT("ELIA (davanti): Ancora una. Poi vado a casa.") } });
 }
@@ -198,7 +198,7 @@ void ABancoGameMode::AggiornaCustodia(float Delta)
 		Aperta = 0.01f;
 		if (S) { S->Suona(TEXT("scatto"), Custodia, 1.f, 0.f, 0.6f); }
 		Elia()->Scossa(0.4f);
-		Obiettivo = TEXT("La dinamometrica: fagliela vedere");
+		Adesso(TEXT("La dinamometrica: fagliela vedere"), TEXT("La chiave è nella custodia aperta, a sinistra.|Raggiungi la custodia, accostati alla chiave e tieni premuto E per spingerla verso di lui."));
 		Recita({ { 1.f, TEXT("ELIA (davanti): La dinamometrica è nella custodia. Lassù. Faccio a mano, è uguale.") }, { 0.7f, TEXT("ELIA: Non è uguale. Prendila. È lì, prendila!") } });
 	}
 	if (Aperta > 0.f && Aperta < 1.f) { Aperta = FMath::Min(1.f, Aperta + Delta / 1.6f); }
@@ -313,7 +313,7 @@ void ABancoGameMode::AggiornaTelefono(float Delta)
 		Squillo += Delta;
 		if (Squillo > 3.2f) { Squillo = 0.f; if (S) { S->Suona(TEXT("squillo"), Telefono + FVector(0.f, 0.f, 200.f), 1.f, 0.f, 0.8f); } if (Cornetta) { Effetti->Sbuffo(Telefono + FVector(-300.f, 0.f, 170.f), FVector(0.f, 0.f, 40.f), 26.f, 0.8f, 0.1f); } }
 		if (Cornetta) { Cornetta->SetActorLocation(Telefono + FVector(270.f, 0.f, 400.f + (Squillo < 0.95f ? 2.5f * FMath::Abs(FMath::Sin(70.f * Squillo)) : 0.f))); }
-		if (!bRisponde && Lui->GetActorLocation().X > 4500.f) { bRisponde = true; Obiettivo = TEXT("Rispondi tu"); Di(TEXT("ELIA (davanti): A quest'ora? Richiameranno."), 2.f); }
+		if (!bRisponde && Lui->GetActorLocation().X > 4500.f) { bRisponde = true; Adesso(TEXT("Rispondi tu"), TEXT("Il telefono squilla in fondo al banco.|Sali sui tasti come su una scala e tieni premuto E davanti alla cornetta.")); Di(TEXT("ELIA (davanti): A quest'ora? Richiameranno."), 2.f); }
 	}
 	Penombra = FMath::Max(0.f, Penombra - Delta / 3.4f);
 	const float Buia = Penombra > 0.f ? (Penombra > 0.8f ? (FMath::Sin(60.f * Penombra) > 0.f ? 0.5f : 0.1f) : FMath::Lerp(1.f, 0.14f, Penombra / 0.8f)) : 1.f;
@@ -334,14 +334,14 @@ void ABancoGameMode::AggiornaTelefono(float Delta)
 	{
 		bUscita = true;
 		Pezzo(TEXT("varco_plastica"), Uscita + FVector(4.f, 0.f, 0.f), 0.f);
-		Obiettivo = TEXT("La voce viene dalla cornetta");
+		Adesso(TEXT("La voce viene dalla cornetta"), TEXT("La voce è in fondo al banco, dentro la cornetta.|Infilati in uno dei fori: accostati e tieni premuto E."));
 		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/c4_abitacolo"));
 	}
 }
 
 void ABancoGameMode::Riparato(int32 Quale)
 {
-	if (Quale == 0) { Recita({ { 0.8f, TEXT("VERA: Non può sentirla. È un ricordo.") }, { 0.9f, TEXT("ELIA: Lo so. Fammi provare lo stesso.") } }); Obiettivo = TEXT("Oltre il catalogo"); }
+	if (Quale == 0) { Recita({ { 0.8f, TEXT("VERA: Non può sentirla. È un ricordo.") }, { 0.9f, TEXT("ELIA: Lo so. Fammi provare lo stesso.") } }); Adesso(TEXT("Oltre il catalogo"), TEXT("Oltre il catalogo c'è un righello in bilico.|Resta due secondi sul capo sinistro, poi aspetta sul destro: l'ombra ti solleva.")); }
 	else if (Quale == 1) { Penombra = 1.f; if (Filo) { Filo->SetActorScale3D(FVector(1.f, 1.f, 0.6f)); } Di(TEXT("ELIA (davanti): La lampadina. Domani la cambio."), 1.4f); }
 	if (Riparati >= 3)
 	{

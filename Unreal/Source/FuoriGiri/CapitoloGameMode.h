@@ -40,11 +40,39 @@ public:
 	int32 QuantiPunti() const { return Punti.Num(); }
 	float Buio = 0.f; // 1: schermo nero
 	bool bTitolo = false;
+	float Battito = 0.f, Fulmine = 0.f; // il menu iniziale: i colpi fanno saltare la lancetta, i lampi schiariscono
+	virtual bool HaVetrina() const { return false; } // il menu iniziale ha una ripresa sua, e il gioco non si ferma
+
+	// I suggerimenti della pausa: per l'obiettivo di adesso, dal piu leggero al piu preciso, uno per volta.
+	const TArray<FString>& Aiuti() const { return AiutiOra; }
+	int32 AiutiVisti() const { return Visti; }
+	float AttesaAiuto() const; // secondi prima di poterne chiedere un altro
+	bool ChiediAiuto();
 	// Lo schizzo dell'auto tra un luogo e l'altro (Schizzo.h): da dove, a dove, quanto e gia disegnato, quanto si vede.
 	FString SchizzoDa, SchizzoA;
 	float SchizzoTempo = 0.f;
 	float SchizzoAlfa = 0.f;
 	bool InPassaggio() const { return TempoVarco >= 0.f || TempoArrivo >= 0.f || InUscita(); }
+
+	// Per le prove automatiche (Strumenti/prova): dove si lavora, da che parte si sta, dove si esce.
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	TArray<FVector> PuntiProva() const { return Punti; }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	TArray<FVector> VersiProva() const { return Uscite; }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	TArray<bool> GuastiProva() const { TArray<bool> R; for (const TObjectPtr<APointLight>& G : Guasti) { R.Add(G != nullptr); } return R; }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	int32 TurnoProva() const { return AccesoOra; }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	void CompletaProva(int32 Quale) { if (Progresso.IsValidIndex(Quale) && Progresso[Quale] < 1.f) { Progresso[Quale] = 1.f; Finito(Quale); } }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	FVector VarcoProva() const { return PuntoVarco >= 0 ? Punti[PuntoVarco] : FVector::ZeroVector; }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	FVector VarcoVersoProva() const { return VarcoAvanti; }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	FString ObiettivoProva() const { return Obiettivo + TEXT(" | ") + FString::Join(AiutiOra, TEXT(" / ")); }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
+	bool ParlaProva() const { return StaRecitando(); }
 
 protected:
 	// Chi arriva dal buio di solito riapre gli occhi in fretta; da svenuto, piano.
@@ -63,7 +91,7 @@ protected:
 	AEliaCharacter* Elia() const;
 
 	// Un dialogo: ogni battuta aspetta che la precedente sia finita, piu la sua pausa in secondi.
-	struct FBattuta { float Pausa; FString Testo; };
+	struct FBattuta { float Pausa; FString Testo; float Durata = 2.f; };
 	void Recita(const TArray<FBattuta>& Battute);
 	bool StaRecitando() const { return Copione.Num() > 0 || TempoTesto > 0.f; }
 	// Un blocco che si tocca e non si vede: la forma vera e un pezzo modellato.
@@ -87,6 +115,19 @@ protected:
 	virtual void Riparato(int32 Quale) {}
 	// I guasti si stringono con la chiave; gli altri punti, se il capitolo non dice altro, si guardano soltanto.
 	virtual EGesto GestoPer(int32 Quale) const { return Guasti[Quale] ? EGesto::Stringe : EGesto::Niente; }
+	// Una cosa per volta: l'obiettivo di questo momento, con i suggerimenti separati da "|", dal piu leggero al piu preciso.
+	void Adesso(const FString& Cosa, const FString& Come);
+	// Il compito legato a un guasto: diventa l'obiettivo quando tocca a lui.
+	void Compito(int32 Quale, const TCHAR* Cosa, const TCHAR* Come);
+	// Il guasto acceso adesso. I successivi restano spenti finche non e riparato e chi parlava non ha finito.
+	int32 Turno() const { return AccesoOra; }
+	// I guasti si riparano nell'ordine in cui sono stati messi. Dove l'ordine e libero, il capitolo risponde falso.
+	virtual bool InOrdine() const { return true; }
+	bool TocaA(int32 Quale) const;
+	// Un getto che sbarra la strada finche il guasto non e a posto e chi parla non ha finito: chi corre non si perde niente.
+	// Centro e misure sono quelli dello sbarramento; Perche si legge avvicinandosi. bSubito: si apre appena riparato.
+	void Sbarra(int32 Quale, const FVector& Centro, const FVector& Misure, const TCHAR* Perche, bool bSubito = false, bool bScintille = false);
+	bool Libero(int32 Quale) const { return Progresso.IsValidIndex(Quale) && Progresso[Quale] >= 1.f; }
 	void AggiornaRiparazioni(float Delta);
 	void EffettiRiparazioni(float Delta, bool bVapore);
 	void SuoniRiparazioni(float Delta);
@@ -119,6 +160,19 @@ protected:
 	float DistanzaRiparazione = 230.f;
 
 private:
+	void Finito(int32 Quale);
+	struct FGetto { int32 Quale; FVector Centro, Misure; FString Perche; bool bSubito, bScintille; float Attesa, Pausa; };
+	TArray<FGetto> Getti;
+	UPROPERTY()
+	TArray<TObjectPtr<AStaticMeshActor>> MuriGetti;
+	UPROPERTY()
+	TArray<TObjectPtr<UAudioComponent>> SuoniGetti;
+	UPROPERTY()
+	TArray<TObjectPtr<APointLight>> LuciGetti;
+	void AggiornaGetti(float Delta);
+	UPROPERTY()
+	TObjectPtr<APointLight> LuceVarco;
+	float AttesaRichiamo = 0.f;
 	void AggiornaVarco(float Delta);
 	void AggiornaArrivo(float Delta);
 	int32 PuntoVarco = -1;
@@ -139,6 +193,17 @@ private:
 	float TempoConsiglio = 0.f;
 	// Chi non va avanti da un po' riceve un aiuto piu preciso dell'obiettivo.
 	void AggiornaAiuto(float Delta);
+	void AggiornaTurno(float Delta);
+	struct FCompito { FString Cosa, Come; };
+	TMap<int32, FCompito> Compiti;
+	TArray<FString> AiutiOra;
+	FString AiutiPer;         // l'obiettivo a cui si riferiscono
+	int32 Visti = 0;
+	double UltimoAiuto = -1000.0;
+	int32 AccesoOra = -1;
+	float AttesaTurno = 0.f;
+	float AttesaUscita = 0.f;
+	int32 InCoda = 0;         // battute messe davanti alla fila perche qualcuno stava parlando
 	FString ObiettivoPrima;
 	int32 RiparatiPrima = 0;
 	float TempoFermo_ = 0.f;

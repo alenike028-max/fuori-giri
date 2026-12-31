@@ -51,7 +51,7 @@ void ASerbatoioGameMode::StartPlay()
 		SuonoVapore = S->Ciclo(TEXT("ciclo_vapore"), 0.f);
 		SuonoBenzina = S->Ciclo(TEXT("ciclo_olio"), 0.f, &Bocca);
 	}
-	Obiettivo = TEXT("Trova i tre guasti: gocciolano");
+	Adesso(TEXT("Batti la chiave e ascolta"), TEXT("Al buio la lamiera risponde: premi F.|L'eco disegna le pareti per un attimo. Il guasto goccia: segui il suono."));
 	Consiglia(TEXT("Premi F per battere la chiave: l'eco ti fa vedere"), 14.f);
 	Recita({ { 2.f, TEXT("ELIA: Benzina. Niente torcia: basta una scintilla.") }, { 1.2f, TEXT("ELIA: Ma la lamiera risponde. Se ascolto, la vedo.") } });
 }
@@ -117,6 +117,9 @@ void ASerbatoioGameMode::Costruisci()
 	Punto(FVector(3300.f, -Meta + 95.f, 230.f), FVector::RightVector, 3.f, TEXT("stringi il perno del galleggiante"), true);
 	if (AStaticMeshActor* Perdita = Pezzo(TEXT("raffr_tappo"), FVector(2380.f, Meta - 20.f, 128.f))) { Perdita->SetActorRotation(FRotationMatrix::MakeFromZ(-FVector::RightVector).Rotator()); }
 	Punto(FVector(2380.f, Meta - 44.f, 128.f), -FVector::RightVector, 2.6f, TEXT("premi la guarnizione"), true);
+	Compito(0, TEXT("Trova la prima goccia: il filtro"), TEXT("Goccia più avanti, oltre le due pareti forate.|Batti con F e segui la goccia: è in fondo, un po' a sinistra. Tieni premuto E."));
+	Compito(1, TEXT("La goccia si è spostata: il perno"), TEXT("È vicino al filtro, sulla parete di sinistra.|Accostati alla parete di sinistra, dove l'eco disegna una leva, e tieni premuto E."));
+	Compito(2, TEXT("L'ultima goccia: la guarnizione"), TEXT("Adesso goccia dalla parte opposta, a destra, tornando indietro.|È sulla parete di destra, tra le due pareti forate. Attento al soffio: lì c'è vapore, non battere."));
 
 	for (const TObjectPtr<APointLight>& G : Guasti) { if (G) { G->PointLightComponent->SetIntensity(1.2f); G->PointLightComponent->SetAttenuationRadius(260.f); } } // qui si trovano a orecchio
 	// Nessuna luce accesa: solo l'alone di chi ascolta, gli echi e, alla fine, il giorno.
@@ -201,17 +204,14 @@ void ASerbatoioGameMode::AggiornaEchi(float Delta)
 
 	// Ogni guasto ancora aperto goccia, e a ogni goccia si mostra.
 	PausaGoccia -= Delta;
-	if (PausaGoccia <= 0.f && Riparati < 3)
+	if (PausaGoccia <= 0.f && Turno() >= 0)
 	{
 		PausaGoccia = 1.5f;
-		for (int32 k = 0; k < 3; ++k)
+		Goccia = Turno(); // una per volta: goccia solo quella da cercare adesso
 		{
-			Goccia = (Goccia + 1) % 3;
-			if (Progresso[Goccia] >= 1.f) { continue; }
 			const FVector Dove = Punti[Goccia] + Uscite[Goccia] * 70.f;
 			if (S) { S->Suona(TEXT("tuffo"), Dove, 0.45f, 0.08f, 2.3f); }
 			Eco(Dove, 0.55f, 620.f, Suono);
-			break;
 		}
 	}
 	// Il vapore: un soffio basso, e un tremolio pallido che si vede solo quando passa l'eco.
@@ -239,7 +239,7 @@ void ASerbatoioGameMode::Riparato(int32 Quale)
 	else
 	{
 		TempoPieno = 0.f;
-		Obiettivo = TEXT("Qualcuno apre il tappo");
+		Adesso(TEXT("Qualcuno apre il tappo"), TEXT("La luce viene dall'alto: stanno per versare.|Allontanati dal centro e cerca qualcosa che galleggia, in fondo a destra."));
 		Di(TEXT("BRUNO: Gliene metto ancora un po', così la proviamo."), 2.f);
 	}
 }
@@ -295,7 +295,7 @@ void ASerbatoioGameMode::AggiornaPieno(float Delta)
 		Ambre[i]->SetActorLocation(FVector(Ambre[i]->GetActorLocation().X, Ambre[i]->GetActorLocation().Y, Livello + 210.f + 25.f * FMath::Sin(1.4f * T + i)));
 		Ambre[i]->PointLightComponent->SetIntensity(9.f * FMath::SmoothStep(InizioVersa, InizioVersa + 8.f, T) * (1.f + 0.12f * FMath::Sin(3.f * T + 2.f * i)));
 	}
-	if (Passa(InizioVersa)) { Obiettivo = TEXT("Sali sul galleggiante, in fondo"); if (S) { S->Suona(TEXT("tuffo"), Punta, 1.f); } }
+	if (Passa(InizioVersa)) { Adesso(TEXT("Sali sul galleggiante, in fondo"), TEXT("La benzina sale. Il galleggiante è in fondo, a destra.|Salici sopra e resta lì: ti porta su lui.")); if (S) { S->Suona(TEXT("tuffo"), Punta, 1.f); } }
 
 	const float Cima = FMath::Max(160.f, Livello + 45.f) + (Livello > 115.f ? 3.f * FMath::Sin(1.1f * T) : 0.f);
 	if (Galleggiante) { Galleggiante->SetActorLocation(FVector(Spugna.X, Spugna.Y, Cima)); }
@@ -311,7 +311,7 @@ void ASerbatoioGameMode::AggiornaPieno(float Delta)
 	if (T > FineVersa + 0.5f && !bUscita)
 	{
 		bUscita = true;
-		Obiettivo = TEXT("Il cavo della pompa esce dalla parete");
+		Adesso(TEXT("Esci da dove passa il cavo"), TEXT("Il livello è salito fino a un foro nella parete di fondo.|Dal galleggiante, davanti a te: accostati al bordo e tieni premuto E."));
 		if (S) { S->Suona(TEXT("toc"), Uscita, 1.f); }
 		Chiarore(Uscita + FVector(-170.f, 0.f, 90.f), Suono, 9.f, 700.f);
 		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/a6_impianto_elettrico"));

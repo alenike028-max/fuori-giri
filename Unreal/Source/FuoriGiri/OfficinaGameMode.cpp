@@ -4,6 +4,7 @@
 #include "Components/LightComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "CilindroController.h"
 #include "EffettiSala.h"
 #include "EliaCharacter.h"
 #include "Engine/Light.h"
@@ -39,6 +40,15 @@ namespace
 	const FVector VisoBruno(-181.f, -15.f, 141.f);
 
 	// Da dove vengono i colpi: si spostano, e alla fine tornano al motore.
+	// Una molla che non rimbalza: parte piano e arriva piano.
+	void Molla(FVector& Dove, FVector& Via, const FVector& Meta, float Delta, float Tempo)
+	{
+		const float W = 2.f / Tempo, K = W * Delta, E = 1.f / (1.f + K + 0.48f * K * K + 0.235f * K * K * K);
+		const FVector D = Dove - Meta, T = (Via + D * W) * Delta;
+		Via = (Via - T * W) * E;
+		Dove = Meta + (D + T) * E;
+	}
+
 	const FVector Fonti[] = { { 262.f, 50.f, 60.f }, { 160.f, 380.f, 80.f }, { -190.f, -10.f, 110.f } };
 }
 
@@ -66,6 +76,8 @@ void AOfficinaGameMode::StartPlay()
 	LuceBussola = Luce(Soglia + FVector(-70.f, 0.f, 236.f), FLinearColor(0.72f, 0.84f, 1.f), 2.f);
 	LuceBussola->PointLightComponent->SetAttenuationRadius(260.f);
 	LuceColpi = Luce(Fonti[0], FLinearColor(1.f, 0.75f, 0.35f), 0.f);
+	LuceTemporale = Luce(FVector(560.f, -40.f, 300.f), FLinearColor(0.62f, 0.78f, 1.f), 0.f);
+	LuceTemporale->PointLightComponent->SetAttenuationRadius(1700.f);
 
 	// La scheda di lavoro e sul banco, storta come l'ha lasciata il cliente.
 	if (Carta)
@@ -130,10 +142,10 @@ void AOfficinaGameMode::TrovaAuto()
 		Auto.Add(*It);
 		if (Nome == TEXT("auto_cofano")) { Sportello = *It; }
 	}
-	// I tamponi che reggono l'auto sul ponte.
-	for (const FVector& Dove : { FVector(-75.f, -75.f, 0.f), FVector(-75.f, 75.f, 0.f), FVector(75.f, -75.f, 0.f), FVector(75.f, 75.f, 0.f) })
+	// Carrelli, bracci e tamponi che la reggono, e il suo fondo con scarico e sospensioni: salgono e scendono con lei.
+	for (const TCHAR* Nome : { TEXT("garage_ponte"), TEXT("garage_fondo") })
 	{
-		Auto.Add(Forma(Forme::Tondo, Dove + FVector(0.f, 0.f, 28.f), FVector(16.f, 16.f, 40.f), FLinearColor(0.05f, 0.15f, 0.5f)));
+		if (AStaticMeshActor* P = Pezzo(Nome, FVector::ZeroVector)) { Auto.Add(P); }
 	}
 	for (const AStaticMeshActor* A : Auto) { Base.Add(A->GetActorLocation()); }
 	AggiornaAuto(0.f);
@@ -146,7 +158,7 @@ void AOfficinaGameMode::AggiornaAuto(float Delta)
 	for (int32 i = 0; i < Auto.Num(); ++i) { Auto[i]->SetActorLocation(Base[i] + FVector(0.f, 0.f, Altezza)); }
 	if (Sportello)
 	{
-		if (Passo > Cofano) { TempoCofano = TempoCofano < 0.f ? 0.f : TempoCofano + Delta; }
+		if (Passo > Cofano || VetrinaCofano > 0.5f) { TempoCofano = TempoCofano < 0.f ? 0.f : TempoCofano + Delta; }
 		// Il gancio scatta e il cofano balza di un dito; un attimo dopo le molle a gas lo portano su, frenando in cima.
 		const float T = TempoCofano;
 		const float Balzo = T <= 0.f ? 0.f : 3.2f * (1.f - FMath::Exp(-T * 14.f) * FMath::Cos(T * 38.f));
@@ -580,6 +592,7 @@ void AOfficinaGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	if (!LuceColpi || !Elia()) { return; }
+	if (const ACilindroController* Regia = Cast<ACilindroController>(Elia()->GetController()); Regia && Regia->Menu == EMenu::Inizio) { AggiornaVetrina(*Regia, DeltaSeconds); return; }
 	if (!bArrivato)
 	{
 		bArrivato = true;
@@ -604,11 +617,81 @@ void AOfficinaGameMode::Tick(float DeltaSeconds)
 	// Le spie si accendono solo quando tocca a loro.
 	for (int32 i = 0; i < Guasti.Num(); ++i)
 	{
-		if (Guasti[i] && Progresso[i] < 1.f) { Guasti[i]->PointLightComponent->SetIntensity(i == Passo ? 2.5f : 0.f); }
+		if (Guasti[i] && Progresso[i] < 1.f) { Guasti[i]->PointLightComponent->SetIntensity(i == Turno() && i == Passo ? 2.5f : 0.f); }
 	}
 
-	const TCHAR* Cose[] = {
-		TEXT("Leggi il foglio sul bancone"), TEXT("Abbassa il ponte: la leva è sulla colonna blu"), TEXT("Apri il cofano"),
-		TEXT("Controlla la candela"), TEXT("Controlla la bobina"), TEXT("Tocca il segno giallo"), TEXT("") };
-	Obiettivo = bCerca ? TEXT("Segui i tre colpi") : Cose[Passo];
+	// Una cosa per volta, ognuna con i suoi suggerimenti.
+	static const TCHAR* const Cose[][2] = {
+		{ TEXT("Leggi il foglio sul bancone"), TEXT("Il bancone è contro il muro, sotto la luce calda.|Avvicinati al foglio bianco e tieni premuto E.") },
+		{ TEXT("Abbassa il ponte"), TEXT("I comandi stanno su una delle due colonne blu.|Guarda l'auto dal muso: è la colonna a sinistra. Tieni premuto E sulla leva finché le ruote toccano terra.") },
+		{ TEXT("Apri il cofano"), TEXT("Ora l'auto è a terra: vai davanti al muso.|Mettiti al centro del muso, vicino, e tieni premuto E.") },
+		{ TEXT("Controlla la candela"), TEXT("Nel motore si è accesa una spia rossa.|Sporgiti sul motore e tieni premuto E sulla spia rossa.") },
+		{ TEXT("Controlla la bobina"), TEXT("La spia rossa si è spostata di un palmo.|Resta davanti al motore e tieni premuto E sulla spia nuova.") },
+		{ TEXT("Tocca il segno giallo"), TEXT("È sul motore, vicino alla bobina.|Torna davanti al cofano aperto e tieni premuto E sul tratto di vernice gialla.") },
+		{ TEXT(""), TEXT("") },
+		{ TEXT("Segui i tre colpi"), TEXT("Fermati e ascolta: a ogni colpo una luce trema dove nasce il suono.|Il suono si sposta: prima dietro l'auto, poi in fondo all'officina, poi di nuovo sul motore.") } };
+	const int32 Ora = bCerca ? Fatto + 1 : Passo;
+	if (Ora != PassoDetto && (!StaRecitando() || Ora == Fatto)) { PassoDetto = Ora; Adesso(Cose[Ora][0], Cose[Ora][1]); }
+}
+
+void AOfficinaGameMode::AggiornaVetrina(const ACilindroController& Regia, float Delta)
+{
+	AEliaCharacter* Lui = Elia();
+	const USuoni* S = USuoni::Di(this);
+	const bool bPrima = TempoVetrina <= 0.f;
+	const float Prima = TempoVetrina;
+	TempoVetrina += Delta;
+	if (bPrima)
+	{
+		Lui->SetActorHiddenInGame(true);
+		if (S) { SuonoPioggia = S->Ciclo(TEXT("ciclo_pioggia"), 0.f); }
+	}
+	if (SuonoPioggia) { SuonoPioggia->SetVolumeMultiplier(0.20f * FMath::Min(1.f, TempoVetrina)); }
+
+	const EAzione Quale = Regia.Pagina == EPagina::Capitoli ? EAzione::Capitoli : Regia.Pagina == EPagina::Impostazioni ? EAzione::Impostazioni : Regia.Voci.IsValidIndex(Regia.Scelta) ? Regia.Voci[Regia.Scelta].Azione : EAzione::Nuova;
+	FVector Dove(-462.f, -232.f, 118.f), Mira(-78.f, -112.f, 172.f); // l'auto sul ponte, vista dal muso
+	float Campo = 76.f, Fuoco = 330.f, Aperto = 0.f;
+	switch (Quale)
+	{
+	case EAzione::Nuova: Dove = FVector(-470.f, -262.f, 92.f); Mira = FVector(-90.f, -140.f, 176.f); Campo = 72.f; break;
+	case EAzione::Capitoli: Dove = FVector(-352.f, 74.f, 292.f); Mira = FVector(-148.f, -62.f, 196.f); Campo = 58.f; Fuoco = 236.f; Aperto = 1.f; break;
+	case EAzione::Impostazioni: Dove = FVector(-292.f, 318.f, 158.f); Mira = FVector(-326.f, 452.f, 88.f); Campo = 62.f; Fuoco = 150.f; break;
+	case EAzione::Esci: Dove = FVector(-318.f, -222.f, 152.f); Mira = FVector(-548.f, -112.f, 138.f); Campo = 66.f; Fuoco = 250.f; break;
+	default: break;
+	}
+	// Si parte: la ripresa scatta verso il motore.
+	const float Parte = Regia.Partenza();
+	if (Parte > 0.f) { const float K = Parte * Parte * 0.55f; Dove = FMath::Lerp(Dove, Mira, K); Campo -= 14.f * K; }
+	if (bPrima) { VetrinaDove = Dove - FVector(70.f, 60.f, -46.f); VetrinaMira = Mira; }
+	Molla(VetrinaDove, VetrinaVia, Dove, Delta, Parte > 0.f ? 0.35f : 1.05f);
+	Molla(VetrinaMira, VetrinaGira, Mira, Delta, Parte > 0.f ? 0.35f : 0.9f);
+	VetrinaCampo = FMath::FInterpTo(VetrinaCampo, Campo, Delta, 2.2f);
+	VetrinaFuoco = FMath::FInterpTo(VetrinaFuoco, Fuoco, Delta, 2.6f);
+	const float T = TempoVetrina;
+	const FVector Culla(7.f * FMath::Sin(T * 0.21f), 9.f * FMath::Sin(T * 0.17f + 1.f), 4.f * FMath::Sin(T * 0.29f + 2.f));
+	Lui->Regia(VetrinaDove + Culla, (VetrinaMira - VetrinaDove - Culla).Rotation() + FRotator(0.f, 0.f, 1.2f * FMath::Sin(T * 0.13f)), VetrinaCampo, VetrinaFuoco);
+
+	// Il cofano si alza quando si guardano i capitoli, e resta su.
+	VetrinaCofano = FMath::Max(VetrinaCofano, Aperto);
+	AggiornaAuto(Delta);
+
+	// Il temporale: due lampi vicini, poi il tuono.
+	Fulmine = FMath::Max(0.f, Fulmine - Delta * 3.2f);
+	if (T >= ProssimoLampo) { Fulmine = 1.f; }
+	if (Prima < ProssimoLampo + 0.16f && T >= ProssimoLampo + 0.16f) { Fulmine = 0.75f; }
+	if (T >= ProssimoLampo && Prima < ProssimoLampo && S) { S->Suona(TEXT("tuono"), FVector(700.f, -200.f, 400.f), 1.f, 0.12f); }
+	if (T > ProssimoLampo + 0.4f) { ProssimoLampo = T + FMath::FRandRange(8.f, 17.f); }
+	// Tre colpi dal motore, a motore spento: i neon calano e la lancetta salta.
+	Battito = FMath::Max(0.f, Battito - Delta * 3.4f);
+	for (const float Quando : { 0.f, 0.45f, 0.9f })
+	{
+		if (Prima < ProssimiColpi + Quando && T >= ProssimiColpi + Quando) { Battito = 1.f; if (S) { S->Suona(TEXT("toc"), Fonti[2], 0.9f, 0.02f); } }
+	}
+	if (T > ProssimiColpi + 1.2f) { ProssimiColpi = T + FMath::FRandRange(11.f, 19.f); }
+	const float Trema = FMath::PerlinNoise1D(T * 0.6f) > 0.42f ? 0.75f + 0.25f * FMath::Sin(T * 90.f) : 1.f; // un tubo stanco
+	Neon((1.f - 0.5f * Battito) * Trema);
+	LuceTemporale->PointLightComponent->SetIntensity(95.f * Fulmine);
+	LuceBussola->PointLightComponent->SetIntensity(2.f + 16.f * Fulmine);
+	LuceColpi->SetActorLocation(Fonti[2] + FVector(20.f, 0.f, 95.f));
+	LuceColpi->PointLightComponent->SetIntensity(12.f * Battito);
 }

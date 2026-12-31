@@ -22,6 +22,9 @@ public:
 	// Un colpo solo, in un punto della sala. Varia: quanto puo cambiare il tono ogni volta.
 	void Suona(const TCHAR* Nome, const FVector& Punto, float Volume = 1.f, float Varia = 0.f, float Tono = 1.f) const;
 
+	// Un suono del menu: si sente anche a gioco fermo.
+	void Tocco(const TCHAR* Nome, float Volume = 1.f, float Tono = 1.f) const;
+
 	// Un suono continuo: con il punto si sente da li, senza si sente ovunque.
 	UAudioComponent* Ciclo(const TCHAR* Nome, float Volume, const FVector* Punto = nullptr) const;
 

@@ -45,7 +45,7 @@ void ANotteGameMode::StartPlay()
 	Costruisci();
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { Pioggia = S->Ciclo(TEXT("ciclo_pioggia"), 0.f); }
-	Obiettivo = TEXT("Scendi lungo la statale");
+	Adesso(TEXT("Scendi lungo la statale"), TEXT("Il tempo va avanti solo se ti muovi.|Segui la strada in discesa. Se qualcosa ti viene addosso, fermati: si ferma anche lui."));
 	Consiglia(TEXT("Il tempo va avanti solo se ti muovi"), 9.f);
 	Recita({ { 2.5f, TEXT("ELIA: Questa strada. No. Non questa.") }, { 1.8f, TEXT("VERA: Ore dieci e quaranta. Piove. La radio passa quella canzone.") } });
 }
@@ -139,6 +139,7 @@ void ANotteGameMode::Costruisci()
 	Pezzo(TEXT("notte_sos"), Sos);
 	Squilla = Chiarore(Sos + FVector(-70.f, 0.f, 150.f), FLinearColor(1.f, 0.55f, 0.35f), 6.f, 330.f);
 	Punto(Sos + FVector(-40.f, 5.f, 122.f), -FVector::ForwardVector, 2.4f, TEXT("rispondi"), true);
+	Compito(0, TEXT("Rispondi al telefono"), TEXT("Squilla una colonnina, sul ciglio della strada.|È quella arancione, accesa: avvicinati e tieni premuto E."));
 
 	if (AStaticMeshActor* M = Pezzo(TEXT("notte_specchio"), Sospeso, 180.f)) { M->SetActorRotation(FRotator(0.f, 180.f, 0.f)); }
 	Specchio = Chiarore(Sospeso + FVector(-150.f, 0.f, 10.f), FLinearColor(1.f, 0.72f, 0.42f), 0.f, 700.f);
@@ -236,7 +237,7 @@ void ANotteGameMode::AggiornaVera(float Delta)
 	const USuoni* S = USuoni::Di(this);
 	if (TempoAuto < 0.f)
 	{
-		if (Qui.X < 5900.f) { return; }
+		if (Qui.X < 5900.f || Riparati < 1) { return; } // prima la telefonata
 		TempoAuto = 0.f;
 		AutoVera = Auto(TEXT("vera_berlina"), FVector(5350.f, 270.f, 0.f), 180.f);
 		Di(TEXT("VERA: In discesa il motore si spegne. I freni diventano di pietra."), 0.4f);
@@ -266,7 +267,8 @@ void ANotteGameMode::AggiornaVera(float Delta)
 	Pezzo(TEXT("sala_guasto"), Dado, 0.f);
 	Punto(Dado, -FVector::ForwardVector, 3.f, TEXT("stringi il dado"), true);
 	Punto(Ferma + FVector(-135.f, -20.f, 128.f), -FVector::ForwardVector, 1.8f, TEXT("guarda dentro"), true);
-	Obiettivo = TEXT("Va' alla macchina");
+	Compito(1, TEXT("Va' alla macchina: stringi il dado"), TEXT("È ferma di traverso, più avanti.|La ruota davanti ha un dado allentato: luce rossa, tieni premuto E."));
+	Compito(2, TEXT("Guarda dentro"), TEXT("Il finestrino è acceso.|Accostati al vetro dalla parte di chi guida e tieni premuto E."));
 }
 
 void ANotteGameMode::AggiornaFine(float Delta)
@@ -304,7 +306,7 @@ void ANotteGameMode::AggiornaFine(float Delta)
 	if (TempoFine > 12.f && !bUscita)
 	{
 		bUscita = true;
-		Obiettivo = TEXT("Va' a vedere");
+		Adesso(TEXT("Va' a vedere"), TEXT("Oltre il guardrail aperto non c'è il bosco.|Cammina verso la luce, oltre il bordo della strada, e tieni premuto E."));
 		Varco(FVector(Termine + 10.f, 0.f, 107.f), FVector::ForwardVector, TEXT("/Game/Mappe/d4_il_banco"), TEXT("passa di là"));
 	}
 }

@@ -35,7 +35,7 @@ void ACambioGameMode::StartPlay()
 	Costruisci();
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_motore"), 0.4f); S->Ciclo(TEXT("ciclo_olio"), 0.25f); }
-	Obiettivo = TEXT("Attraversa il cambio");
+	Adesso(TEXT("Raggiungi la prima isola"), TEXT("Gli ingranaggi girano come giostre, e a ogni marcia si invertono.|Tra una marcia e l'altra tutto si ferma: è il momento di saltare. Il braccio rosso si salta."));
 	Consiglia(TEXT("Tra una marcia e l'altra tutto si ferma. Poi gira al contrario"), 10.f);
 	Recita({ { 1.8f, TEXT("ELIA: Siamo partiti. Lo sento sotto i piedi.") }, { 1.4f, TEXT("VERA: Gli ingranaggi non guardano chi hanno sopra. Vai con loro.") } });
 }
@@ -86,6 +86,11 @@ void ACambioGameMode::Costruisci()
 	Pezzo(TEXT("cambio_forcella"), FVector(5800.f, -110.f, 0.f));
 	Solido(FVector(5800.f, -110.f, 120.f), FVector(80.f, 120.f, 240.f));
 	Punto(FVector(5705.f, -110.f, 124.f), -FVector::ForwardVector, 3.f, TEXT("metti in folle"), true);
+	Compito(0, TEXT("Stringi la forcella"), TEXT("È sulla prima isola ferma, a sinistra.|Attraversa le prime due giostre, sali sull'isola e tieni premuto E davanti alla luce rossa."));
+	Compito(1, TEXT("Strappa la scheggia dall'ingranaggio"), TEXT("È sulla seconda isola, dopo altre due giostre.|La leva scende dove eri: via da lì. Sulla seconda isola guarda a sinistra: tieni premuto E."));
+	Compito(2, TEXT("Metti in folle"), TEXT("L'ultima forcella è sull'isola in fondo.|L'ultima giostra ha due bracci e corre di più: aspetta il cambio di marcia, poi attraversala."));
+	Sbarra(0, FVector(2482.f, -190.f, 300.f), FVector(36.f, 640.f, 640.f), TEXT("prima la forcella, qui a sinistra"), true);
+	Sbarra(1, FVector(4622.f, 100.f, 300.f), FVector(36.f, 640.f, 640.f), TEXT("prima la scheggia, qui a sinistra"));
 
 	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
 	Faro(FVector(2350.f, -300.f, 1650.f), FVector(2350.f, 1700.f, 3000.f), Calda, 16000.f, 40.f, 4200.f, 0.f);
@@ -199,7 +204,6 @@ void ACambioGameMode::Riparato(int32 Quale)
 		Effetti->Scintille(FVector(4350.f, -70.f, 60.f), FVector::UpVector, 24);
 		Recita({ { 0.8f, TEXT("VERA: Mi chiedevo se si ricordasse almeno il colore della macchina.") }, { 1.2f, TEXT("ELIA: Scura. Con un graffio sulla portiera.") } });
 	}
-	Obiettivo = Riparati == 2 ? TEXT("L'ultima forcella: metti in folle") : TEXT("Attraversa il cambio");
 	if (Riparati >= 3)
 	{
 		// Folle. Per un momento non gira piu niente.
@@ -220,7 +224,7 @@ void ACambioGameMode::AggiornaFine(float Delta)
 		bUscita = true;
 		Pezzo(TEXT("varco_gomma"), Uscita, 0.f);
 		Chiarore(Uscita + FVector(-170.f, 0.f, 70.f), FLinearColor(1.f, 0.5f, 0.2f), 16.f, 560.f);
-		Obiettivo = TEXT("La cuffia del semiasse: porta alla ruota");
+		Adesso(TEXT("Segui il semiasse, verso la ruota"), TEXT("Tutto è fermo. Nella parete dell'ultima isola c'è una cuffia di gomma aperta.|Accostati al bordo, a destra della forcella, e tieni premuto E."));
 		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/d2_freni"));
 	}
 }

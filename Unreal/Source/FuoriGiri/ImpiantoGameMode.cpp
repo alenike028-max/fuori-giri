@@ -48,7 +48,7 @@ void AImpiantoGameMode::StartPlay()
 		Ronzio = S->Ciclo(TEXT("ciclo_aria"), 0.f);
 		Radio = S->Ciclo(TEXT("ciclo_vapore"), 0.f);
 	}
-	Obiettivo = TEXT("Ricollega i tre circuiti");
+	Adesso(TEXT("Dai corrente al ponte"), TEXT("La strada finisce nel vuoto: il ponte è alzato.|Sali con i piedi sul pulsante arancione: il ponte scende."));
 	Consiglia(TEXT("Sali su un pulsante per dare corrente"), 10.f);
 	Recita({ { 2.2f, TEXT("ELIA: Sembra una città di notte, vista da lontano.") }, { 1.f, TEXT("ELIA: Quella che attraversavi per tornare a casa.") } });
 }
@@ -151,6 +151,9 @@ void AImpiantoGameMode::Costruisci()
 	Bruciato = Pezzo(TEXT("imp_bruciato"), G2 + FVector(0.f, 40.f, 0.f));
 	Forma(Cubo, G2 + FVector(0.f, 90.f, -40.f), FVector(420.f, 50.f, 230.f), FLinearColor(0.02f, 0.02f, 0.022f));
 	Punto(G2, -FVector::RightVector, 2.8f, TEXT("strappa la guaina bruciata"), true);
+	Compito(0, TEXT("Accendi le luci: stringi il morsetto"), TEXT("È sul secondo isolato, sulla parete di destra.|Pulsante arancione, poi il ponte. Attraversa le strade accese quando la scintilla è passata, vai alla parete di destra e tieni premuto E."));
+	Compito(1, TEXT("Riaccendi la centralina: spingi il contatto"), TEXT("È sul terzo isolato, sulla parete di sinistra.|Ora funziona il pulsante blu, a sinistra: salici e passa il ponte. Bruno sfila i fusibili: se il ponte si alza, aspetta che lo rimetta."));
+	Compito(2, TEXT("Libera la radio: strappa la guaina bruciata"), TEXT("È sul quarto isolato, sulla parete di destra.|Pulsante arancione, a destra, poi il ponte. Non restare fermo in vista: Bruno ti nota."));
 
 	for (int32 c = 0; c < 2; ++c)
 	{
@@ -200,7 +203,8 @@ void AImpiantoGameMode::AggiornaTasti(float Delta)
 				Acceso = T.Circuito;
 				if (S) { S->Suona(TEXT("scintille"), T.Posto, 0.7f, 0.05f, 1.2f); }
 				Effetti->Scintille(T.Posto + FVector(0.f, 0.f, 12.f), FVector::UpVector, 24);
-				if (!bInvita) { bInvita = true; Consiglia(TEXT("Il ponte è giù, ma sulle strade accese corrono le scintille"), 9.f); }
+				if (FMath::FloorToInt32(Qui.X / Passo) > Riparati) { Consiglia(TEXT("Il ponte non risponde: prima il guasto di questo isolato"), 7.f); }
+				else if (!bInvita) { bInvita = true; Consiglia(TEXT("Il ponte è giù, ma sulle strade accese corrono le scintille"), 9.f); }
 			}
 		}
 		T.bSotto = bOra;
@@ -212,9 +216,10 @@ void AImpiantoGameMode::AggiornaTasti(float Delta)
 void AImpiantoGameMode::AggiornaPonti(float Delta)
 {
 	const USuoni* S = USuoni::Di(this);
-	for (FPonte& P : Ponti)
+	for (int32 i = 0; i < Ponti.Num(); ++i)
 	{
-		const bool bGiu = Corrente(P.Circuito);
+		FPonte& P = Ponti[i];
+		const bool bGiu = Corrente(P.Circuito) && i <= Riparati; // il ponte dopo risponde solo quando il guasto prima e a posto
 		const float Prima = P.Alzato;
 		// La corrente lo attira di scatto; la molla lo rialza piu piano, e si fa in tempo a saltare via.
 		P.Alzato = FMath::FInterpConstantTo(P.Alzato, bGiu ? 0.f : 1.f, Delta, bGiu ? 3.2f : 1.1f);
@@ -352,7 +357,7 @@ void AImpiantoGameMode::Riparato(int32 Quale)
 	if (Riparati >= 3)
 	{
 		TempoRadio = 0.f;
-		Obiettivo = TEXT("Spegni la radio, in fondo");
+		Adesso(TEXT("Spegni la radio, in fondo"), TEXT("La voce viene dall'ultimo isolato.|Pulsante blu, a sinistra, poi l'ultimo ponte: al centro c'è un pulsante rosso. Salici sopra."));
 		Recita({ { 1.5f, TEXT("RADIO: Incidente nella notte sulla statale. Il motore si sarebbe spento all'improvviso.") }, { 0.4f, TEXT("ELIA: Spegnila.") }, { 0.4f, TEXT("RADIO: Sull'auto era stata eseguita di recente una riparazione.") }, { 0.2f, TEXT("ELIA: Spegnila!") } });
 	}
 }
@@ -404,7 +409,7 @@ void AImpiantoGameMode::Tick(float DeltaSeconds)
 	{
 		bUscita = true;
 		Pezzo(TEXT("varco_acciaio"), Uscita, 0.f);
-		Obiettivo = TEXT("Segui la strada vera");
+		Adesso(TEXT("Segui la strada vera"), TEXT("Spento tutto, resta accesa solo la mezzeria.|Segui i tratti bianchi fino alla parete: accostati all'apertura e tieni premuto E."));
 		Chiarore(Uscita + FVector(-150.f, 0.f, 70.f), FLinearColor(1.f, 0.72f, 0.42f), 6.f, 520.f);
 		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/f1_radio"));
 	}

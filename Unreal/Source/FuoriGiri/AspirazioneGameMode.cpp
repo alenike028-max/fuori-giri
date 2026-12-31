@@ -448,7 +448,7 @@ void AAspirazioneGameMode::Racconta(float X)
 	{
 		// Finche e a terra niente scritte; poi, quando si e guardato intorno, parla.
 		if (Elia()->Svenuto() || GetWorld()->GetTimeSeconds() < 2.f) { return; }
-		Obiettivo = TEXT("Capisci dove sei");
+		Adesso(TEXT("Capisci dove sei"), TEXT("Guardati intorno: alle spalle una ventola, davanti il filtro.|Cammina verso la luce: dopo pochi passi il motore respira e tutto comincia."));
 		if (!bDesto) { bDesto = true; Di(TEXT("ELIA: Ma dove... È il condotto dell'aria. Grande come una galleria."), 5.f); }
 		return;
 	}
@@ -459,10 +459,16 @@ void AAspirazioneGameMode::Racconta(float X)
 
 	switch (Tratto)
 	{
-	case ETratto::Filtro: Obiettivo = TEXT("Attraversa il filtro"); break;
-	case ETratto::Strappo: Obiettivo = FString::Printf(TEXT("Stringi le fascette: %d / 3"), Riparati); break;
-	case ETratto::Volo: Obiettivo = TEXT("Vola con l'aria"); break;
-	default: Obiettivo = TEXT("Supera la farfalla");
+	case ETratto::Filtro: Adesso(TEXT("Attraversa il filtro"), TEXT("L'aria spinge a ondate: aspetta quella giusta.|Sul bordo della pedana, quando l'aria tira in avanti, salta due volte: ti porta di là.")); break;
+	case ETratto::Strappo: 
+		if (Turno() == 0 || Riparati == 0) { Adesso(TEXT("Stringi la prima fascetta"), TEXT("Lo strappo è a destra: da lì l'aria tira fuori tutto. I blocchi azzurri riparano.|Aspetta la calma dietro un blocco, poi corri al dado rosso e tieni premuto E. Se l'aria torna, molla e riparati: il lavoro fatto resta.")); }
+		else if (Riparati == 1) { Adesso(TEXT("Stringi la seconda fascetta"), TEXT("È tra il secondo e il terzo riparo azzurro, sulla destra.|Un'ondata, poi la calma: usa la calma per correre al dado rosso.")); }
+		else { Adesso(TEXT("Stringi l'ultima fascetta"), TEXT("Manca quella più avanti, sulla destra.|Dietro l'ultimo riparo azzurro sei al sicuro: esci quando l'aria smette di tirare.")); } break;
+	case ETratto::Volo: Adesso(TEXT("Vola con l'aria"), TEXT("Lo strappo è chiuso: adesso l'aria corre tutta in avanti.|Salta nel vuoto e lasciati portare: il doppio salto ti tiene su.")); break;
+	default:
+		if (TempoPerno < 0.f) { Adesso(TEXT("Blocca la farfalla"), TEXT("La valvola sbatte: va fermata dal suo perno.|Il dado rosso è sulla parete di sinistra, prima della farfalla. Tieni premuto E.")); }
+		else if (X < PostoFarfalla) { Adesso(TEXT("Passa, prima che si richiuda"), TEXT("Il perno cede piano: hai pochi secondi.|Corri dritto e usa lo scatto, Maiusc.")); }
+		else { Adesso(TEXT("Prosegui verso la luce"), TEXT("In fondo al condotto c'è la valvola del cilindro.")); }
 	}
 	if (!Suggerimento.IsEmpty()) { return; }
 	if (Ripresa == 0) { Suggerimento = TEXT("Aspetta che l'aria spinga, poi doppio salto: ti porta lei"); }
@@ -621,7 +627,7 @@ void AAspirazioneGameMode::Tick(float DeltaSeconds)
 	{
 		bVistaValvola = true;
 		Di(TEXT("ELIA: Laggiù c'è luce. È il cilindro."), 3.f);
-		Obiettivo = TEXT("Passa sotto la valvola");
+		Adesso(TEXT("Passa sotto la valvola"), TEXT("In fondo, sotto il fungo di metallo, c'è una fessura illuminata.|Vai al centro, accostati al bordo e tieni premuto E."));
 		Varco(FVector(Fine - 45.f, 0.f, 108.f), FVector::ForwardVector, TEXT("/Game/Mappe/a3_cilindri"), TEXT("aggrappati al bordo"));
 	}
 }

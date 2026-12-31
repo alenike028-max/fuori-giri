@@ -20,7 +20,7 @@ public:
 
 protected:
 	virtual void Riparato(int32 Quale) override;
-	virtual bool Attivo(int32 Quale) const override { return Quale != 2 || Riparati >= 2; }
+	virtual bool Attivo(int32 Quale) const override { const AEliaCharacter* Lui = Elia(); return Lui && Lui->GetActorLocation().X > (Quale == 0 ? 1300.f : 0.f); }
 	virtual EGesto GestoPer(int32 Quale) const override { return Quale == 0 ? EGesto::Stringe : Quale == 1 ? EGesto::Strappa : EGesto::Spinge; }
 
 private:

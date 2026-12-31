@@ -50,7 +50,7 @@ void ARadioGameMode::StartPlay()
 		S->Ciclo(TEXT("ciclo_fondo"), 0.2f);
 		Fruscio = S->Ciclo(TEXT("ciclo_vapore"), 0.f);
 	}
-	Obiettivo = TEXT("Attraversa a tempo");
+	Adesso(TEXT("Attraversa a tempo"), TEXT("Le colonne scendono a tempo di musica.|Quella che trema sta per scendere: passa sulle vicine. Quando Bruno cambia stazione cambia anche il ritmo."));
 	Consiglia(TEXT("Ascolta il ritmo: la colonna che trema sta per scendere"), 10.f);
 	Recita({ { 2.f, TEXT("ELIA: La radio. È qui dentro che cercava quella canzone.") }, { 1.2f, TEXT("BRUNO: Non prende niente, 'sta radio.") } });
 }
@@ -123,6 +123,10 @@ void ARadioGameMode::Costruisci()
 	if (Nastro) { Nastro->SetActorRotation(FRotator(0.f, 180.f, 0.f)); }
 	Forma(Cubo, G2 + FVector(0.f, 95.f, -20.f), FVector(300.f, 40.f, 280.f), FLinearColor(0.03f, 0.03f, 0.035f));
 	Punto(G2, -FVector::RightVector, 3.f, TEXT("libera il nastro"), true);
+	Compito(0, TEXT("Stringi il cestello dell'altoparlante"), TEXT("L'altoparlante balla: così il basso non spinge.|È sulla destra, accanto all'altoparlante: luce rossa, tieni premuto E."));
+	Compito(1, TEXT("Spingi il condensatore in sede"), TEXT("È di sopra, sulla parete di sinistra.|Le onde corrono verso di te: saltale, poi vai alla luce rossa a sinistra e tieni premuto E."));
+	Compito(2, TEXT("Libera il nastro"), TEXT("È più avanti, sulla parete di destra.|Salta le onde e raggiungi la luce rossa a destra: tieni premuto E finché il nastro si stacca."));
+	Sbarra(1, FVector(4270.f, 0.f, Piano + 300.f), FVector(50.f, 1360.f, 600.f), TEXT("il condensatore scarica: prima rimettilo in sede"), false, true);
 }
 
 // Il tempo. Tutto il resto lo segue: qui si suonano basso, tic e canzone.
@@ -185,7 +189,7 @@ void ARadioGameMode::AggiornaCono(float Delta)
 	const FVector Qui = Lui->GetActorLocation();
 	const int32 B = FMath::FloorToInt32(Battute);
 	const bool bBatte = B != FMath::FloorToInt32(Prima), bBasso = bBatte && B % 4 == 0 && TempoFine < 0.f;
-	if (bBatte) { VaMolla += bBasso ? 520.f : 130.f; }
+	if (bBatte) { VaMolla += bBasso ? (Riparati ? 520.f : 210.f) : 130.f; }
 	VaMolla += (-900.f * Molla - 13.f * VaMolla) * Delta;
 	Molla = FMath::Clamp(Molla + VaMolla * Delta, -16.f, 22.f);
 	if (Cono) { Cono->SetActorLocation(Altoparlante + FVector(0.f, 0.f, Molla)); }
@@ -193,7 +197,8 @@ void ARadioGameMode::AggiornaCono(float Delta)
 	{
 		for (int32 k = 0; k < 10; ++k) { const float A = 0.628f * k; Effetti->Sbuffo(Altoparlante + FVector(230.f * FMath::Cos(A), 230.f * FMath::Sin(A), 20.f), FVector(120.f * FMath::Cos(A), 120.f * FMath::Sin(A), 150.f), 40.f, 0.8f, 0.22f); }
 		UCharacterMovementComponent* Mov = Lui->GetCharacterMovement();
-		if (FVector::Dist2D(Qui, Altoparlante) < 265.f && Mov->IsMovingOnGround() && !Lui->InTrasporto())
+		if (Riparati == 0 && FVector::Dist2D(Qui, Altoparlante) < 265.f && Qui.Z < 300.f) { Consiglia(TEXT("Il cestello balla: il basso non spinge"), 4.f); }
+		if (Riparati > 0 && FVector::Dist2D(Qui, Altoparlante) < 265.f && Mov->IsMovingOnGround() && !Lui->InTrasporto())
 		{
 			const float Alto = Piano + 330.f;
 			Lui->LaunchCharacter(FVector(120.f, 0.f, FMath::Sqrt(2.f * FMath::Abs(Mov->GetGravityZ()) * Alto)), false, true);
@@ -266,10 +271,17 @@ void ARadioGameMode::AggiornaBruno(float Delta)
 	Bruno->Stringi(0.45f + 0.2f * Tocca, true);
 }
 
+bool ARadioGameMode::Attivo(int32 Quale) const
+{
+	const AEliaCharacter* Lui = Elia();
+	if (!Lui) { return false; }
+	return Quale == 0 ? Lui->GetActorLocation().X > 2250.f : Quale == 1 ? Lui->GetActorLocation().Z > Piano : true;
+}
+
 void ARadioGameMode::Riparato(int32 Quale)
 {
 	if (Quale == 2 && Nastro) { Nastro->SetActorHiddenInGame(true); }
-	if (Riparati == 1) { Di(TEXT("RADIO: Piove su tutta la statale. Si raccomanda prudenza."), 3.f); Obiettivo = TEXT("Sali sull'altoparlante e aspetta il basso"); }
+	if (Riparati == 1) { Di(TEXT("RADIO: Piove su tutta la statale. Si raccomanda prudenza."), 3.f); Adesso(TEXT("Sali sull'altoparlante e aspetta il basso"), TEXT("Il cestello è fermo: adesso il basso spinge davvero.|Mettiti al centro del cono e aspetta il colpo più forte, uno ogni quattro: ti lancia di sopra.")); }
 	else if (Riparati == 2) { Di(TEXT("VERA: Questa la conosco. Alza, alza."), 3.f); }
 	if (Riparati >= 3)
 	{
@@ -299,7 +311,7 @@ void ARadioGameMode::Tick(float DeltaSeconds)
 		bUscita = true;
 		Pezzo(TEXT("varco_acciaio"), Uscita, 0.f);
 		Chiarore(Uscita + FVector(-160.f, 0.f, 70.f), FLinearColor(0.45f, 0.62f, 1.f), 7.f, 560.f);
-		Obiettivo = TEXT("Segui la canzone");
+		Adesso(TEXT("Segui la canzone"), TEXT("La canzone esce da un'apertura nella parete di fondo.|Vai dritto fino alla luce azzurra, accostati al bordo e tieni premuto E."));
 		Varco(Uscita, FVector::ForwardVector, TEXT("/Game/Mappe/a9_autostrada"));
 	}
 }

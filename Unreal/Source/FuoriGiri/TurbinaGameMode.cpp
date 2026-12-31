@@ -51,7 +51,7 @@ void ATurbinaGameMode::StartPlay()
 		SuonoMotore = S->Ciclo(TEXT("ciclo_motore"), 0.12f);
 		SuonoAria = S->Ciclo(TEXT("ciclo_aria"), 0.2f);
 	}
-	Obiettivo = TEXT("Raggiungi la girante");
+	Adesso(TEXT("Raggiungi la girante"), TEXT("Le piastre del pavimento si arroventano a turno: guarda il colore.|Aspetta sugli scudi grigi, che restano freddi, e passa quando la piastra si spegne."));
 	Recita({ { 2.4f, TEXT("ELIA: Lo scarico. Qui il ferro diventa rosso.") }, { 1.2f, TEXT("ELIA: Quando il pavimento si accende, su, sugli scudi.") } });
 }
 
@@ -133,6 +133,10 @@ void ATurbinaGameMode::Costruisci()
 	Punto(FVector(2600.f, -372.f, 150.f), FVector::RightVector, 2.2f, TEXT("stringi la fascetta"), true);
 	Punto(FVector(FineFreddo - 260.f, 372.f, 130.f), -FVector::RightVector, 3.f, TEXT("sblocca il dado gelato"), true);
 	Punto(FVector(Scarico.X, Scarico.Y - 50.f, Scarico.Z), -FVector::RightVector, 2.6f, TEXT("strappa l'olio cotto"), true);
+	Compito(Fascetta, TEXT("Stringi la fascetta che sfiata"), TEXT("È in fondo al tubo rovente, prima delle pale, a sinistra.|Fermati sull'ultimo scudo, poi accostati alla parete di sinistra e tieni premuto E."));
+	Compito(Dado, TEXT("Sblocca il dado gelato"), TEXT("È in fondo al tubo di ghiaccio, sulla parete di destra.|I ghiaccioli tremano prima di cadere: spostati, poi raggiungi il dado e tieni premuto E."));
+	Compito(Morchia, TEXT("Torna al centro e libera lo scarico"), TEXT("Lo scarico è sotto l'albero, tra le due girandole di pale: una crosta nera sulla parete.|Bruno dà gas a tratti: ripassa tra le pale quando rallentano, poi strappa la crosta."));
+	Sbarra(Fascetta, FVector(2775.f, 0.f, 330.f), FVector(50.f, 740.f, 660.f), TEXT("la fascetta sfiata: prima stringila"));
 	Pezzo(TEXT("sala_guasto"), Punti[Fascetta], -90.f);
 	Pezzo(TEXT("sala_guasto"), Punti[Dado], 90.f);
 
@@ -150,12 +154,11 @@ void ATurbinaGameMode::Riparato(int32 Quale)
 	if (Quale == Fascetta)
 	{
 		Recita({ { 0.5f, TEXT("ELIA: Non sfiata più. E adesso le pale.") } });
-		Obiettivo = TEXT("Passa tra le pale fino al lato freddo");
+		Adesso(TEXT("Passa tra le pale fino al lato freddo"), TEXT("Tra una pala e l'altra c'è lo spazio per una persona.|Accostati, conta il giro, e quando la pala è passata attraversa di corsa. Poi c'è una seconda girante, più avanti."));
 	}
 	else if (Quale == Dado)
 	{
 		Recita({ { 0.5f, TEXT("ELIA: Dado gelato. Un quarto di giro, e cede.") }, { 0.8f, TEXT("BRUNO: Dagli un po' di gas, che si scalda.") } });
-		Obiettivo = TEXT("Torna sotto l'albero, tra una sgasata e l'altra");
 		Fase = EFase::Calma;
 		TempoFase = 3.f;
 	}
@@ -406,14 +409,14 @@ void ATurbinaGameMode::Tick(float DeltaSeconds)
 
 	if (!bDettoPale && Riparati > Fascetta && Qui.X > 2350.f) { bDettoPale = true; Recita({ { 0.2f, TEXT("ELIA: Centomila giri al minuto, quando corre. Adesso dorme.") } }); }
 	if (!bDettoCentro && Qui.X > InizioCentro + 150.f) { bDettoCentro = true; Recita({ { 0.f, TEXT("ELIA: Un albero solo. Di là il fuoco, di qua il ghiaccio.") } }); }
-	if (!bDettoFreddo && Qui.X > InizioFreddo + 150.f) { bDettoFreddo = true; Obiettivo = TEXT("Raggiungi il dado gelato"); }
+	if (!bDettoFreddo && Qui.X > InizioFreddo + 150.f) { bDettoFreddo = true; }
 
 	if (bRicordo && Obiettivo.IsEmpty() && !StaRecitando())
 	{
 		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("toc"), Scarico + FVector(0.f, 200.f, -300.f), 1.f); }
 		Lui->Scossa(0.5f);
 		Recita({ { 1.2f, TEXT("ELIA: Più giù. Dove finisce l'olio.") } });
-		Obiettivo = TEXT("Scendi per lo scarico dell'olio");
+		Adesso(TEXT("Scendi per lo scarico dell'olio"), TEXT("Dove hai strappato la crosta adesso c'è un'apertura.|È sotto l'albero, al centro: accostati e tieni premuto E."));
 		Varco(Scarico, FVector::RightVector, TEXT("/Game/Mappe/a4_coppa_dell_olio"));
 	}
 }

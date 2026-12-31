@@ -37,7 +37,7 @@ void AAbitacoloGameMode::StartPlay()
 	Costruisci();
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_fondo"), 0.25f); }
-	Obiettivo = TEXT("Fatti sentire: la radio");
+	Adesso(TEXT("Attraversa il cruscotto senza farti vedere"), TEXT("Due torce ti cercano: la luce ti trova, il buio ti nasconde.|Passa da un riparo all'altro: strumenti, bocchetta, radio. Muoviti quando le torce guardano altrove."));
 	Consiglia(TEXT("Resta fuori dalla luce: dietro le cose non ti vedono"), 10.f);
 	Recita({ { 1.8f, TEXT("ELIA: Bruno! Sara! Sono qui!") }, { 1.2f, TEXT("BRUNO (davanti): C'è un moscerino sul cruscotto.") } });
 }
@@ -91,6 +91,9 @@ void AAbitacoloGameMode::Costruisci()
 	Forma(Cubo, FVector(4245.f, -300.f, 110.f), FVector(80.f, 260.f, 240.f), FLinearColor(0.015f, 0.015f, 0.017f));
 	Punto(FVector(4140.f, -300.f, 122.f), -FVector::ForwardVector, 1.6f, TEXT("premi le quattro frecce"), true);
 	Punto(FVector(5450.f, -712.f, 132.f), FVector::RightVector, 7.f, TEXT("scrivi sul vetro"), true);
+	Compito(0, TEXT("Fatti sentire: gira la manopola della radio"), TEXT("È al centro del cruscotto, sul lato della radio.|Aspetta dietro la bocchetta che le torce si allontanino, poi corri alla manopola e tieni premuto E."));
+	Compito(1, TEXT("Nasconditi, poi premi le quattro frecce"), TEXT("Il rumore li ha attirati: scappa dietro la radio.|Quando si calmano, prosegui: il tasto rosso con il triangolo è più avanti. Tieni premuto E."));
+	Compito(2, TEXT("Scrivi sul vetro appannato"), TEXT("Il parabrezza è appannato, in fondo a sinistra.|Tieni premuto E a tratti: se una torce si avvicina, molla e nasconditi. Le lettere già scritte restano."));
 	const TCHAR* Quali[] = { TEXT("b"), TEXT("u"), TEXT("l"), TEXT("l"), TEXT("o"), TEXT("n"), TEXT("e") };
 	for (int32 k = 0; k < UE_ARRAY_COUNT(Quali); ++k)
 	{
@@ -228,7 +231,6 @@ void AAbitacoloGameMode::Riparato(int32 Quale)
 		if (Manopola) { Manopola->AddActorLocalRotation(FRotator(0.f, 130.f, 0.f)); }
 		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("sintonia"), Radio, 1.f, 0.f); }
 		Recita({ { 1.6f, TEXT("RADIO: Non partite. Il bullone. Non partite.") }, { 0.7f, TEXT("SARA (davanti): Quella è la voce di Elia!") }, { 0.7f, TEXT("BRUNO (davanti): È una radio, Sara. Dice quello che vuole.") } });
-		Obiettivo = TEXT("Nasconditi, poi premi le quattro frecce");
 		Consiglia(TEXT("Il rumore li attira: scappa dietro la radio"), 6.f);
 	}
 	else if (Quale == 1)
@@ -237,9 +239,7 @@ void AAbitacoloGameMode::Riparato(int32 Quale)
 		Rumore = FVector(4050.f, -260.f, 0.f);
 		Attira = 6.f;
 		Recita({ { 1.2f, TEXT("SARA (davanti): Le frecce. Da sole.") }, { 0.6f, TEXT("BRUNO (davanti): Un contatto. Capita.") } });
-		Obiettivo = Riparati >= 2 ? TEXT("Il vetro è appannato: scrivi") : TEXT("Fatti sentire: la radio");
 	}
-	if (Riparati == 2) { Obiettivo = TEXT("Il vetro è appannato: scrivi"); }
 	if (Riparati >= 3)
 	{
 		TempoFine = 0.f;
@@ -266,7 +266,7 @@ void AAbitacoloGameMode::AggiornaFine(float Delta)
 		if (Sponda) { Sponda->Destroy(); Sponda = nullptr; }
 		Pezzo(TEXT("varco_gomma"), Uscita, 90.f);
 		Chiarore(Uscita + FVector(0.f, -180.f, 90.f), Quadro, 14.f, 520.f);
-		Obiettivo = TEXT("Giù, verso la leva del cambio");
+		Adesso(TEXT("Giù, verso la leva del cambio"), TEXT("L'auto parte. Si scende davanti alla radio.|Torna alla radio, salta giù dal bordo del cruscotto e infilati nella cuffia della leva: tieni premuto E."));
 		Consiglia(TEXT("Salta giù dal cruscotto, davanti alla radio"), 9.f);
 		Varco(Uscita, FVector::RightVector, TEXT("/Game/Mappe/d1_cambio"));
 	}

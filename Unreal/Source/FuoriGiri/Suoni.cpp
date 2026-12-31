@@ -53,6 +53,11 @@ void USuoni::Suona(const TCHAR* Nome, const FVector& Punto, float Volume, float 
 	UGameplayStatics::PlaySoundAtLocation(GetWorld(), *Suono, Punto, FRotator::ZeroRotator, Volume, Tono * FMath::FRandRange(1.f - Varia, 1.f + Varia), 0.f, Distanza);
 }
 
+void USuoni::Tocco(const TCHAR* Nome, float Volume, float Tono) const
+{
+	if (const TObjectPtr<USoundBase>* Suono = Tutti.Find(Nome)) { UGameplayStatics::PlaySound2D(GetWorld(), *Suono, Volume, Tono); }
+}
+
 UAudioComponent* USuoni::Ciclo(const TCHAR* Nome, float Volume, const FVector* Punto) const
 {
 	const TObjectPtr<USoundBase>* Suono = Tutti.Find(Nome);

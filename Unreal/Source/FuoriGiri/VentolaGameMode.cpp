@@ -53,7 +53,7 @@ void AVentolaGameMode::StartPlay()
 		SuonoAria = S->Ciclo(TEXT("ciclo_aria"), 0.f);
 		SuonoMotorino = S->Ciclo(TEXT("ciclo_aria"), 0.f);
 	}
-	Obiettivo = TEXT("Ricollega la ventola");
+	Adesso(TEXT("Guarda il pozzo"), TEXT("La ventola è ferma: qualcosa si è staccato.|Cerca una luce rossa sulla parete, in basso."));
 	Recita({ { 2.4f, TEXT("ELIA: Dietro il radiatore. Un pozzo, e in fondo la ventola. Ferma.") }, { 1.2f, TEXT("BRUNO: La ventola non parte. Guarda lo spinotto.") } });
 }
 
@@ -94,6 +94,9 @@ void AVentolaGameMode::Costruisci()
 	StaffaVera = Terza * 860.f + FVector(0.f, 0.f, Mensole[2].Quota + 140.f);
 	Staffa = Pezzo(TEXT("vent_staffa"), StaffaVera, Mensole[2].Angolo + 90.f);
 	Punto(StaffaVera - Terza * 25.f, -Terza, 3.f, TEXT("stringi la staffa"), true);
+	Compito(0, TEXT("Rimetti lo spinotto della ventola"), TEXT("Sta sulla parete del pozzo, giù, dove sei adesso.|Cerca la luce rossa all'altezza degli occhi, accostati e tieni premuto E."));
+	Compito(1, TEXT("Sali con l'aria e strappa la foglia"), TEXT("Quando la ventola gira, le strisce d'aria salgono: entraci.|La prima corrente ti porta alla prima mensola. Da lì passa alla corrente vicina: la foglia tappa una bocchetta sopra la seconda mensola."));
+	Compito(2, TEXT("Stringi la staffa che trema"), TEXT("La bocchetta è libera: c'è una corrente nuova.|Porta alla terza mensola. La staffa è sulla parete: tieni premuto E, anche se trema."));
 
 	Pezzo(TEXT("vent_tubicino"), FVector(0.f, -830.f, Mensole[4].Quota + 330.f));
 	Pezzo(TEXT("varco_acciaio"), FVector(0.f, -Raggio + 14.f, Mensole[4].Quota + 107.f), -90.f);
@@ -136,17 +139,15 @@ void AVentolaGameMode::Riparato(int32 Quale)
 		TempoSpina = 0.f;
 		bAccesa = true;
 		TempoContatto = 0.f;
-		Obiettivo = TEXT("Entra nella corrente: ti porta su");
 		Recita({ { 1.2f, TEXT("SARA: Eccola, gira.") }, { 1.6f, TEXT("VERA: Mia figlia dice che questa macchina respira.") } });
 	}
 	else if (Quale == 1)
 	{
 		TempoFoglia = 0.f;
-		Obiettivo = TEXT("La bocchetta è libera: più su");
 	}
 	else
 	{
-		Obiettivo = TEXT("Raggiungi il tubicino, in cima");
+		Adesso(TEXT("Raggiungi il tubicino, in cima"), TEXT("Restano due mensole: la corrente al centro del pozzo porta fino in cima.|Quando Sara guarda giù con la torcia, resta fermo. Se spengono la ventola, aspetta su una mensola."));
 		Recita({ { 0.8f, TEXT("BRUNO: Ecco, adesso non balla più.") }, { 1.2f, TEXT("ELIA: Più su c'è il tubo della benzina.") } });
 	}
 }
@@ -322,7 +323,7 @@ void AVentolaGameMode::Tick(float DeltaSeconds)
 	{
 		bFine = true;
 		Visto = 0.f;
-		Obiettivo = TEXT("Il tubicino della benzina corre sotto l'auto");
+		Adesso(TEXT("Infilati dove passa il tubicino"), TEXT("Nella parete, sull'ultima mensola, c'è un'apertura rotonda.|Accanto al tubicino: accostati al bordo e tieni premuto E."));
 		Recita({ { 0.8f, TEXT("VERA: Si chiama Nina. Quella sera compiva sette anni.") }, { 1.2f, TEXT("ELIA: Non me l'aveva detto.") }, { 1.f, TEXT("VERA: Lei non aveva chiesto.") } });
 		Chiarore(FVector(0.f, -640.f, Mensole[4].Quota + 200.f), Lampada, 8.f, 700.f);
 		Varco(FVector(0.f, -Raggio + 20.f, Mensole[4].Quota + 107.f), -FVector::RightVector, TEXT("/Game/Mappe/c2_serbatoio"));

@@ -21,7 +21,7 @@ public:
 	virtual void Tick(float DeltaSeconds) override;
 
 protected:
-	virtual bool Attivo(int32 Quale) const override { return Quale != Filtrino || Riparati >= 2; }
+	virtual bool Attivo(int32 Quale) const override { return Quale != Filtrino || TempoFuori > 10.4f; }
 	virtual void Riparato(int32 Quale) override;
 	virtual EGesto GestoPer(int32 Quale) const override { return Quale == Filtrino ? EGesto::Strappa : Super::GestoPer(Quale); }
 

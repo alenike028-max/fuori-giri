@@ -31,6 +31,33 @@ namespace Schizzo
 		{ TEXT("a8_il_bullone_e_lo_scarico"), TEXT("il bullone"), 0.262f, 0.236f },
 	};
 
+	// Una riga per ogni luogo, per il menu.
+	inline const TCHAR* Frase(int32 Quale)
+	{
+		static const TCHAR* const Frasi[] = {
+			TEXT("Piove. L'ultima macchina è già sul ponte."),
+			TEXT("Il motore respira, e tu sei nel respiro."),
+			TEXT("Di sopra provano ad avviare. Tu sei sotto."),
+			TEXT("Le valvole battono il tempo di qualcun altro."),
+			TEXT("Ghisa rovente, e un vento che non si ferma."),
+			TEXT("Un lago nero, e una bocca che lo beve."),
+			TEXT("Acqua calda, poi ghiaccio. Poi di nuovo calda."),
+			TEXT("Pale ferme. Per ora."),
+			TEXT("Si galleggia, finché nessuno apre il tappo."),
+			TEXT("Tre circuiti, tre colori, una strada sola."),
+			TEXT("Questa canzone la conosci."),
+			TEXT("Il tempo si muove solo se ti muovi tu."),
+			TEXT("Il bullone era qui. C'eri anche tu."),
+			TEXT("Due torce frugano nel buio. Cercano te."),
+			TEXT("A ogni marcia il mondo gira al contrario."),
+			TEXT("Il disco corre, la pinza aspetta."),
+			TEXT("Pioggia, vetro, e una lama che torna sempre."),
+			TEXT("Fuori è strada. La cinghia non può sbagliare."),
+			TEXT("Manca un quarto di giro."),
+		};
+		return Quale >= 0 && Quale < UE_ARRAY_COUNT(Frasi) ? Frasi[Quale] : TEXT("");
+	}
+
 	// Fin dove il gioco e costruito: i luoghi dopo esistono solo sullo schizzo.
 	constexpr int32 Costruiti = 17;
 

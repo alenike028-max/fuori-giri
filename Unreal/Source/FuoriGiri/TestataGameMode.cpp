@@ -50,7 +50,7 @@ void ATestataGameMode::StartPlay()
 		SuonoMotore = S->Ciclo(TEXT("ciclo_motore"), 0.15f);
 		SuonoOlio = S->Ciclo(TEXT("ciclo_olio"), 0.f, &Foro);
 	}
-	Obiettivo = TEXT("Attraversa la navata");
+	Adesso(TEXT("Attraversa la navata"), TEXT("Le punterie salgono e scendono a tempo.|Salta su quelle che stanno per salire, non su quelle che scendono."));
 	Recita({ { 2.6f, TEXT("ELIA: L'albero a camme. Sembra il soffitto di una cattedrale.") }, { 1.5f, TEXT("ELIA: Le molle salgono e scendono. Devo prendere il ritmo.") } });
 }
 
@@ -121,6 +121,11 @@ void ATestataGameMode::Costruisci()
 	Punto(FVector(2500.f, -655.f, 118.f), FVector::RightVector, Durata, TEXT("stringi il cappello"), true);
 	Punto(FVector(Mensola.X - 60.f, -665.f, Mensola.Z + 112.f), FVector::RightVector, Durata, TEXT("un quarto di giro al registro"), true);
 	Punto(FVector(6900.f, 660.f, 118.f), -FVector::RightVector, 2.4f, TEXT("strappa il fango dal foro dell'olio"), true);
+	Compito(Cappello, TEXT("Stringi il cappello che balla"), TEXT("È sul secondo cavalletto, contro la parete di sinistra.|Attraversa la prima fila di punterie, poi vai verso la luce rossa a sinistra e tieni premuto E."));
+	Compito(Registro, TEXT("Sali alla mensola e regola la punteria"), TEXT("La mensola è in alto, sulla sinistra: da terra non ci arrivi.|Mettiti su una punteria vicino alla parete sinistra. Quando Bruno dà gas la molla ti lancia: salta ancora, in volo."));
+	Compito(Filtrino, TEXT("Strappa il fango dal foro dell'olio"), TEXT("È in fondo alla navata, sulla parete di destra.|Sull'ultimo cavalletto, a destra: tieni premuto E finché il fango si stacca."));
+	Sbarra(Cappello, FVector(2830.f, 0.f, 330.f), FVector(60.f, 1360.f, 660.f), TEXT("il cappello sfiata: prima stringilo"));
+	Sbarra(Registro, FVector(4780.f, 0.f, 330.f), FVector(60.f, 1360.f, 660.f), TEXT("prima la punteria, sulla mensola"));
 	for (int32 i = 0; i < 3; ++i) { Pezzo(TEXT("sala_guasto"), Punti[i], i == 2 ? 90.f : -90.f); }
 
 	// Luce: calda sui cavalletti, come da lampade; fredda dai fori delle pareti; dal basso il riflesso dell'olio.
@@ -145,12 +150,11 @@ void ATestataGameMode::Riparato(int32 Quale)
 	if (Quale == Cappello)
 	{
 		Recita({ { 0.6f, TEXT("ELIA: Il cappello ballava. Adesso no.") }, { 1.2f, TEXT("ELIA: Il prossimo è lassù. Da solo non ci arrivo.") } });
-		Obiettivo = TEXT("Fatti lanciare fino alla canalina");
 	}
 	else if (Quale == Registro)
 	{
 		Recita({ { 0.5f, TEXT("ELIA: Un quarto di giro. Basta un quarto di giro, e cambia tutto.") } });
-		Obiettivo = TEXT("Prosegui verso il fondo");
+		Adesso(TEXT("Prosegui verso il fondo"), TEXT("Oltre il terzo cavalletto si sta aprendo qualcosa, in alto."));
 	}
 	else
 	{
@@ -236,7 +240,7 @@ void ATestataGameMode::AggiornaSara(float Delta)
 	{
 		if (Riparati < 2 || Qui.X < 4420.f || Qui.Z > 380.f) { return; }
 		TempoSara = 0.f;
-		Obiettivo = TEXT("Passa oltre la colata d'olio");
+		Adesso(TEXT("Passa oltre la colata d'olio"), TEXT("La colata si sposta da una parte all'altra, e ogni tanto smette.|Aspetta che Sara smetta di versare, poi corri dall'altra parte. Se arriva, spostati dal lato opposto."));
 		Recita({ { 0.3f, TEXT("SARA: Il ticchettio è diminuito. Ma non lo sta toccando nessuno.") }, { 0.4f, TEXT("BRUNO: È secco, mettici un goccio d'olio. Io lo giro a mano.") } });
 	}
 	const float Prima = TempoSara;
@@ -323,7 +327,7 @@ void ATestataGameMode::AggiornaSara(float Delta)
 		auto Dopo = [F, FP](float Istante) { return FP < Istante && F >= Istante; };
 		if (Dopo(1.4f)) { Di(TEXT("SARA (davanti): Aspetta. Ti ho visto."), 2.5f); }
 		if (Dopo(6.2f)) { Di(TEXT("BRUNO: Sara, chiudi. Ci va dentro la polvere."), 2.5f); }
-		if (Dopo(10.4f)) { Lui->Scossa(0.5f); if (S) { S->Suona(TEXT("svita"), Foro, 1.f, 0.f, 0.8f); } Di(TEXT("ELIA: Lei guarda. Lui no. È sempre stato così."), 3.f); Obiettivo = TEXT("Strappa il fango dalla parete destra, in fondo"); }
+		if (Dopo(10.4f)) { Lui->Scossa(0.5f); if (S) { S->Suona(TEXT("svita"), Foro, 1.f, 0.f, 0.8f); } Di(TEXT("ELIA: Lei guarda. Lui no. È sempre stato così."), 3.f); }
 		// Due dita entrano dal foro e arrivano fin dove possono.
 		Sara->Allunga(FMath::Lerp(Foro + FVector(100.f, 0.f, 200.f), FVector(6250.f, FMath::Clamp(Qui.Y, -200.f, 200.f), 330.f), Cerca), FVector(0.55f, 0.f, -0.83f), Cerca);
 		Sara->Stringi(0.25f + 0.35f * FMath::Sin(F * 2.4f), true);
@@ -370,7 +374,7 @@ void ATestataGameMode::Tick(float DeltaSeconds)
 			if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("toc"), FVector(Fine + 200.f, 0.f, -200.f), 1.f); }
 			Lui->Scossa(0.5f);
 			Recita({ { 1.4f, TEXT("ELIA: Viene da sotto. Dallo scarico.") } });
-			Obiettivo = TEXT("Scendi per la valvola di scarico");
+			Adesso(TEXT("Scendi per la valvola di scarico"), TEXT("In fondo alla navata, al centro, c'è un'apertura illuminata.|Accostati al bordo e tieni premuto E."));
 			Varco(FVector(Fine, 0.f, 108.f), FVector::ForwardVector, TEXT("/Game/Mappe/e1_turbina"));
 		}
 	}

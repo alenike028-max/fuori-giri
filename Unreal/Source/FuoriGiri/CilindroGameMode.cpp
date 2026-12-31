@@ -168,6 +168,9 @@ void ACilindroGameMode::CostruisciStanza()
 		Pezzo(TEXT("sala_guasto"), Punti.Last(), Gradi);
 	}
 	Punto(Polare(180.f, 480.f, PianoCamera + 110.f), FVector::ForwardVector, DurataRiparazione, Invito, true);
+	Compito(0, TEXT("Chiudi la perdita nella nicchia"), TEXT("Il vapore esce da una nicchia della parete, al piano del pistone.|Guarda a destra delle nicchie azzurre: raggiungi il vapore e tieni premuto E. Nelle nicchie sei al sicuro."));
+	Compito(1, TEXT("Raggiungi la nicchia in alto"), TEXT("Con un salto non ci arrivi: ti serve il pistone.|Quando avviano, resta sul pistone vicino alla nicchia alta: ti porta su lui. Salta dentro mentre sale."));
+	Compito(2, TEXT("Sali alla candela"), TEXT("Al centro del soffitto c'è un foro.|Mettiti al centro del pistone e aspetta che avviino: salendo passi dal foro. La perdita è accanto alla candela."));
 }
 
 void ACilindroGameMode::CambioFase()
@@ -348,7 +351,7 @@ void ACilindroGameMode::Finale(float Delta)
 	if (Passa(18.f + Visita))
 	{
 		Di(TEXT("ELIA: No, non è finita. Bussa più in alto."), 3.5f);
-		Obiettivo = TEXT("Segui i colpi, nella testata");
+		Adesso(TEXT("Segui i colpi, nella testata"), TEXT("I colpi vengono dalla parete della camera.|Nella parete c'è un'apertura con la luce calda dentro: accostati e tieni premuto E."));
 		Varco(Polare(GradiLato * LatoVarco, 644.f, PianoCamera + 108.f), Polare(GradiLato * LatoVarco, 1.f, 0.f), TEXT("/Game/Mappe/c1_testata"));
 	}
 	if (TempoFinale > 18.f + Visita) { AggiornaRiparazioni(Delta); }
@@ -371,7 +374,6 @@ void ACilindroGameMode::Tick(float DeltaSeconds)
 	Pistone->SetActorLocation(FVector(0.f, 0.f, Altezza - SpessorePistone / 2.f));
 
 	AggiornaRiparazioni(DeltaSeconds);
-	Obiettivo = FString::Printf(TEXT("Riparazioni: %d / %d"), Riparati, Cilindro::RiparazioniTotali);
 	AggiornaEffetti(DeltaSeconds);
 	AggiornaSuoni(DeltaSeconds);
 	if (Riparati >= Cilindro::RiparazioniTotali && Orologio.Corrente == Cilindro::Fase::Calma)

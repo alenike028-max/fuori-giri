@@ -52,7 +52,7 @@ void ARaffreddamentoGameMode::StartPlay()
 		SuonoCorrente = S->Ciclo(TEXT("ciclo_aria"), 0.f);
 		SuonoVapore = S->Ciclo(TEXT("ciclo_vapore"), 0.f);
 	}
-	Obiettivo = TEXT("Chiudi le tre perdite");
+	Adesso(TEXT("Avanza controcorrente"), TEXT("Le bolle sono aria: fermati dentro una colonna per respirare.|Quando senti il brontolio arriva un'ondata: riparati dietro una canna, poi riparti."));
 	Recita({ { 2.2f, TEXT("ELIA: Acqua. Gira attorno ai cilindri, e porta via il calore.") }, { 1.f, TEXT("ELIA: L'aria è nelle bolle. Da una colonna all'altra.") } });
 }
 
@@ -119,6 +119,9 @@ void ARaffreddamentoGameMode::Costruisci()
 	Punto(FVector(1500.f, -366.f, 126.f), FVector::RightVector, 2.6f, TEXT("premi la guarnizione sul tappo"), true);
 	Punto(FVector(2980.f, -372.f, 452.f), FVector::RightVector, 3.f, TEXT("stringi la fascetta"), true);
 	Punto(FVector(5700.f, 646.f, 126.f), -FVector::RightVector, 2.8f, TEXT("chiudi la crepa"), true);
+	Compito(0, TEXT("Chiudi il tappo che perde"), TEXT("È sulla parete di sinistra, dopo la prima canna.|Respira nella seconda colonna di bolle, poi raggiungi la luce rossa a sinistra e tieni premuto E."));
+	Compito(1, TEXT("Sali sui ripiani e stringi la fascetta"), TEXT("La fascetta è in alto, a sinistra: qui sotto pesi poco, i salti sono lunghi.|Salta da un ripiano all'altro lungo la parete sinistra, fino alla luce rossa."));
+	Compito(2, TEXT("Nella vaschetta, chiudi la crepa"), TEXT("Oltre il muro c'è una vasca aperta, con l'acqua ferma: lì si respira.|La crepa è sulla parete di destra, verso il fondo della vasca: tieni premuto E."));
 	for (int32 i = 0; i < 3; ++i)
 	{
 		AStaticMeshActor* A = Pezzo(i == 1 ? TEXT("sala_guasto") : TEXT("raffr_tappo"), Punti[i], i == 2 ? 90.f : -90.f);
@@ -168,20 +171,18 @@ void ARaffreddamentoGameMode::Riparato(int32 Quale)
 	if (Quale == 0)
 	{
 		Recita({ { 0.6f, TEXT("SARA: Bruno, qui c'è un segno giallo. È quello di Elia.") }, { 0.8f, TEXT("BRUNO: L'ha già vista, allora.") }, { 0.8f, TEXT("ELIA: Non la ricordo.") } });
-		Obiettivo = TEXT("Sali sui ripiani, verso la vaschetta");
 	}
 	else if (Quale == 1)
 	{
 		if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("toc"), Punti[1] + FVector(0.f, -200.f, 0.f), 1.f); }
 		Elia()->Scossa(0.5f);
 		Recita({ { 0.7f, TEXT("ELIA: Ho detto che non la ricordo!") } });
-		Obiettivo = TEXT("Attraversa la vaschetta");
 	}
 	else
 	{
 		TempoCaldo = 0.f;
 		Recita({ { 0.6f, TEXT("BRUNO: La lancetta sale. Lasciala andare un attimo.") }, { 0.5f, TEXT("ELIA: Un attimo per te.") } });
-		Obiettivo = TEXT("Raggiungi il termostato");
+		Adesso(TEXT("Vai alla valvola rotonda e aspetta che si scaldi"), TEXT("La perdita è chiusa: l'acqua ora si scalda, e col caldo la valvola si apre da sola.|In fondo alla vasca comincia un tubo: percorrilo fino al disco di metallo e aspetta lì. Se manca l'aria c'è una colonna di bolle nel tubo."));
 	}
 }
 
@@ -322,7 +323,7 @@ void ARaffreddamentoGameMode::AggiornaTermostato(float Delta)
 	{
 		if (S) { S->Suona(TEXT("scatto"), FVector(FineTubo, 0.f, AsseTubo), 1.f, 0.f, 0.45f); }
 		Lui->Scossa(0.8f);
-		Obiettivo = TEXT("Lasciati portare dalla corrente");
+		Adesso(TEXT("Lasciati portare dalla corrente"), TEXT("La valvola è aperta: l'acqua corre tutta di là.|Entra nel tubo, vai fino al disco e tieni premuto E."));
 	}
 	if (T > 21.f && !bUscita && Lui->GetActorLocation().X > FineTubo - 420.f)
 	{

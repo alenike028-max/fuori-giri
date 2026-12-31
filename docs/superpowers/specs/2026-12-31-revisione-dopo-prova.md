@@ -4,13 +4,14 @@ Il proprietario ha giocato tutti i capitoli con l'installer del 31/12 (00:43). Q
 Spuntare le voci fatte, con commit e push frequenti sul ramo di lavoro.
 
 **31/12 mattina:** il proprietario e fuori e non vuole domande: "fai tutto da solo, fai tutto completamente ed esagera". Opus 5.6, impegno massimo.
-**Lavoro in corso:** il codice nuovo nasce in una copia (`<cartella temporanea>/scratchpad/src`, sessione 023159178897) finche il PC impacchetta, poi torna in `Unreal/Source/FuoriGiri`. Se la copia e piu nuova di quella nel progetto, riportarla.
+**Lavoro in corso (31/12, dalle 13:05):** ci lavora la sessione avviata in automatico ("A Quarter Turn: riprendi il lavoro"). Il codice e gia tornato tutto in `Unreal/Source/FuoriGiri`; gli script di prova stanno in `Unreal/Saved/strumenti_prova` e non usano piu cartelle temporanee. Un'altra sessione non tocchi gli stessi file finche questa e attiva.
 
 ## Regole per tutto il gioco
 - [ ] **Una cosa per volta.** Si vede solo l'obiettivo da fare adesso, mai quelli dopo. Chi corre non deve saltare eventi, dialoghi o scene: ogni passo si apre solo quando il precedente e finito (varchi chiusi, riparazioni e inviti spenti finche non tocca a loro).
 - [ ] **Entrate e uscite.** Il cunicolo in cui ci si infila piace. A volte pero la cavita e coperta da materiali o da altri pezzi: controllare ogni varco, che si veda bene e sia libero.
 - [ ] **Corpo di Elia.** In certi punti il braccio si gira o si muove male: controllare tutti i gesti in ogni capitolo e raddrizzarli.
 - [ ] **Suggerimenti nel menu.** Una sezione da aprire quando si vuole, con che cosa fare in quel momento. Ogni tanto se ne puo avere uno nuovo. Base gia pronta: `AggiornaAiuto` in `CapitoloGameMode.cpp`, da completare per tutti i capitoli.
+- [ ] **Menu piu esagerato (31/12 mattina).** Quello di adesso gli piace molto: tenerne l'identita, ma renderlo molto piu spettacolare e particolare.
 - [ ] Controllo generale di tutti gli elementi; ambiente grafico bello e curato.
 
 ## Capitolo per capitolo
