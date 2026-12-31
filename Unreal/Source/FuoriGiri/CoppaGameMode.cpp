@@ -132,7 +132,8 @@ void ACoppaGameMode::Costruisci()
 	for (int32 i = 0; i < 14; ++i) { FCerchio C; C.Chi = Pezzo(TEXT("coppa_cerchio"), FVector(0.f, 0.f, -900.f)); Vivi.Add(C.Chi); Cerchi.Add(C); }
 
 	// Poca luce: lame ambra dai fori del basamento, e un filo freddo dall'astina dell'olio.
-	for (int32 i = 0; i < 4; ++i) { Faro(FVector(700.f + 1550.f * i, i % 2 ? 420.f : -420.f, 1500.f), FVector(900.f + 1450.f * i, i % 2 ? 250.f : -350.f, 0.f), Ambra, 900.f, 30.f, 3400.f, 2.f); }
+	for (int32 i = 0; i < 4; ++i) { Faro(FVector(700.f + 1550.f * i, i % 2 ? 420.f : -420.f, 1500.f), FVector(900.f + 1450.f * i, i % 2 ? 250.f : -350.f, 0.f), Ambra, 1300.f, 30.f, 3400.f, 3.f); }
+	TintaCielo(FLinearColor(0.012f, 0.008f, 0.004f)); // sopra c'e il motore, non un cielo
 	Faro(FVector(3300.f, 1350.f, 1300.f), FVector(4300.f, 1150.f, 0.f), Freddo, 620.f, 24.f, 2900.f, 3.f);
 	Luce(FVector(260.f, -620.f, 420.f), Ambra, 16.f);
 	// Un chiarore basso su tutto il lago: buio, ma si deve capire dove finisce.

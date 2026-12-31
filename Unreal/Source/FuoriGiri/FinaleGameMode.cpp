@@ -60,7 +60,7 @@ void AFinaleGameMode::StartPlay()
 	}
 	else if (S)
 	{
-		S->Ciclo(TEXT("ciclo_pioggia"), 0.5f);
+		S->Ciclo(TEXT("ciclo_pioggia"), 0.4f);
 		S->Suona(TEXT("tuono"), FVector(Parte + 4000.f, 900.f, 1500.f), 0.5f);
 	}
 	if (S && Auto) { SuonoAuto = S->Ciclo(TEXT("ciclo_motore"), 0.f, &AutoLuogo); }

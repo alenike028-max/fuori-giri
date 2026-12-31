@@ -347,7 +347,7 @@ def leggi(nome):
 
 def tutto():
     livelli, veri = leggi("atmosfera"), leggi("veri")
-    pezzi = {c: leggi({"b1": "a1", "c3": "a9", "b2": "a9", "f1": "a6", "f2": "a9"}.get(c, c)) for c in livelli}
+    pezzi = {c: leggi({"b1": "a1", "c3": "a9", "b2": "a9", "f1": "a6", "f2": "a9", "d5": "a9"}.get(c, c)) for c in livelli}
     # L'auto principale puo mancare (licenza da chiarire): al suo posto va la coupe
     if not os.path.exists(os.path.join(MODELLI, "unreal", "vera_auto.fbx")):
         unreal.log_warning("Manca vera_auto.fbx: uso la coupe al suo posto")

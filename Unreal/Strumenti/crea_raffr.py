@@ -24,6 +24,10 @@ for n in range(2):
     p.unisci(bm, "ghisa")
     for k in range(170):
         x, z = caso.uniform(-1.8, 1.8), ALTO * caso.random() ** 2.2; grumo(p, "pietra" if k % 9 else "brina", T((x, fuori(x, z) + .02, z)) @ giro(90, 'X'), .025 + .17 * caso.random() ** 4, (1.3, 1, .45))
+    # La ruggine cola: parte da un punto e scende assottigliandosi.
+    for k in range(17):
+        x, z = caso.uniform(-1.8, 1.8), caso.uniform(2.2, ALTO - .6); l = caso.uniform(.8, 2.6); r = caso.uniform(.05, .16)
+        for q in range(9): zz = z - l * q / 8; grumo(p, "foglia", T((x + .05 * math.sin(q * 1.7 + k), fuori(x, zz) + .015, zz)) @ giro(90, 'X'), r * (1 - .085 * q), (.8, 1.9, .22))
     fatto(p)
 # Canna: la schiena di un cilindro che sporge nel corridoio, con i segni del tornio e la ruggine a colature.
 p = Pezzo("raffr_canna"); prof = [(3.2, 0)]

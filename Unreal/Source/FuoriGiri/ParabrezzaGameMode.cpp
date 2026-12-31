@@ -50,7 +50,7 @@ void AParabrezzaGameMode::StartPlay()
 {
 	Costruisci();
 	Super::StartPlay();
-	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_pioggia"), 0.5f); S->Ciclo(TEXT("ciclo_aria"), 0.45f); S->Ciclo(TEXT("ciclo_motore"), 0.14f); }
+	if (const USuoni* S = USuoni::Di(this)) { S->Ciclo(TEXT("ciclo_pioggia"), 0.42f); S->Ciclo(TEXT("ciclo_aria"), 0.3f); S->Ciclo(TEXT("ciclo_motore"), 0.14f); }
 	Adesso(TEXT("Guarda dove sei"), TEXT("Sei fuori, sotto il parabrezza: l'auto corre e piove.|Dentro ci sono Bruno e Sara. Il primo guasto è vicino a te: cerca la luce rossa."));
 	Recita({ { 1.6f, TEXT("ELIA: Fuori. Siamo fuori, sulla statale.") }, { 1.6f, TEXT("VERA: Sul vetro bagnato si scivola. Fatti portare dalla spazzola.") } });
 }
@@ -237,7 +237,8 @@ void AParabrezzaGameMode::AggiornaPresa(float Delta)
 			if (Riparati <= w) { continue; }
 			const FVector Da = Qui - Vetro(-40.f, Perni[w]), A = Asse(w);
 			const float Lungo = FVector::DotProduct(Da, A), Largo = FMath::Abs(FVector::DotProduct(Da, FVector::CrossProduct(A, Fuori)) - 75.f);
-			if (Lungo < 420.f || Lungo > Lunga + 60.f || Largo > 190.f || FVector::DotProduct(Da, Fuori) > 260.f) { continue; }
+			// Ferma in basso sta quasi due metri sopra il bordo: la si raggiunge con un balzo, basta tenere premuto.
+			if (Lungo < 420.f || Lungo > Lunga + 60.f || Largo > (Soste[w] > 0.f ? 380.f : 230.f) || FVector::DotProduct(Da, Fuori) > 300.f) { continue; }
 			if (Suggerimento.IsEmpty()) { Suggerimento = TEXT("tieni premuto E: aggrappati"); }
 			if (bVuole) { Preso = w; LungoPresa = FMath::Clamp(Lungo, 700.f, Lunga - 180.f); if (const USuoni* S = USuoni::Di(this)) { S->Suona(TEXT("gancio"), Qui, 0.8f, 0.05f, 1.1f); } break; }
 		}

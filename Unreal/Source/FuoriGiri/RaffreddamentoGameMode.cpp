@@ -48,7 +48,7 @@ void ARaffreddamentoGameMode::StartPlay()
 	Super::StartPlay();
 	if (const USuoni* S = USuoni::Di(this))
 	{
-		SuonoAcqua = S->Ciclo(TEXT("ciclo_acqua"), 0.5f);
+		SuonoAcqua = S->Ciclo(TEXT("ciclo_acqua"), 0.34f);
 		SuonoCorrente = S->Ciclo(TEXT("ciclo_aria"), 0.f);
 		SuonoVapore = S->Ciclo(TEXT("ciclo_vapore"), 0.f);
 	}
@@ -137,10 +137,10 @@ void ARaffreddamentoGameMode::Costruisci()
 	// I fari passano dall'acqua che si muove: la rete di luce corre sul fondo e sulle pareti.
 	UMaterialInterface* Onde = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Motore/Sala/MI_caustica.MI_caustica"), nullptr, LOAD_NoWarn | LOAD_Quiet);
 	auto Increspa = [Onde](ASpotLight* L) { if (L && Onde) { L->SpotLightComponent->SetLightFunctionMaterial(Onde); } };
-	for (int32 k = 0; k < 5; ++k) { Increspa(Faro(FVector(200.f + 800.f * k, 0.f, 1300.f), FVector(260.f + 800.f * k, k % 2 ? 60.f : -60.f, 0.f), Verde, 460.f, 34.f, 1900.f, 4.f)); }
-	for (int32 k = 0; k < 4; ++k) { Mette(FVector(600.f + 900.f * k, 0.f, 420.f), Verde, 26.f, 1200.f); }
+	for (int32 k = 0; k < 5; ++k) { Increspa(Faro(FVector(200.f + 800.f * k, 0.f, 1300.f), FVector(260.f + 800.f * k, k % 2 ? 60.f : -60.f, 0.f), Verde, 1150.f, 38.f, 1900.f, 3.f)); }
+	for (int32 k = 0; k < 4; ++k) { Mette(FVector(600.f + 900.f * k, 0.f, 420.f), Verde, 15.f, 1200.f); }
 	Mette(FVector(4300.f, 0.f, 380.f), Azzurro, 10.f, 1500.f);
-	for (const float X : { 4500.f, 5400.f }) { Increspa(Faro(FVector(X, 180.f, 1080.f), FVector(X + 40.f, -40.f, 0.f), Azzurro, 520.f, 50.f, 1700.f, 1.5f)); }
+	for (const float X : { 4500.f, 5400.f }) { Increspa(Faro(FVector(X, 180.f, 1080.f), FVector(X + 40.f, -40.f, 0.f), Azzurro, 1100.f, 50.f, 1700.f, 1.5f)); }
 	Mette(FVector(5500.f, 0.f, 380.f), Azzurro, 10.f, 1500.f);
 	Mette(FVector(4900.f, 300.f, 900.f), Azzurro, 14.f, 1300.f);
 	Mette(FVector(6500.f, 0.f, 480.f), Ambra, 6.f, 900.f);

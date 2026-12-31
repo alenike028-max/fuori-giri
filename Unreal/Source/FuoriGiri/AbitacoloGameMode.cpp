@@ -111,8 +111,8 @@ void AAbitacoloGameMode::Costruisci()
 	if (Bruno) { Bruno->Accosto = 9.f; } // qui c'e spazio: si china davvero a guardare da vicino
 	Sara = AGigante::Nasci(GetWorld(), TEXT("sara"), 45.f);
 	if (Sara) { Sara->Accosto = 9.f; }
-	Torce.Add(Faro(VisoBruno + FVector(500.f, -900.f, -100.f), Punta[0], Torcia, 9000.f, 9.f, 5200.f, 4.f));
-	Torce.Add(Faro(VisoSara + FVector(-300.f, -900.f, -50.f), Punta[1], Torcia, 9000.f, 9.f, 5200.f, 4.f));
+	Torce.Add(Faro(VisoBruno + FVector(500.f, -900.f, -100.f), Punta[0], Torcia, 2600.f, 9.f, 5200.f, 9.f));
+	Torce.Add(Faro(VisoSara + FVector(-300.f, -900.f, -50.f), Punta[1], Torcia, 2600.f, 9.f, 5200.f, 9.f));
 	// La luce del mattino dal vetro, i quadranti accesi, il riflesso sui loro visi.
 	for (const float X : { 900.f, 2500.f, 4100.f, 5700.f }) 
 	{

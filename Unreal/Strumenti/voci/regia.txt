@@ -1,0 +1,296 @@
+# personaggio | inizio della battuta | stato d'animo | come si dice (vuoto: com'e scritta)
+E|Bruno! Sara! Sono|chiama|Bruno! Sara! Sono qui! Sono qui!
+B|C'è un moscerino|brontola|Mh. C'è un moscerino, sul cruscotto.
+B|Eccolo. Via|curioso|Eccolo... via, sciò!
+S|Non farle|sussurra|No, no... non farle male. È solo una falena.
+E|Bul. Lo|sforzo|Bul... lo... ne. Dai, leggete... leggete!
+R|Non partite|radio|
+S|Quella è la voce|curiosa|Ma... quella è la voce di Elia!
+B|È una radio, Sara|burbero|Ma è una radio, Sara! Dice quello che vuole.
+S|Le frecce|seria|Le frecce... da sole.
+B|Un contatto|brontola|Mah... un contatto. Capita.
+S|Bruno. Guarda|seria|Bruno... guarda il vetro.
+B|Condensa. Allora|burbero|Eh, condensa. Allora, proviamola su strada, dai. Se c'è qualcosa, si sentirà.
+E|No. No, non su|spavento|No... no, no, non su strada!
+E|Non terrà|sforzo|Ah... non terrà a lungo. Via, via!
+B|Tira ancora|brontola|Mh, tira ancora... ma dov'è, 'sto buco?
+E|Manicotto crep|tra_se|Ecco... manicotto crepato. Aspira aria falsa. Eh, questo lo so riparare.
+E|Chiuso. Adesso|sforzo|Chiuso! Adesso l'aria corre tutta in avanti... e io con lei.
+E|La ventola. È|spavento|La ventola... è partita!
+E|Si è richiusa|sforzo|Ah, si è richiusa... Ancora. E stavolta scatto.
+E|Ma dove|stupore|Ma dove... è il condotto dell'aria. È grande come una galleria...
+E|Il motore|stupore|Il motore... sta respirando.
+E|Uno strappo|tra_se|Uno strappo... Eh, tira fuori tutto quello che non sta al riparo.
+B|Elia? ...Sar|brontola|Elia? ... Mah, sarà uscito a fumare.
+B|Però Elia|brontola|Però... Elia non fuma.
+B|Ecco cos'è|burbero|Ah, ecco cos'è che fischia! Il manicotto, è strappato.
+B|Fermo lì, che ti chiudo|curioso|Fermo lì... fermo, che ti chiudo.
+B|To'. Ha|sorpreso|Toh! Ha smesso da solo.
+B|Bah. Un|curioso|Bah... un moscerino.
+B|Pfff|curioso|Pfff! Via, moscerino.
+E|L'aria risale|spavento|L'aria risale! Mi riporta su!
+E|Laggiù|stupore|Laggiù... c'è luce. È il cilindro.
+E|Il mio banco|dolore|Il mio banco... Tre anni fa.
+E|Ancora una. Poi|tra_se|Ancora una, dai... e poi vado a casa.
+E|La dinamometrica|tra_se|Mh, la dinamometrica... è nella custodia, lassù. Vabbè, faccio a mano, è uguale.
+E|Non è uguale|chiama|Non è uguale! Prendila! È lì... prendila!
+E|Una falena|tra_se|Oh... una falena.
+E|Presa. No|tra_se|Presa! Ah... no.
+E|A quest'ora|tra_se|A quest'ora? Mah... richiameranno.
+V|Non può sentirla|ricorda|Non può sentirla... È un ricordo.
+E|Lo so. Fammi|dolore|Lo so. Lo so... Fammi provare lo stesso.
+E|La lampadina|tra_se|La lampadina... Eh, domani la cambio.
+V|Quella ero|ferma|Quella... ero io.
+E|Segno giallo. F|tra_se|Ecco... segno giallo. Finito.
+E|Avrei potuto|dolore|Avrei potuto alzarmi... Erano quattro passi.
+V|Non ancora|ferma|No, non ancora. C'è altro... su questo banco.
+E|Siamo partiti|spavento|Siamo partiti! Lo sento, sotto i piedi!
+V|Gli ingranaggi|ricorda|Gli ingranaggi non guardano chi hanno sopra... Vada con loro.
+B|Gratta|brontola|Mh. Gratta.
+S|Bruno, ti ricordi|seria|Senti, Bruno... ma ti ricordi quando Elia ha smesso di riparare i motori?
+B|Tre anni fa. Da|brontola|Eh... tre anni fa. Da un giorno all'altro.
+V|Mi chiedevo|ferma|Sa, mi chiedevo... se si ricordasse almeno il colore, della macchina.
+E|Scura. Con|dolore|Scura... Con un graffio, sulla portiera.
+S|Tre anni fa, Br|seria|Tre anni fa, Bruno... Come la fattura.
+B|Frena|burbero|Oh, frena, che c'è la curva!
+E|Sono... dentro|stupore|Sono... sono dentro il cilindro.
+B|Vabbè, intanto|burbero|Vabbè, intanto proviamo! Dai, gira la chiave!
+B|È il motore|burbero|Eh, è il motore! Riprova!
+B|Metti in moto|burbero|Dai, metti in moto, sentiamo!
+B|Strano|curioso|Strano... Sembrava una voce.
+B|Fammi vedere la|burbero|Aspetta, fammi vedere la candela... Un secondo solo.
+B|Ma... c'è|curioso|Ma... c'è qualcosa che luccica, qui dentro...
+B|Un truciolo|brontola|Ah, un truciolo. Mah... richiudo.
+B|Eccola! Gira|burbero|Eccola! Senti, gira come un orologio! Spegni, va'!
+E|È finita|sforzo|Ah... è finita.
+E|No, non è fin|tra_se|No... no, non è finita. Bussa più in alto.
+E|Giù|spavento|Giù! Giù!
+E|La coppa. Tutto|tra_se|La coppa... Eh, tutto l'olio, prima o poi, finisce qui.
+E|C'è qualcosa, l|stupore|C'è qualcosa... lì in mezzo. Fa i cerchi...
+E|Limatura|tra_se|Limatura... Qualcosa si sta consumando, più su. Qualcosa che balla.
+S|Guarda l'olio|seria|Bruno, guarda l'olio, sull'astina... È pieno di metallo.
+B|Cambialo|brontola|Eh, cambialo... e non dirlo in giro.
+E|Diglielo, Sara|rabbia|Diglielo, Sara! Diglielo tu!
+E|Va dove|tra_se|Va dove sente rumore... Mh. Bene.
+E|Mi ha sentito|dolore|Mi ha sentito... Piano... piano...
+E|Il tappo|spavento|Il tappo! Stanno svuotando tutto!
+B|Uh! E questo|sorpreso|Uh! E questo cos'era?
+B|Quanta lim|brontola|Mh, quanta limatura... Vabbè. Olio nuovo e via.
+E|Non voleva|stupore|Non voleva prendermi... Voleva che ascoltassi.
+V|Buongiorno, sono|cortese|Buongiorno, ehm... sono quella della berlina scura. Senta, fa ancora un rumore.
+E|Quel mess|dolore|Quel messaggio... l'ho ascoltato. E non ho richiamato.
+E|La ruota davanti|tra_se|La ruota davanti... Ogni volta che frena, passa tutto da qui.
+V|Guarda il suo|ricorda|Guardi il suo piede... Glielo dice prima, lui.
+E|Chiuso. Niente|sforzo|Ecco... chiuso! Niente aria, nel tubo.
+B|Senti che pedale|burbero|Oh, senti che pedale! Duro, bello pieno!
+B|Cos'è che vibra|curioso|Ma... cos'è che vibra, qui sotto?
+S|Guarda la strada|seria|Guarda la strada, Bruno, non i piedi!
+E|I freni sono|dolore|I freni sono sani... Non erano loro. Non sono mai stati loro.
+V|Finché|ferma|Finché il motore gira, frena... È quando si spegne...
+E|…che i freni|dolore|...che i freni diventano di pietra. Lo so... Lo sapevo.
+B|Prendiamo la st|burbero|Dai, prendiamo la statale, così la tiro un po'!
+E|Sembra una citt|stupore|Sembra una città, di notte... vista da lontano.
+E|Quella che att|dolore|Quella che attraversavi... per tornare a casa.
+E|Ahi! Fari|spavento|Ahi! ... Fari. Hanno la forma dei fari.
+B|Vediamo i fus|burbero|Allora, vediamo 'sti fusibili... Uno alla volta.
+B|Fermo lì, che ti p|curioso|Fermo lì, eh... fermo, che ti prendo.
+B|Questo? No|brontola|Questo? No... Questo? Mh, nemmeno.
+E|Le luci. Ad|stupore|Le luci! Ecco... adesso si vede la strada.
+V|La strada la|ricorda|La strada... la conoscevo a memoria, io.
+S|La centralina|curiosa|Aspetta, la centralina ha ancora in memoria l'ultimo errore!
+B|Cancellalo|burbero|E cancellalo, no?
+S|Prima lo|seria|No. Prima lo leggo.
+R|Incidente nella|radio|
+E|Spegnila|rabbia|Spegnila... Spegnila!
+R|Sull'auto|radio|
+S|Ho trovato|seria|Bruno, ho trovato la fattura... Distribuzione. Firmata da Elia, tre anni fa.
+B|Rimettila|burbero|Eh, rimettila dov'era! Facciamo un giro e la riconsegniamo, dai.
+E|Ho firmato|dolore|Ho firmato io... E la dinamometrica... era ancora nella custodia.
+E|Questa strada|spavento|Questa strada... No. No, no, non questa!
+V|Ore dieci|ricorda|Sono le dieci e quaranta... Piove. E la radio passa quella canzone.
+E|Se sto fermo|tra_se|Se sto fermo... si ferma tutto.
+E|Cadono quando|tra_se|Ah, cadono quando mi muovo... Un salto, e poi fermo.
+V|In discesa|ferma|In discesa... il motore si spegne. E i freni diventano di pietra.
+V|Provo a|ricorda|Provo a chiamarla... Sarà tardi, eh. Lascio un messaggio.
+E|L'ho sentito sq|dolore|L'ho sentito squillare... Ero lì. Ero... lì accanto.
+E|Adesso è str|dolore|Adesso è stretto. Adesso... Tre anni dopo.
+E|È vuota|stupore|È... è vuota.
+V|Certo. Io|ferma|Certo... Io sono di là. Con lei.
+V|Vuole cont|ferma|Allora... vuole continuare a scappare? O vuole venire a vedere?
+E|Primo al Passo|tra_se|Primo, al Passo... E con una come quella lì, sul ponte. Identica, eh.
+E|Il meccanico che|tra_se|Il meccanico che sente i motori... Eh, una volta.
+E|È ancora fermo|tra_se|È ancora fermo a ottobre... Tre anni, e nessuno l'ha più girato.
+E|Nessun nome|tra_se|Nessun nome, nessun numero... Solo... fa un rumore. Mah.
+E|Vediamo cos'h|tra_se|Allora... vediamo cos'hai.
+E|Candela a p|tra_se|Mh, candela a posto.
+E|Bobina a p|tra_se|Bobina... a posto. E allora che rumore fai?
+E|Ultima mac|tra_se|Ah... ultima macchina, e poi a casa.
+E|No. No, no|spavento|No... no, no, no, no!
+B|Elia? Il cof|burbero|Elia? ... Oh, il cofano aperto, e nessuno!
+B|E tu cosa|curioso|E tu... cosa sei? Un moscerino?
+E|Tre colpi|stupore|Tre colpi... A motore spento?
+E|Era qui. Si|tra_se|Era qui... No, si è spostato.
+E|Di nuovo dav|stupore|Di nuovo davanti... Viene dal motore!
+E|Vernice gi|dolore|Vernice gialla... Questo segno... l'ho fatto io.
+E|Fuori. Siamo|stupore|Fuori... siamo fuori! Sulla statale.
+V|Segui la|ricorda|Segua la spazzola... Dove passa lei, per un po', si sta in piedi.
+S|Lì. Sul|curiosa|Lì! Lì, sul vetro! L'hai visto?
+B|È una foglia|brontola|Mah... è una foglia.
+S|Le foglie|seria|Le foglie non si arrampicano, Bruno!
+B|Adesso la l|burbero|Eh, adesso la lavo via!
+S|Ti vedo|sussurra|Ti vedo... Ti vedo.
+E|Il motore, Sara|chiama|Il motore, Sara! Digli di fermarsi! Digli di fermarsi!
+S|Bruno, acc|seria|Bruno, accosta. Accosta!
+B|Dopo la|burbero|Dopo la curva, dopo!
+E|La radio. È|tra_se|La radio... È qui dentro che cercava quella canzone.
+B|Non prende|brontola|Mah, non prende niente, 'sta radio.
+E|A tempo. Devo|sforzo|A tempo... devo andare a tempo!
+E|Ha cambiato|sforzo|Ha cambiato stazione... È cambiato il tempo!
+B|Solo frus|brontola|Solo fruscio... Aspetta, aspetta...
+R|Piove su|radio|
+V|Questa la|tenera|Ah, questa la conosco! Alza, alza!
+B|Ecco. Questa|burbero|Oh, ecco! Questa sì che mi piace!
+V|La cantavo|tenera|La cantavo in macchina, da sola... Quando avevo paura.
+E|È la canzone|dolore|È... è la canzone di quella sera.
+E|Acqua. Gira|tra_se|Acqua... Gira attorno ai cilindri, e porta via il calore.
+E|L'aria è|sforzo|L'aria... l'aria è nelle bolle! Da una colonna all'altra...
+S|Bruno, qui|curiosa|Bruno, vieni! Qui c'è un segno giallo... È quello di Elia!
+B|L'ha già|brontola|Eh, l'ha già vista, allora.
+E|Non la ric|tra_se|Non la ricordo.
+E|Ho detto|rabbia|Ho detto che non la ricordo!
+B|La lancetta|burbero|La lancetta sale, eh! Lasciala andare un attimo!
+E|Un attimo per|rabbia|Eh, un attimo... Un attimo per te!
+E|Aria. Mi|sforzo|Ah... aria. Mi serve aria!
+B|Fammi vedere il|burbero|Oh, fammi vedere il livello.
+B|Manca acq|curioso|Mh, manca acqua... E questa, da dove esce?
+B|Oh! C'è|sorpreso|Oh! C'è qualcosa che galleggia!
+B|Vabbè. Ri|brontola|Mah, vabbè. Richiudi.
+E|Il termo|sforzo|Il termostato... si apre solo col caldo. Dai... ancora un po'!
+E|Signora, è|dolore|Signora, è un rumore da niente... Viaggi tranquilla.
+E|Così le|dolore|Così... così le dissi.
+E|Benzina. N|tra_se|Benzina... Niente torcia, eh. Basta una scintilla.
+E|Ma la lam|tra_se|Ma la lamiera risponde... Se ascolto, la vedo.
+E|Il vapore|spavento|Il vapore! Qui niente colpi!
+V|Avevo fatto|ricorda|Avevo fatto il pieno, sa? Dovevo solo... tornare a casa.
+S|Bruno, ma il|curiosa|Bruno, ma... il serbatoio era pieno anche prima?
+B|Sì. Chi|brontola|Eh, sì. Chi l'ha portata aveva fatto il pieno.
+B|Gliene m|burbero|Dai, gliene metto ancora un po', così la proviamo!
+B|Cos'è che l|curioso|Cos'è che luccica, là in fondo...
+E|È venuta|dolore|È venuta fin qui... da sola.
+E|L'albero a|stupore|L'albero a camme... Sembra il soffitto di una cattedrale.
+E|Le molle|tra_se|Le molle... salgono e scendono. Eh, devo prendere il ritmo.
+E|Il cappello|sforzo|Il cappello ballava... Ecco! Adesso no.
+E|Il prossimo|tra_se|Il prossimo è lassù... Mh. Da solo non ci arrivo.
+E|Un quarto|tra_se|Un quarto di giro... Basta un quarto di giro, e cambia tutto.
+V|Lei sente|cortese|Lei... sente i motori, vero? Mi hanno detto che li sente.
+E|Li sentivo|dolore|Li sentivo...
+B|Adesso un po|burbero|E adesso un po' di gas! Senti... senti come canta!
+B|Ancora un f|burbero|Ancora... ancora un filo!
+S|Il ticch|curiosa|Il ticchettio... è diminuito! Ma... non lo sta toccando nessuno.
+B|È secco|burbero|Eh, è secco! Mettici un goccio d'olio, dai. Io lo giro a mano.
+S|Piano. Un|sussurra|Piano... un filo d'olio alla volta.
+S|Si è mos|sussurra|Si è mosso qualcosa...
+S|Aspetta. Ti|sussurra|Aspetta... Ti ho visto.
+B|Sara, chi|burbero|Sara, chiudi! Che ci va dentro la polvere!
+E|Lei guard|tra_se|Lei guarda... Lui no. Eh, è sempre stato così.
+E|La molla|spavento|La molla! Mi ributta su!
+E|Viene da|tra_se|Viene da sotto... Dallo scarico.
+E|Lo scarico|stupore|Lo scarico... Qui il ferro diventa rosso.
+E|Quando il p|tra_se|Quando il pavimento si accende... su. Su, sugli scudi.
+E|Non sfiata|sforzo|Ecco... non sfiata più! E adesso, le pale.
+E|Dado gel|sforzo|Ah, dado gelato... Un quarto di giro... e cede!
+B|Dagli un|burbero|Dagli un po' di gas, dai, che si scalda!
+V|Quando è|cortese|Quando è freddo batte, sa? Poi si scalda... e smette.
+E|Le dissi|dolore|Le dissi... che era normale.
+E|Troppo|sforzo|No... troppo tardi! Si parte appena è passata la pala.
+E|Scotta! D|spavento|Scotta! Scotta! Devo stare sugli scudi!
+B|Qui sof|burbero|Qui soffia! Aspetta, che tolgo la sonda.
+B|C'è una perd|curioso|C'è una perdita... La sento, sulle dita...
+B|Ahia! Sc|sorpreso|Ahia! Scotta, 'sto coso!
+B|Cos'era|sorpreso|Oh! Cos'era? Un bullone?
+E|Centomila|stupore|Centomila giri al minuto, quando corre... E adesso dorme.
+E|Un albero|stupore|Un albero solo... Di là il fuoco, e di qua il ghiaccio.
+E|Più giù|tra_se|Più giù... Dove finisce l'olio.
+E|Dietro il|stupore|Dietro il radiatore... Un pozzo, e in fondo la ventola. Ferma...
+B|La ventola|burbero|La ventola non parte! Guarda un po' lo spinotto.
+S|Eccola, g|curiosa|Eccola! Gira, gira!
+V|Mia figlia|tenera|Mia figlia... dice che questa macchina respira.
+B|Ecco, ad|burbero|Ecco! Adesso non balla più.
+E|Più su|tra_se|Più su... c'è il tubo della benzina.
+S|Senti? Qu|curiosa|Senti? Quando la spengo, qualcosa cade... E quando la accendo, sale!
+B|Una foglia, S|brontola|Eh, una foglia, Sara...
+S|Con un p|sussurra|Con un pezzetto di carta... si vede se tira.
+S|Ecco, lì|sussurra|Ecco... lì, lì! Si muove!
+S|No. Mi è|curiosa|No! Ah... mi è scappata.
+V|Si chiama|tenera|Si chiama Nina... Quella sera compiva sette anni.
+E|Non me l'|dolore|Non... non me l'aveva detto.
+V|Lei non a|ferma|Lei... non aveva chiesto.
+E|Cos'era|spavento|Eh? Cos'era?
+E|Ancora quella fal|tra_se|Mh... ancora quella falena.
+E|Dove sei fin|tra_se|Dove sei finita, eh...
+E|Mah|tra_se|Mah...
+S|Ecco, là|sussurra|Ecco... là, là! Si muove!
+V|Sul vetro|ricorda|Sul vetro bagnato si scivola... Si faccia portare, dalla spazzola.
+E|Tieni. Tieni|sforzo|Tieni... tieni, tieni!
+S|Tre colpi. Li|sussurra|Tre colpi... Li hai sentiti?
+E|Viene da sotto. È la|stupore|Viene da sotto... È... è la distribuzione.
+E|Eri tu|dolore|Eri tu... Eri tu.
+E|Un quarto di giro, e un|dolore|Un quarto di giro... e un rumore da niente.
+V|Piano. Un quarto|tenera|Piano... Un quarto di giro.
+E|Dovevo farlo|dolore|Dovevo farlo allora...
+V|Ancora un poco|tenera|Ancora... ancora un poco.
+E|La mia riga|sollievo|La mia riga... La faccio a lavoro finito.
+E|Qui l'ho fatta|dolore|Qui... l'ho fatta prima. E poi... non ho stretto.
+S|Eccolo. Fai luce|curiosa|Eccolo! Fai luce, qui!
+B|È lento. Ma|curioso|Eh, è lento... Ma con la mano, non ci arrivo.
+S|Ci vorrebbe qual|curiosa|Eh... ci vorrebbe qualcuno più piccolo.
+E|Coppia corr|sollievo|Ecco... coppia corretta.
+S|È passato. Il|curiosa|È passato! Il rumore... è passato!
+B|Te l'ho detto. Era|brontola|Eh, te l'ho detto... Era una cosa da niente.
+S|No. Non credo|seria|No... Non credo.
+E|Ho sbagliato io. Tre|dolore|Ho sbagliato io... Tre anni fa. Un quarto di giro.
+V|L'ha detto.|ricorda|L'ha detto...
+B|Curva a|brontola|Curva a destra...
+B|Adesso a s|brontola|E adesso... a sinistra.
+B|Qui posso sp|burbero|Oh, qui posso spingere!
+S|Rallenta|seria|Rallenta, Bruno. Rallenta.
+S|Perché prendi|seria|Ma... perché prendi la statale?
+B|È la più dr|burbero|Eh, è la più dritta!
+E|Non la stat|spavento|No... non la statale!
+S|Lo senti anche|seria|Lo senti anche tu... quel rumore?
+E|Le stesse par|dolore|Le stesse parole... di Vera.
+E|Non volevi ucc|dolore|Non volevi uccidermi... Volevi che venissi a sentire.
+V|Si è spento. Lo|paura|Si è spento... Lo sterzo, non gira!
+V|Non frena|paura|Non frena... Non frena!
+E|Era qui. Tre|dolore|Era qui... Tre anni fa, era qui.
+S|Fermati. Apri|seria|Fermati. Apri il cofano.
+B|Viene da qui d|curioso|Mh... viene da qui dentro.
+E|Sono fuori|stupore|Sono fuori... Sono... fuori!
+E|L'autostrada. D|spavento|L'autostrada... Devo togliermi di qui!
+S|Bruno, si è spento|paura|Bruno! Si è spento il motore!
+B|Lo sterzo…|sorpreso|Oh... lo sterzo! Non gira!
+E|L'alba|sollievo|L'alba...
+V|Buongiorno. Fa|tenera|Buongiorno... Eh, fa ancora un rumore.
+E|Lo so. Ho sb|dolore|Lo so... Ho sbagliato io. Tre anni fa. Un quarto di giro.
+E|Doveva saperlo|dolore|Doveva saperlo da me... Non me lo ha mai chiesto nessuno, e io... io non l'ho mai detto.
+V|L'ha detto adesso|tenera|L'ha detto adesso... Ascolti.
+S|Elia! Dov|curiosa|Elia! Ma dov'eri finito?
+E|A sistemare|sollievo|Eh... a sistemare una cosa. Vieni, ti racconto tutto.
+S|Elia?|curiosa|Elia...?
+S|Bul. Lo|sussurra|Bul... lo... ne. C'è scritto... bullone!
+E|L'ammortizz|tra_se|L'ammortizzatore... Da qui si arriva al vetro.
+S|Piano, che|seria|Piano, eh... che è tutta buche.
+S|Buca|paura|Buca!
+S|Un'altra buca|paura|Un'altra buca!
+B|Tieniti, buca|burbero|Tieniti, buca!
+S|Pozzanghera|curiosa|Pozzanghera!
+B|Qui c'è acqua|burbero|Oh, qui c'è acqua!
+E|La biella t|sforzo|La biella... tiene! Adesso, più su.
+S|Accosta un|seria|Accosta un attimo... Lo senti?
+B|Sarà un sasso|brontola|Mah, sarà un sasso nella molla... Guardo.
+B|Eccolo, il sasso|curioso|Eccolo... il sasso.
+B|Niente. Se n'è|brontola|Niente... Se n'è andato da solo.
+S|Come il rumore|curiosa|Eh, come il rumore, eh?
+S|Adesso non balla|curiosa|Adesso non balla più!
+B|Te l'ho detto. Un|brontola|Eh, te l'ho detto. Un sasso.
+E|Su, verso|sforzo|Su... verso il vetro. Lei guarda da lì.

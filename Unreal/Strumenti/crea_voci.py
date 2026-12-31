@@ -1,16 +1,17 @@
-"""Le voci: battute prese dal codice, recitate da genera_voci.py e poi trattate secondo chi parla e da dove.
+"""Le voci: battute prese dal codice, recitate con gli strumenti della cartella voci e poi trattate secondo chi parla e da dove.
 
 1) blender -b --factory-startup -P crea_voci.py -- elenco elenco.json
-2) D:/AQuarterTurn_voci/amb/Scripts/python.exe genera_voci.py elenco.json cartella
+2) la recitazione: vedi voci/LEGGIMI.md
 3) blender -b --factory-startup -P crea_voci.py -- filtra cartella modelli/suoni
 Il nome del file e il testo ridotto a sole lettere, come in USuoni::Parla.
-Tre modi: Elia si sente da dentro, vicino e caldo; chi e fuori arriva attraverso il metallo, ovattato;
-chi ha il viso a un passo, segnato "BRUNO (davanti):" nel codice, e pieno, chiaro e molto piu grande di Elia.
+Quattro modi: Elia si sente da dentro, vicino e caldo; chi e fuori arriva attraverso il metallo, ovattato;
+chi ha il viso a un passo, segnato "BRUNO (davanti):" nel codice, e pieno, chiaro e molto piu grande di Elia;
+all'alba, quando Elia e di nuovo grande, chi gli parla ha una voce normale.
 """
 import glob, json, os, re, sys, wave
 import numpy as np
 
-QUI = os.path.dirname(os.path.abspath(__file__)); CODICE = os.path.join(QUI, "..", "Source", "FuoriGiri")
+QUI = os.path.dirname(os.path.abspath(__file__)); CODICE = os.environ.get("VOCI_CODICE") or os.path.join(QUI, "..", "Source", "FuoriGiri")
 fase, a, *b = sys.argv[sys.argv.index("--") + 1:]
 battute = {}
 for file in sorted(glob.glob(os.path.join(CODICE, "*GameMode.cpp"))):
@@ -32,26 +33,29 @@ def stanza(x, durata, quanto, scuro, primi):
     m = 1 << int(np.ceil(np.log2(len(x) + n))); y = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(coda, m), m)[:len(x) + n]; y[:len(x)] += x; return y
 # Quanto e grande il posto in cui Elia si trova: (durata, quanta coda, quanto scura, primi rimbalzi).
 POSTI = {"Officina": (.5, .05, 4200, ((.013, .05), (.027, .03))), "Aspirazione": (1.2, .10, 3000, ((.007, .10), (.015, .07))), "Cilindro": (1.7, .13, 2700, ((.009, .10), (.019, .07), (.034, .05)))}
+POSTI["Finale"] = (.35, .02, 5200, ((.012, .03),))  # all'aperto non rimbalza niente
 COMUNE = (1.3, .10, 2800, ((.010, .08), (.022, .06)))
-def grave(x, quanto):
-    """Abbassa voce e corpo insieme, come un disco piu lento: chi parla diventa piu grande."""
-    return np.interp(np.arange(0, len(x) - 1, quanto), np.arange(len(x)), x)
 def pari(x):
-    """Avvicina il piano al forte: una battuta sussurrata deve restare udibile sopra il motore."""
-    liv = np.sqrt(np.convolve(x * x, np.ones(2400) / 2400, "same")) + 1e-4; return x * (np.max(liv) / np.maximum(liv, .06 * np.max(liv))) ** .35
+    """Avvicina appena il piano al forte: il sussurro si sente, ma resta un sussurro. Di piu, e la voce diventa piatta."""
+    n = 9600; liv = np.sqrt(np.convolve(x * x, np.hanning(n) / np.sum(np.hanning(n)), "same")) + 1e-4; return x * (np.max(liv) / np.maximum(liv, .08 * np.max(liv))) ** .16
 def tratta(x, luogo, modo):
+    # Mai rallentare la voce per farla sembrare grande: diventa un disco. La grandezza la danno il petto e la stanza.
     posto = POSTI.get(luogo, COMUNE)
-    if modo == "dentro":   # un palmo dal microfono: corpo e aria, quasi niente stanza
-        x = spettro(spettro(x, passa(75, 11500)), gobba(180, .9, .35)); return stanza(x, *posto), .125
-    if modo == "davanti":  # il viso riempie la vista: petto, respiro e la voce che sbatte tutto attorno
-        x = grave(x, .93); x = spettro(spettro(x, passa(45, 9000)), gobba(110, .9, .9)); x = np.tanh(1.3 * x / np.max(np.abs(x))); return stanza(x, .7, .14, 3200, ((.006, .16), (.017, .10))), .17
-    if modo == "fuori":    # oltre la lamiera: restano le vocali, e il metallo che ronza
-        x = grave(x, .96); y = spettro(spettro(x, passa(70, 620, 2)), gobba(210, .6, 1.3)); y += .5 * spettro(x, passa(900, 1500)) * .35
-        return stanza(y, 1.5, .42, 750, ((.021, .22), (.038, .15))), .12
+    if modo == "dentro":   # un palmo dal microfono: corpo, aria e respiri, quasi niente stanza
+        x = spettro(spettro(x, passa(65, 14500)), gobba(170, .8, .22)); return stanza(x, posto[0], posto[1] * .7, *posto[2:]), .125
+    if modo == "davanti":  # il viso riempie la vista: petto, respiro e la voce che riempie tutto attorno
+        x = spettro(spettro(spettro(x, passa(42, 12500)), gobba(105, .8, .75)), gobba(2900, .8, .15)); return stanza(x, 1.1, .16, 2600, ((.011, .13), (.026, .10), (.047, .06))), .17
+    if modo == "fuori":    # oltre la lamiera: le parole si capiscono, gli acuti no, e il metallo ronza un poco
+        y = spettro(spettro(x, passa(65, 1150, 1.6)), gobba(210, .6, .8)); return stanza(y, 1.4, .26, 900, ((.021, .15), (.038, .10))), .13
+    if modo == "aperto":   # una persona a due passi, all'aria: naturale, senza petto e senza stanza
+        x = spettro(x, passa(80, 13000)); return stanza(x, *POSTI["Finale"]), .12
     if modo == "radio":    # un altoparlante piccolo e una stazione lontana
-        x = spettro(x, passa(420, 3100, 3)); x = np.tanh(3 * x / np.max(np.abs(x))); fruscio = spettro(caso.standard_normal(len(x)), passa(700, 3000)); return x + .035 * fruscio * np.max(np.abs(x)) / np.std(fruscio) * .3, .11
-    x = spettro(x, passa(110, 6500)); eco = stanza(x, 2.6, .38, 3600, ((.045, .10),)); return eco, .115  # ricordo: vicina, ma in una stanza che non c'e piu
+        x = spettro(x, passa(380, 3600, 3)); x = np.tanh(1.8 * x / np.max(np.abs(x))); fruscio = spettro(caso.standard_normal(len(x)), passa(700, 3000)); return x + .035 * fruscio * np.max(np.abs(x)) / np.std(fruscio) * .3, .11
+    x = spettro(x, passa(85, 9500)); return stanza(x, 2.3, .24, 3600, ((.045, .07),)), .115  # ricordo: vicina, ma in una stanza che non c'e piu
+# All'alba Elia e di nuovo grande: chi gli parla e una persona, non un gigante.
+ALBA = ("Buongiorno. Fa ancora", "L'ha detto adesso", "Elia! Dov'eri", "Elia?")
 for n, (chi, testo, luogo, modo) in battute.items():
+    if luogo == "Finale" and testo.startswith(ALBA): modo = "aperto"
     sorgente = os.path.join(a, n + ".wav")
     if not os.path.exists(sorgente): print("MANCA", n); continue
     with wave.open(sorgente) as w: x = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(float) / 32768; f = w.getframerate()

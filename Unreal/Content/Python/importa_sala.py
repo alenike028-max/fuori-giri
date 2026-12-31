@@ -286,8 +286,7 @@ def liquido(nome):
     onda = conto(-800, 0, "return normalize(float3((A.xy + 0.7 * B.xy) * Onda, 1.0));", F3, A=(n[0], "RGB"), B=(n[1], "RGB"), Onda=(numero(m, "Onda", .35, 700), ""))
     esce(onda, "", P.MP_NORMAL)
     f = nodo(m, unreal.MaterialExpressionFresnel, -800, 400, exponent=2.6, base_reflect_fraction=.02)
-    esce(conto(-450, 300, "return lerp(Dentro, Bordo, saturate(F * 0.85 + 0.04 * A.x));", F3, F=(f, ""), A=(n[0], "RGB"), Dentro=(colore(m, "Dentro", (.006, .004, .002), 850), ""), Bordo=(colore(m, "Bordo", (.20, .075, .010), 1000), "")), "", P.MP_BASE_COLOR)
-    esce(conto(-450, 600, "float k = saturate(4.0 * F * (1.0 - F)); return Velo * k * (0.5 + 0.5 * cos(6.283 * (F * 2.6 + A.x * 0.9 + B.y * 0.7 + float3(0.0, 0.33, 0.67)))) * 0.035;", F3, F=(f, ""), A=(n[0], "RGB"), B=(n[1], "RGB"), Velo=(numero(m, "Velo", 1.0, 1150), "")), "", P.MP_EMISSIVE_COLOR)
+    esce(conto(-450, 300, "float k = saturate(4.0 * F * (1.0 - F)); return lerp(Dentro, Bordo, saturate(F * 0.85 + 0.04 * A.x)) + Velo * k * (0.5 + 0.5 * cos(6.283 * (F * 2.6 + A.x * 0.9 + B.y * 0.7 + float3(0.0, 0.33, 0.67)))) * 0.16;", F3, B=(n[1], "RGB"), Velo=(numero(m, "Velo", 1.0, 1150), ""), F=(f, ""), A=(n[0], "RGB"), Dentro=(colore(m, "Dentro", (.006, .004, .002), 850), ""), Bordo=(colore(m, "Bordo", (.20, .075, .010), 1000), "")), "", P.MP_BASE_COLOR)
     esce(numero(m, "Ruvido", .035, 1300), "", P.MP_ROUGHNESS)
     esce(numero(m, "Riflesso", .9, 1400), "", P.MP_SPECULAR)
     return ia.finisci(m)
@@ -349,7 +348,7 @@ float c = 1.0, t = T * 0.42;
 }
 c = 1.17 - pow(c / 4.0, 1.4);
 float r = saturate(pow(abs(c), 8.0));
-return float3(1, 1, 1) * lerp(0.16, 1.0, r);""", unreal.CustomMaterialOutputType.CMOT_FLOAT3, P=(posto, ""), T=(tempo, "")), "", P.MP_EMISSIVE_COLOR)
+return float3(1, 1, 1) * lerp(0.05, 1.0, r);""", unreal.CustomMaterialOutputType.CMOT_FLOAT3, P=(posto, ""), T=(tempo, "")), "", P.MP_EMISSIVE_COLOR)
     return ia.finisci(m)
 
 

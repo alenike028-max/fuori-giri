@@ -87,9 +87,9 @@ void AFreniGameMode::Costruisci()
 	Cerchio = Pezzo(TEXT("freni_cerchio"), FVector(3200.f, 1750.f, 400.f));
 
 	// La luce del giorno entra tra le razze che girano, e le loro ombre corrono sul disco.
-	for (const float X : { 1700.f, 4300.f }) { Faro(FVector(X + 300.f, 3300.f, 1900.f), FVector(X, 0.f, 0.f), Giorno, 26000.f, 40.f, 6500.f, 0.8f); }
-	Faro(FVector(4700.f, -500.f, 1900.f), FVector(5950.f, 0.f, 900.f), Calda, 14000.f, 38.f, 3600.f, 0.3f);
-	Faro(FVector(1400.f, 0.f, 1000.f), FVector(0.f, 0.f, 250.f), Calda, 7000.f, 44.f, 2600.f, 0.4f);
+	for (const float X : { 1700.f, 4300.f }) { Faro(FVector(X + 300.f, 3300.f, 1900.f), FVector(X, 0.f, 0.f), Giorno, 8500.f, 40.f, 6500.f, 1.6f); }
+	Faro(FVector(4700.f, -500.f, 1900.f), FVector(5950.f, 0.f, 900.f), Calda, 4200.f, 38.f, 3600.f, 0.6f);
+	Faro(FVector(1400.f, 0.f, 1000.f), FVector(0.f, 0.f, 250.f), Calda, 1700.f, 44.f, 2600.f, 0.8f);
 	for (int32 k = 0; k < 6; ++k) { Braci.Add(Chiarore(FVector(500.f + 1100.f * k, 0.f, 130.f), Brace, 0.f, 900.f)); }
 }
 

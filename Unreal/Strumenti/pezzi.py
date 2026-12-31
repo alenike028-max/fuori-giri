@@ -23,7 +23,7 @@ def usura(me, stretto=.12):
     for f in bm.faces:
         piega = [e.calc_face_angle_signed(0) for e in f.edges if len(e.link_faces) == 2]
         q = sum(piega) / max(1, len(piega)) if min(e.calc_length() for e in f.edges) < stretto else 0
-        v = (min(1, max(0, q * 3)), min(1, max(0, -q * 3)), 0, 1)
+        v = (min(1, max(0, q * 3)), min(1, max(0, -q * 3)), 0, 1) if not f.smooth else (0, .12, 0, 1)  # i grumi hanno un colore solo: faccia per faccia si vedrebbero i triangoli
         for l in f.loops: l[c] = v
     bm.to_mesh(me); bm.free()
 
