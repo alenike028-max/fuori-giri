@@ -11,6 +11,7 @@
 #include "Fonts/FontMeasure.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GlobalRenderResources.h"
+#include "Engine/Engine.h"
 #include "Kismet/GameplayStatics.h"
 #include "LogicaMovenze.h"
 #include "Ricordi.h"
@@ -908,6 +909,11 @@ void ACilindroHUD::DrawHUD()
 	const float S = H / 720.f; // le scritte crescono con lo schermo
 	const float Delta = GetWorld()->GetDeltaSeconds();
 	ACilindroController* Regia = Cast<ACilindroController>(GetOwningPlayerController());
+#if UE_BUILD_SHIPPING
+	// Oltre un certo punto l'occhio non se ne accorge, ma la scheda video scalda e consuma: novanta giocando, sessanta nel menu.
+	const float Tetto = Regia && Regia->Menu != EMenu::Gioco ? 60.f : 90.f;
+	if (GEngine && !FMath::IsNearlyEqual(GEngine->GetMaxFPS(), Tetto)) { GEngine->SetMaxFPS(Tetto); }
+#endif
 	if (Regia && Regia->Menu != EMenu::Gioco) { Menu(*Regia, W, H, S); return; }
 	if (Gioco->bTitolo)
 	{

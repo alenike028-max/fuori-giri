@@ -33,7 +33,15 @@ for k, lista in gruppi.items():
     lista.sort(key=lambda q: len(q[1]["detta"]))                        # lunghezze simili insieme: niente tempo perso
     for n, b in lista:
         torch.manual_seed(len(b["detta"]) * 7 + 5); t = time.time()
-        o, f = m.generate_voice_clone(text=[b["detta"]] * quante, language=["Italian"] * quante, voice_clone_prompt=imita * quante, max_new_tokens=int(70 + len(b["detta"]) * 2.4))
+        o = []; pari = 2                                                 # poche alla volta: la scheda video la usa anche Unreal
+        while len(o) < quante:
+            ora = min(pari, quante - len(o))
+            try: y, f = m.generate_voice_clone(text=[b["detta"]] * ora, language=["Italian"] * ora, voice_clone_prompt=imita * ora, max_new_tokens=int(70 + len(b["detta"]) * 2.4)); o += list(y)
+            except torch.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if pari == 1: raise
+                pari = 1
+        torch.cuda.empty_cache()
         X = [silenzio(np.asarray(x, dtype=np.float64), f) for x in o]; S = [suono(x, f) for x in X]
         # Le parole giuste sono quelle su cui le letture vanno d'accordo; anche la vecchia registrazione fa da testimone.
         testi = list(S); v = f"{VECCHIE}/{n}.wav"

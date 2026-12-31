@@ -33,6 +33,7 @@ def stanza(x, durata, quanto, scuro, primi):
     m = 1 << int(np.ceil(np.log2(len(x) + n))); y = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(coda, m), m)[:len(x) + n]; y[:len(x)] += x; return y
 # Quanto e grande il posto in cui Elia si trova: (durata, quanta coda, quanto scura, primi rimbalzi).
 POSTI = {"Officina": (.5, .05, 4200, ((.013, .05), (.027, .03))), "Aspirazione": (1.2, .10, 3000, ((.007, .10), (.015, .07))), "Cilindro": (1.7, .13, 2700, ((.009, .10), (.019, .07), (.034, .05)))}
+POSTI["Blocchetto"] = (.9, .11, 4000, ((.005, .12), (.011, .08), (.019, .05)))  # una galleria di ottone: stretta, liscia, squillante
 POSTI["Finale"] = (.35, .02, 5200, ((.012, .03),))  # all'aperto non rimbalza niente
 COMUNE = (1.3, .10, 2800, ((.010, .08), (.022, .06)))
 def pari(x):

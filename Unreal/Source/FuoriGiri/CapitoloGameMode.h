@@ -72,6 +72,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Prova")
 	int32 TurnoProva() const { return AccesoOra; }
 	UFUNCTION(BlueprintCallable, Category = "Prova")
+	int32 RiparatiProva() const { return Riparati; }
+	UFUNCTION(BlueprintCallable, Category = "Prova")
 	void CompletaProva(int32 Quale) { if (Progresso.IsValidIndex(Quale) && Progresso[Quale] < 1.f) { Progresso[Quale] = 1.f; Finito(Quale); } }
 	UFUNCTION(BlueprintCallable, Category = "Prova")
 	FVector VarcoProva() const { return PuntoVarco >= 0 ? Punti[PuntoVarco] : FVector::ZeroVector; }

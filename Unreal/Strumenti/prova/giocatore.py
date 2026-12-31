@@ -58,24 +58,21 @@ class G:
             yield
         return math.hypot(x-s.pos().x,y-s.pos().y)<170
     def tieni(s,t,n=None):
-        """Tiene premuto. Se e una riparazione aspetta che nessuno parli, e molla quando il turno passa al guasto dopo."""
-        lunga=t>=2 and hasattr(GS.get_game_mode(s.e),"turno_prova")
-        if lunga: yield from s.finche(lambda: not s.gm_parla(),22); yield from s.finche(lambda: GS.get_game_mode(s.e).turno_prova()>=0,4)
-        n0=GS.get_game_mode(s.e).turno_prova() if lunga else None
+        """Tiene premuto. Se e una riparazione, molla appena il conto dei guasti riparati sale."""
+        lunga=t>=2 and hasattr(GS.get_game_mode(s.e),"riparati_prova"); n0=s.riparati() if lunga else 0
         s.cmd("Input.+key E 1"); yield from s.aspetta(t*.6)
         if n: s.foto(n)
-        if lunga and n0>=0:
-            ok=yield from s.finche(lambda: GS.get_game_mode(s.e).turno_prova()!=n0,t*.4+6); esito(ok,f"riparato {n0} ({n or ''})"+("" if ok else f": {s.obiettivo()[:90]} {s.pos().to_tuple()}")); yield from s.aspetta(.2)
+        if lunga:
+            ok=yield from s.finche(lambda: s.riparati()>n0,t*.4+16); esito(ok,f"riparato {n0} ({n or ''})"+("" if ok else f": {s.obiettivo()[:80]} {s.pos().to_tuple()}")); yield from s.aspetta(.2)
         else: yield from s.aspetta(t*.4+.3)
         s.cmd("Input.-key E")
     def gm_parla(s): return GS.get_game_mode(s.e).parla_prova()
     def obiettivo(s): return str(GS.get_game_mode(s.e).obiettivo_prova())
-    def ripara(s,n,nome,t=16):
-        """Aspetta che il guasto n sia il suo turno, poi tiene premuto finche non e riparato."""
-        ok=yield from s.finche(lambda: GS.get_game_mode(s.e).turno_prova()==n,28)
-        if not ok: esito(False,f"il guasto {n} non si accende: turno {GS.get_game_mode(s.e).turno_prova()}, {s.obiettivo()[:80]}, {s.pos().to_tuple()}"); return False
+    def riparati(s): return GS.get_game_mode(s.e).riparati_prova()
+    def ripara(s,n,nome,t=30):
+        """Tiene premuto finche i guasti riparati diventano n+1: vale anche se all'inizio qualcuno parla ancora."""
         s.cmd("Input.+key E 1"); yield from s.aspetta(1.1); s.foto(nome)
-        ok=yield from s.finche(lambda: GS.get_game_mode(s.e).turno_prova()!=n,t); yield from s.aspetta(.25); s.cmd("Input.-key E"); return esito(ok,f"riparato {n}, {nome}")
+        ok=yield from s.finche(lambda: s.riparati()>n,t); yield from s.aspetta(.2); s.cmd("Input.-key E"); return esito(ok,f"riparato {n}, {nome}"+("" if ok else f": {s.obiettivo()[:70]} {s.pos().to_tuple()}"))
     def esci(s,prossima):
         s.cmd("Input.+key E 1"); f=st["reale"]+25; a=st["reale"]; n=0
         while livello()==s.mappa and st["reale"]<f:

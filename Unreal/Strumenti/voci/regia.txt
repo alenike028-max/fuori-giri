@@ -294,3 +294,20 @@ S|Come il rumore|curiosa|Eh, come il rumore, eh?
 S|Adesso non balla|curiosa|Adesso non balla più!
 B|Te l'ho detto. Un|brontola|Eh, te l'ho detto. Un sasso.
 E|Su, verso|sforzo|Su... verso il vetro. Lei guarda da lì.
+# il blocchetto della chiave
+E|Il blocchetto della|stupore|Oh... Il blocchetto. Il blocchetto della chiave!
+S|Accendi solo il quadro|seria|Accendi solo il quadro. Vediamo... se è elettrico.
+B|Un attimo. È pieno|brontola|Un attimo... Pff, è pieno di polvere.
+E|Se gira la chiave|spavento|Se gira la chiave... poi partono! I perni. Devo bloccare i perni!
+B|Quadro.|burbero|Quadro.
+B|Ancora.|brontola|Ancora.
+B|Dai, gira|burbero|Dai, gira!
+S|Torna indietro|seria|Torna indietro.
+S|Riprova.|curiosa|Riprova.
+E|Uno. Restano|sforzo|Uno! Ah... restano gli altri due.
+B|È diventata dura|sorpreso|Oh... è diventata dura.
+E|Ferma. Così non|sollievo|Ferma. Ah... così non parte nessuno.
+B|Non gira. Dammi|burbero|No, non gira. Dammi una mano, va'.
+S|Al tre|seria|Va bene, al tre.
+B|Ecco. Quadro acceso|curioso|Ecco! Quadro acceso.
+E|Un quarto di giro. Anche lei|tra_se|Un quarto di giro... Anche lei.
