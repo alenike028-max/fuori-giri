@@ -66,7 +66,7 @@ void ASospensioneGameMode::Costruisci()
 	for (int32 k = 0; k < Quanti; ++k)
 	{
 		const float G = 22.5f * (k + 0.5f);
-		AStaticMeshActor* A = Solido(Verso(G) * Raggio + FVector(0.f, 0.f, Quota(G) - 30.f), FVector(262.f, 104.f, 60.f), G + Fase + 90.f);
+		AStaticMeshActor* A = Solido(Verso(G) * Raggio + FVector(0.f, 0.f, Quota(G) - 30.f), FVector(262.f, 156.f, 60.f), G + Fase + 90.f); // un poco piu largo del filo: ci si cammina senza scivolare
 		if (A) { A->SetMobility(EComponentMobility::Movable); A->SetActorRotation(FRotator(4.84f, G + Fase + 90.f, 0.f)); }
 		Gradini.Add(A);
 	}

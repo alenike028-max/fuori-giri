@@ -39,20 +39,20 @@ def morbida(punti, passi=6):
 def spessa(linea, s): return linea + [(x, z + s) for x, z in reversed(linea)]
 
 # La plancia: morbida, con la cucitura, le feritoie dello sbrinatore e la palpebra sopra gli strumenti.
-p = Pezzo("vetro_interno_plancia"); sopra = morbida([(620, -28), (1100, -36), (1600, -58), (2050, -110), (2260, -210), (2330, -380), (2290, -700), (2100, -1250), (2060, -1900)])
+p = Pezzo("vetro_interno_plancia"); sopra = morbida([(620, -28), (1100, -36), (1520, -58), (1880, -110), (2060, -210), (2120, -380), (2085, -700), (1930, -1250), (1900, -1900)])
 estruso(p, sopra + [(640, -1900)], "pelle_grande", 2920, 40)
-for k in range(64): p.blocco(B(46, 14, 12), "tela", D(2115, -2820 + 89 * k, -128, beccheggio(-22)), .03)
+for k in range(64): p.blocco(B(46, 14, 12), "tela", D(1938, -2820 + 89 * k, -128, beccheggio(-22)), .03)
 p.blocco(B(190, 5000, 16), "nylon", D(800, 0, -26), .03)
 for k in range(62): p.blocco(B(150, 22, 26), "plastica", D(800, -2440 + 80 * k, -18), .04)
-imbottito(p, (860, 1560, 380), "pelle_grande", D(1950, 1350, -120, beccheggio(-7)), 5)
-p.blocco(B(60, 1300, 300), "plastica", D(2330, 1350, -230, beccheggio(-16)), .2)
-for s in (-1, 1): p.blocco(B(90, 620, 250), "plastica", D(2320, s * 2450, -470), .3); [p.blocco(B(70, 560, 16), "alluminio", D(2362, s * 2450, -560 + 45 * k), .04) for k in range(5)]
-p.blocco(B(80, 900, 520), "plastica", D(2335, 0, -520), .3)
-p.blocco(B(620, 440, 3), "foglio", D(1500, -1500, -46, giro(14) @ beccheggio(-2)), .01)  # un biglietto dimenticato, che si specchia nel vetro
+imbottito(p, (820, 1560, 380), "pelle_grande", D(1750, 1350, -120, beccheggio(-7)), 5)
+p.blocco(B(60, 1300, 300), "plastica", D(2115, 1350, -230, beccheggio(-16)), .2)
+for s in (-1, 1): p.blocco(B(90, 620, 250), "plastica", D(2110, s * 2450, -470), .3); [p.blocco(B(70, 560, 16), "alluminio", D(2152, s * 2450, -560 + 45 * k), .04) for k in range(5)]
+p.blocco(B(80, 900, 520), "plastica", D(2125, 0, -520), .3)
+p.blocco(B(620, 440, 3), "foglio", D(1400, -1500, -40, giro(14) @ beccheggio(-2)), .01)  # un biglietto dimenticato, che si specchia nel vetro
 p.salva(3)
 
-# Il volante spunta sopra la plancia: la mano di Bruno, a (2735, 1067, 105), sta sulla corona.
-p = Pezzo("vetro_interno_volante"); C = Q(2970, 1350, -600); n = Vector((.908, 0, .419)); su = Vector((-.419, 0, .908)); W = Matrix((Vector((0, 1, 0)), su, Vector((0, 1, 0)).cross(su))).transposed().to_4x4(); W.translation = C
+# Il volante sta sotto il petto di chi guida: la mano impugna la corona di lato (i punti sono nel LEGGIMI della consegna).
+p = Pezzo("vetro_interno_volante"); C = Q(2640, 1350, -860); n = Vector((.908, 0, .419)); su = Vector((-.419, 0, .908)); W = Matrix((Vector((0, 1, 0)), su, Vector((0, 1, 0)).cross(su))).transposed().to_4x4(); W.translation = C
 if (W.to_3x3() @ Vector((0, 0, 1))).dot(n) < 0: W = W @ giro(180, 'Y')
 p.tornito([(7.9 + .72 * math.cos(2 * math.pi * i / 20), .72 * math.sin(2 * math.pi * i / 20)) for i in range(20)], "pelle", 96, W, chiuso=True)
 for k in range(90): p.blocco((.4, .07, .05), "tela", W @ giro(4 * k) @ T((7.3, 0, .38)) @ giro(16), .015)

@@ -132,7 +132,7 @@ void AGigante::Calcola()
 			const FVector Dir = (PostoPolso - Posto[i]).GetSafeNormal();
 			const float Lungo = FMath::Clamp((PostoPolso - Posto[i]).Size(), FMath::Abs(A - B) + 1.f, A + B - 0.5f);
 			PostoPolso = Posto[i] + Dir * Lungo;
-			const FVector Fuori = FMath::Lerp(Sopra.RotateVector(Rif(Gomito) - Rif(i)).GetSafeNormal(), FVector(-0.6f, -0.8f, -0.3f), StesoOra);
+			const FVector Fuori = FMath::Lerp(Sopra.RotateVector(Rif(Gomito) - Rif(i)).GetSafeNormal(), VersoGomito, StesoOra);
 			const float Lungi = (A * A - B * B + Lungo * Lungo) / (2.f * Lungo);
 			PostoGomito = Posto[i] + Dir * Lungi + FVector::VectorPlaneProject(Fuori, Dir).GetSafeNormal() * FMath::Sqrt(FMath::Max(0.f, A * A - Lungi * Lungi));
 			Giro[i] = FQuat::FindBetweenVectors(Rif(Gomito) - Rif(i), PostoGomito - Posto[i]);

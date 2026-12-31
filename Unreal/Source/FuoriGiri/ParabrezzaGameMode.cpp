@@ -118,7 +118,7 @@ void AParabrezzaGameMode::Costruisci()
 	Pezzo(TEXT("vetro_spruzzo"), FVector(330.f, 300.f, 0.f));
 
 	Bruno = AGigante::Nasci(GetWorld(), TEXT("bruno"), 45.f);
-	if (Bruno) { Bruno->bOccupato = true; } // tiene il volante
+	if (Bruno) { Bruno->bOccupato = true; Bruno->VersoGomito = FVector(-0.35f, -0.25f, -1.f); } // tiene il volante, con il gomito basso
 	Sara = AGigante::Nasci(GetWorld(), TEXT("sara"), 45.f);
 	// L'interno dell'auto (Strumenti/crea_interno.py): i pezzi sono gia al loro posto, basta metterli nell'origine. Il sedile serve due volte.
 	for (const TCHAR* Nome : { TEXT("vetro_interno_plancia"), TEXT("vetro_interno_volante"), TEXT("vetro_interno_tetto"), TEXT("vetro_interno_fianchi"), TEXT("vetro_interno_dietro") }) { Pezzo(Nome, FVector::ZeroVector); }
@@ -349,7 +349,7 @@ void AParabrezzaGameMode::AggiornaMondo(float Delta)
 		Bruno->Viso = FVector(3700.f, Guida, 560.f + 6.f * FMath::Sin(1.7f * Ora));
 		Bruno->Verso = FRotator(0.f, 180.f, 0.f);
 		Bruno->Osserva(bCerca ? Occhi : FVector(-9000.f, 900.f, 900.f), bCerca);
-		Bruno->Allunga(FVector(2735.f, 1067.f, 105.f), FVector(-0.9f, 0.f, -0.42f), 1.f); // la mano sulla corona del volante
+		Bruno->Allunga(FVector(2317.f, 492.f, -696.f), FVector(-0.96f, 0.1f, -0.26f), 1.f, FVector(-0.4f, 0.3f, 0.87f)); // impugna la corona di lato, lontano dal viso
 		Bruno->Stringi(0.8f);
 	}
 	if (Sara)

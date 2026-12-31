@@ -7,7 +7,10 @@ if(Aperto){ "il gioco del proprietario e aperto: non parto"; exit 0 }
 & "$s\compila.ps1"
 if(-not (Select-String "$u\compilazione.txt" -Pattern 'Result: Succeeded' -Quiet)){ "NON COMPILA"; exit 0 }
 if($pezzi -or $materiali){ $env:FUORIGIRI_PEZZI=$(if($pezzi){$pezzi}else{"nessuno"}); $env:FUORIGIRI_MATERIALI=$materiali; & "$s\importa2.ps1" 0 sala; $env:FUORIGIRI_PEZZI=$null; $env:FUORIGIRI_MATERIALI=$null }
-if($suoni -and (Test-Path "$s\importa_suoni.ps1")){ & "$s\importa_suoni.ps1" }
+# suoni nuovi o rifatti: si importano da soli
+$vecchi=(Get-ChildItem "$u\Content\Motore\Suoni" -Filter *.uasset -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1).LastWriteTime
+$nuovi=@(Get-ChildItem "D:\Giochi\fuori-giri\modelli\suoni" -Filter *.wav | ? { $_.LastWriteTime -gt $vecchi }).Count
+if($suoni -or $nuovi){ "suoni nuovi: $nuovi"; & "$s\importa_suoni.ps1" }
 if($nanite){ & "$s\nanite.ps1" }
 if($giganti){ & "$s\importa2.ps1" 1 giganti }; $env:FUORIGIRI_REIMPORTA="0"
 if($mappe -and -not (Aperto)){ & "$s\importa_mappe.ps1" $mappe }

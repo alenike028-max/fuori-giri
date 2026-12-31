@@ -363,8 +363,8 @@ def goccia(nome):
     F1, F3 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3
     f = nodo(m, unreal.MaterialExpressionFresnel, -900, 0, exponent=2.4, base_reflect_fraction=.03)
     n = nodo(m, unreal.MaterialExpressionVertexNormalWS, -900, 250)
-    esce(colore(m, "Colore", (.018, .026, .034), 500), "", P.MP_BASE_COLOR)
-    esce(conto(m, -450, 0, "return saturate(0.05 + 0.80 * F);", F1, F=(f, "")), "", P.MP_OPACITY)
+    esce(colore(m, "Colore", (.10, .13, .16), 500), "", P.MP_BASE_COLOR)
+    esce(conto(m, -450, 0, "return saturate(0.03 + 0.34 * F * F);", F1, F=(f, "")), "", P.MP_OPACITY)
     esce(conto(m, -450, 250, "float b = saturate(0.5 - 0.5 * N.z); return float3(0.62, 0.78, 1.0) * Lume * pow(b, 3.0) * (0.25 + 0.75 * F);", F3, F=(f, ""), N=(n, ""), Lume=(numero(m, "Lume", .10, 700), "")), "", P.MP_EMISSIVE_COLOR)
     esce(numero(m, "Ruvido", .04, 850), "", P.MP_ROUGHNESS)
     esce(numero(m, "Riflesso", 1.0, 950), "", P.MP_SPECULAR)

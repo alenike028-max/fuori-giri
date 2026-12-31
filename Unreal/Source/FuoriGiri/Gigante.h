@@ -26,6 +26,7 @@ public:
 	float Piega = 0.f;                      // gradi di testa inclinata di lato
 	// Quello che i capitoli chiedono qui sopra e una meta: il corpo ci arriva con il suo peso, mai di scatto.
 	float Accosto = 2.5f;   // di quanti dei suoi centimetri avvicina l'occhio a quello che ha visto. 0: resta dove lo mette il capitolo
+	FVector VersoGomito = FVector(-0.6f, -0.8f, -0.3f); // da che parte sporge il gomito quando allunga la mano: destra (meno), davanti, alto
 	bool bOccupato = false; // la mano tiene qualcosa: ci resta attaccata, e non e mai una minaccia
 	// Per l'occhio in alto: 0 non c'e, 0.35 cerca, 0.7 guarda proprio Elia, 1 allunga la mano per prenderlo.
 	float Attenzione() const;
